@@ -7,7 +7,7 @@ description: Bikin video animasi horor pendek 9:16 berbahasa Indonesia (±90 det
 
 Mengubah ide cerita horor menjadi video MP4 9:16 lewat tiga tahap: **naskah → file story → render**.
 Engine menggambar semuanya dengan kode (canvas di Chrome headless), jadi tidak perlu aset gambar.
-Kalau user punya aset gambar sendiri, engine juga bisa memakai **karakter gambar (puppet)** yang dipotong dari sheet green screen dan **latar gambar** (PNG/JPG 9:16) — lihat `references/puppets.md`.
+Kalau user punya aset gambar sendiri, engine juga bisa memakai **karakter gambar (puppet)** yang dipotong dari sheet green screen dan **latar gambar** (PNG/JPG 9:16) — lihat `references/puppets.md` — serta **benda close-up (props)** seperti HP dengan layar chat, kamera dengan foto di layarnya, atau laptop — lihat bagian "Props" di `references/story-schema.md` (potong sheet-nya dengan `scripts/prop-cut.mjs`).
 
 Base directory skill ini (tempat SKILL.md berada) berisi:
 - `scripts/render.mjs` — renderer (butuh `npm install` sekali di `scripts/`)

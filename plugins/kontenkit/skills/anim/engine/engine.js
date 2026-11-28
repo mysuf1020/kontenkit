@@ -2634,6 +2634,9 @@
     P.k = 520 * (P.tall || 1) / P.heightPx;
   });
   Object.entries(window.BGIMG || {}).forEach(([name, src]) => { BGI[name] = pupImage(src); });
+  // props (story field `props`): transparent object images { src, w, h, screen?:[x,y,w,h] }
+  const PROPI = {};
+  Object.entries(window.PROPS || {}).forEach(([name, p]) => { PROPI[name] = { ...p, img: pupImage(p.src) }; });
   window.__ready = Promise.all(pupLoads).then(() => true);
 
   const PUP_FACE = { calm: 'neutral', sad: 'neutral', scared: 'scared', shout: 'shout', laugh: 'laugh', sleep: 'blink' };
@@ -3168,6 +3171,157 @@
     }
     c.restore();
   }
+  // ---------- props: object close-ups drawn over the scene (screen space) ----------
+  // scene.props: [{ name, x, y, h, rot, in, out, appear, rise, zoom:[a,b], dim, screen }]
+  // `screen` fills the prop's screen rect (the magenta area of the source art):
+  //   { type:'chat', name, sub, msgs:[{me, text, at, read}], typing:[from,to], draft:[{at, text}] }
+  //   { type:'scene', bg, chars, focus:[x,y], zoom, horror }  — a still of another shot (a photo)
+  //   { type:'text', lines:[...], color, bg, size }
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function wrapText(c, text, maxW) {
+    const out = [];
+    let line = '';
+    for (const w of text.split(/\s+/)) {
+      const t = line ? line + ' ' + w : w;
+      if (line && c.measureText(t).width > maxW) { out.push(line); line = w; } else line = t;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function chatScreen(c, s, sw, sh, lt) {
+    const u = sw / 100;                       // 1% of the screen width
+    c.fillStyle = s.bg || '#0b141a'; c.fillRect(0, 0, sw, sh);
+    const font = (px, wt) => `${wt || 400} ${px}px "Segoe UI", Arial, sans-serif`;
+    const typing = s.typing && lt >= s.typing[0] && lt < s.typing[1];
+    // header
+    const hh = 17 * u;
+    c.fillStyle = '#1f2c34'; c.fillRect(0, 0, sw, hh);
+    c.fillStyle = '#6b7c85'; c.beginPath(); c.arc(15 * u, hh * 0.6, 6 * u, 0, 7); c.fill();
+    c.fillStyle = '#cfd8dc'; c.beginPath(); c.arc(15 * u, hh * 0.6 - 1.6 * u, 2.4 * u, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(15 * u, hh * 0.6 + 4.2 * u, 4 * u, 2.6 * u, 0, Math.PI, 0); c.fill();
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    c.fillStyle = '#e9edef'; c.font = font(6.6 * u, 600); c.fillText(s.name || '', 25 * u, hh * 0.45);
+    const sub = typing ? 'sedang mengetik...' : s.sub || '';
+    if (sub) { c.fillStyle = typing ? '#25d366' : '#8696a0'; c.font = font(4.6 * u); c.fillText(sub, 25 * u, hh * 0.45 + 6.6 * u); }
+    // input bar (shows the draft being typed)
+    const ib = sh - 15 * u;
+    let draft = '';
+    for (const d of s.draft || []) if (lt >= d.at) draft = d.text.slice(0, Math.floor((lt - d.at) * 16));
+    c.fillStyle = '#1f2c34'; roundRect(c, 3 * u, ib, 78 * u, 12 * u, 6 * u); c.fill();
+    c.fillStyle = '#00a884'; c.beginPath(); c.arc(90 * u, ib + 6 * u, 6 * u, 0, 7); c.fill();
+    c.font = font(5.4 * u);
+    if (draft) {
+      let show = draft;
+      while (c.measureText(show).width > 66 * u) show = show.slice(1);
+      if (show !== draft) show = '…' + show;
+      c.fillStyle = '#e9edef'; c.fillText(show + (Math.floor(lt * 2) % 2 ? '|' : ''), 8 * u, ib + 6 * u);
+    } else { c.fillStyle = '#8696a0'; c.fillText('Ketik pesan', 8 * u, ib + 6 * u); }
+    // messages, stacked up from the input bar
+    const fs = 6.2 * u, lh = fs * 1.28, maxW = 70 * u;
+    c.font = font(fs);
+    const shown = (s.msgs || []).filter((m) => lt >= m.at);
+    const items = shown.map((m) => ({ m, lines: wrapText(c, m.text, maxW) }));
+    if (typing) items.push({ typing: true });
+    let y = ib - 4 * u;
+    for (let i = items.length - 1; i >= 0 && y > hh; i--) {
+      const it = items[i];
+      const me = it.m && it.m.me;
+      const tw = it.typing ? 14 * u : Math.max(...it.lines.map((l) => c.measureText(l).width)) + (me ? 13 * u : 9 * u);
+      const bh = it.typing ? 9 * u : it.lines.length * lh + 5.5 * u;
+      const bx = me ? sw - 4 * u - tw - 4 * u : 4 * u;
+      y -= bh;
+      const pop = it.m ? clamp((lt - it.m.at) / 0.15) : 1;
+      c.save();
+      c.globalAlpha = pop;
+      c.translate(bx + (me ? tw + 4 * u : 0), y + bh); c.scale(0.85 + 0.15 * pop, 0.85 + 0.15 * pop); c.translate(-(bx + (me ? tw + 4 * u : 0)), -(y + bh));
+      c.fillStyle = me ? '#005c4b' : '#1f2c34';
+      roundRect(c, bx, y, tw + 4 * u, bh, 2.4 * u); c.fill();
+      if (it.typing) {
+        for (let k = 0; k < 3; k++) { c.fillStyle = 'rgba(233,237,239,' + (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(lt * 7 - k * 0.9))) + ')'; c.beginPath(); c.arc(bx + 5 * u + k * 4 * u, y + bh / 2, 1.2 * u, 0, 7); c.fill(); }
+      } else {
+        c.fillStyle = '#e9edef'; c.font = font(fs);
+        it.lines.forEach((l, k) => c.fillText(l, bx + 4 * u, y + 2.8 * u + lh * (k + 0.5)));
+        if (me) {   // double tick: grey, blue once read
+          c.strokeStyle = it.m.read != null && lt >= it.m.read ? '#53bdeb' : '#8696a0'; c.lineWidth = 0.6 * u;
+          const tx = bx + tw - 3 * u, ty = y + bh - 2.6 * u;
+          for (const o of [0, 1.6 * u]) { c.beginPath(); c.moveTo(tx + o - 2 * u, ty - 0.6 * u); c.lineTo(tx + o - 1 * u, ty + 0.5 * u); c.lineTo(tx + o + 1.2 * u, ty - 1.8 * u); c.stroke(); }
+        }
+      }
+      c.restore();
+      y -= 2.2 * u;
+    }
+  }
+  function sceneScreen(c, s, sw, sh, sc, lt) {
+    // a still of another shot: draw bg + chars at full logical size, then cover-fit around `focus`
+    const key = 'scr|' + sc.i + '|' + JSON.stringify(s);
+    if (!bgCache[key]) {
+      const o = off(LW, LH), sub = { fx: [], ...s, i: sc.i, start: sc.start, dur: sc.dur };
+      const b = bgFor(sub);
+      o.x.drawImage(b.canvas, 0, 0, LW, LH);
+      (s.chars || []).forEach((ch) => drawChar(o.x, { ...ch, still: true }, sub, 1, rng(7), toneOf(sub)));
+      if (s.horror) {
+        o.x.globalCompositeOperation = 'saturation'; o.x.fillStyle = 'rgba(128,128,128,0.35)'; o.x.fillRect(0, 0, LW, LH);
+        o.x.globalCompositeOperation = 'source-over';
+      }
+      bgCache[key] = o.c;
+    }
+    const fx = (s.focus || [540, 960])[0], fy = (s.focus || [540, 960])[1];
+    const z = s.zoom || 1, k = Math.max(sw / LW, sh / LH) * z;
+    c.drawImage(bgCache[key], sw / 2 - fx * k, sh / 2 - fy * k, LW * k, LH * k);
+  }
+  function textScreen(c, s, sw, sh) {
+    c.fillStyle = s.bg || '#0d1b2a'; c.fillRect(0, 0, sw, sh);
+    const lines = s.lines || [], fs = (s.size || 0.12) * sh;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    lines.forEach((l, i) => {
+      c.font = `${i === 0 ? 700 : 400} ${i === 0 ? fs : fs * 0.5}px "Segoe UI", Arial, sans-serif`;
+      c.fillStyle = i === 0 ? s.color || '#ff453a' : '#c7d0d9';
+      c.fillText(l, sw / 2, sh / 2 + (i - (lines.length - 1) / 2) * fs * 0.95);
+    });
+  }
+  function drawProps(c, sc, lt) {
+    const list = sc.props || [];
+    for (const p of list) {
+      const P = PROPI[p.name];
+      if (!P) throw new Error('unknown prop "' + p.name + '" in scene ' + sc.i);
+      const t0 = p.in || 0, t1 = p.out == null ? sc.dur : p.out;
+      if (lt < t0 || lt > t1) continue;
+      const a = p.appear === 'cut' ? 1 : clamp((lt - t0) / 0.3) * clamp((t1 - lt) / 0.3 + (p.out == null ? 1 : 0));
+      if (p.dim) { c.fillStyle = 'rgba(0,0,0,' + p.dim * a + ')'; c.fillRect(0, 0, LW, LH); }
+      const pp = clamp((lt - t0) / Math.max(0.01, t1 - t0));
+      const zr = p.zoom || [1, 1.04];
+      const s = ((p.h || 1300) / P.h) * lerp(zr[0], zr[1], ease(pp));
+      const rise = p.rise ? (1 - ease(clamp((lt - t0) / 0.5))) * 700 : 0;
+      c.save();
+      c.globalAlpha = a;
+      c.translate(X(p.x == null ? 0.5 : p.x), (p.y || 960) + rise + Math.sin(lt * 1.3) * 5);
+      c.rotate(((p.rot || 0) + Math.sin(lt * 0.9) * 0.5) * Math.PI / 180);
+      c.scale(s, s);
+      c.translate(-P.w / 2, -P.h / 2);
+      c.drawImage(P.img, 0, 0, P.w, P.h);
+      if (P.screen) {
+        const [qx, qy, qw, qh] = P.screen;
+        c.save();
+        // grown a little so no magenta fringe survives along the keyed edge
+        roundRect(c, qx - 5, qy - 5, qw + 10, qh + 10, Math.min(qw, qh) * (p.screenRadius == null ? 0.02 : p.screenRadius)); c.clip();
+        c.translate(qx - 5, qy - 5);
+        const sw = qw + 10, sh = qh + 10, scr = p.screen || {};
+        if (scr.type === 'chat') chatScreen(c, scr, sw, sh, lt);
+        else if (scr.type === 'scene') sceneScreen(c, scr, sw, sh, sc, lt);
+        else if (scr.type === 'text') textScreen(c, scr, sw, sh);
+        else { c.fillStyle = '#05070a'; c.fillRect(0, 0, sw, sh); }
+        // glass sheen
+        const g = c.createLinearGradient(0, 0, sw, sh);
+        g.addColorStop(0, 'rgba(255,255,255,0.06)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.03)');
+        c.fillStyle = g; c.fillRect(0, 0, sw, sh);
+        c.restore();
+      }
+      c.restore();
+    }
+  }
   function chrome(c) {
     if (S.tag) {
       c.font = '800 38px "Segoe UI", Arial, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
@@ -3240,6 +3394,7 @@
     const band = ctx.createLinearGradient(0, 1380, 0, LH);
     band.addColorStop(0, 'rgba(0,0,0,0)'); band.addColorStop(1, 'rgba(0,0,0,0.75)');
     ctx.fillStyle = band; ctx.fillRect(0, 1380, LW, LH - 1380);
+    drawProps(ctx, sc, lt);
 
     if (scare >= 0) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, LW, LH);

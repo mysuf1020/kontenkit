@@ -12,6 +12,7 @@ window.STORY = {
   grade: true,               // color grade horor (pudar, dingin, vignette pekat) — hanya di scene horor; false = matikan.
   puppets: ['../puppets'],   // opsional: folder puppet (relatif ke file story), lihat puppets.md
   backgrounds: ['../aset/bg'],  // opsional: folder latar gambar (dicari sampai ke subfolder)
+  props: ['../aset/props-cut'], // opsional: folder benda (PNG transparan + props.json), lihat "Props" di bawah
   scenes: [ /* scene... */ ],
 };
 ```
@@ -133,6 +134,28 @@ Per tipe:
 - **dog** — anjing kampung tampak samping menghadap kanan. `pose`: `lie` (default, rebahan kepala tegak) atau `sit`. `ears: 'back'` = telinga rebah (takut), `shine: false` mematikan pantulan mata, `color` warna bulu.
 - **jeruju** — ikatan daun jeruju berduri tergantung tali; titik asal = paku gantungan (taruh di atas jendela, mis. `x: 640, y: 745` di `bedeng`, `x: 720, y: 470` di `bedengroom`). `fallAt` (detik) = jatuh dicabut, `snagTo: [dx, dy]` = benang kelambu tersangkut di durinya (relatif ke paku), `hair: true` = rambut panjang basah menyangkut dan menetes, `count` jumlah daun.
 - **eyes** — `color` (default kuning; merah `#ff3b30` lebih mengancam), berkedip tiap 3.2 dtk, `blinkOffset` untuk beberapa pasang mata.
+
+## Props (benda close-up, `props[]` di scene)
+
+Benda dari aset gambar sendiri (HP di tangan, gembok, kamera, laptop) yang tampil di atas adegan sebagai sisipan close-up, tidak ikut zoom kamera scene. Sheet green screen dipotong sekali dengan `node <skill-dir>/scripts/prop-cut.mjs <folder-sheet> --out <folder-props>`: tiap benda jadi PNG transparan, dua benda berdampingan di satu sheet jadi `<nama>-1` dan `<nama>-2`, dan `props.json` mencatat ukurannya serta kotak layar (area magenta `#FF00FF`, mis. layar HP/kamera/laptop). Isi story-level `props` dengan folder hasil potongan.
+
+| Field | Keterangan |
+|---|---|
+| `name` | nama file benda tanpa ekstensi. |
+| `x`, `y` | titik tengah benda (`x` pecahan 0–1 atau px; `y` px, default 960). |
+| `h` | tinggi tampil dalam px logis (default 1300). Untuk HP di tangan, taruh cukup bawah supaya lengan keluar dari tepi layar (mis. `y: 1240, h: 1900`). |
+| `rot` | kemiringan (derajat). Benda selalu bergoyang tipis. |
+| `in` / `out` | detik dalam scene kapan muncul/hilang (fade 0.3 dtk; `appear: 'cut'` tanpa fade). |
+| `rise` | `true` = naik dari bawah layar saat muncul. |
+| `zoom` | `[a, b]` = membesar pelan selama tampil (default `[1, 1.04]`). |
+| `dim` | 0–1, menggelapkan adegan di belakang benda supaya fokus. |
+| `screenRadius` | lengkung sudut layar relatif (default 0.02; HP ±0.07). |
+| `screen` | isi layar benda (butuh kotak layar di `props.json`). Tanpa `screen` = layar hitam mati. |
+
+Isi `screen`:
+- **`{type: 'chat', name, sub, msgs, typing, draft}`** — tampilan chat ala WhatsApp. `name` = nama kontak di header, `sub` = status (mis. `online`). `msgs: [{me, text, at, read}]` — `me: true` = gelembung hijau kanan dengan centang dua yang jadi biru saat `read` (detik); `at` = detik muncul. `typing: [dari, sampai]` = header "sedang mengetik..." + gelembung titik tiga. `draft: [{at, text}]` = teks yang sedang diketik di kolom pesan (huruf demi huruf; `text: ''` = dihapus). Semua waktu dalam detik scene.
+- **`{type: 'scene', bg, chars, focus, zoom, horror}`** — foto/rekaman: gambar diam dari adegan lain (latar + karakter, sama seperti scene biasa) yang di-crop ke layar di sekitar `focus` `[x, y]`. Cocok untuk layar kamera yang memperlihatkan hantu di foto.
+- **`{type: 'text', lines, color, bg, size}`** — teks besar di tengah layar, mis. `lines: ['5%', 'Baterai lemah']`; baris pertama besar berwarna `color`.
 
 ## Efek (`fx`)
 

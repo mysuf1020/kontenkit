@@ -105,12 +105,41 @@ function assetUrl(p) {
   ASSETS.push(p);
   return ORIGIN + 'a/' + (ASSETS.length - 1) + path.extname(p).toLowerCase();
 }
+// Scenes plus the shots shown on prop screens (`screen: {type:'scene', bg, chars}`), so their
+// puppets and backgrounds get loaded too.
+function subScenes(S) {
+  return S.scenes.flatMap((sc) => [sc, ...(sc.props || []).map((p) => p.screen).filter((s) => s && s.type === 'scene')]);
+}
+
+// Props: the story's `props` field names folders of transparent object images (PNG). A
+// `props.json` there gives each image's size and screen rect ({ w, h, screen:[x,y,w,h] }).
+// Only the props the scenes use are loaded.
+function loadProps(S, storyPath) {
+  const out = {};
+  const want = new Set(S.scenes.flatMap((sc) => (sc.props || []).map((p) => p.name)));
+  if (!want.size) return out;
+  for (const dir of [].concat(S.props || []).map((d) => path.resolve(path.dirname(storyPath), d))) {
+    if (!fs.existsSync(dir)) throw new Error('Prop folder not found: ' + dir);
+    const metaFile = path.join(dir, 'props.json');
+    const meta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')) : {};
+    for (const name of want) {
+      const file = path.join(dir, name + '.png');
+      if (out[name] || !fs.existsSync(file)) continue;
+      if (!meta[name]) throw new Error(`Prop "${name}" has no entry in ${metaFile}`);
+      out[name] = { ...meta[name], src: assetUrl(file) };
+    }
+  }
+  const missing = [...want].filter((n) => !out[n]);
+  if (missing.length) throw new Error('Prop not found: ' + missing.join(', '));
+  return out;
+}
+
 function loadPuppets(S, storyPath) {
   const dirs = [].concat(S.puppets || []).map((d) => path.resolve(path.dirname(storyPath), d));
   const out = {};
   const inline = (dir, file) => assetUrl(path.join(dir, file));
   // only the puppets the scenes use, so a big cast doesn't bloat every page
-  const used = new Set(S.scenes.flatMap((sc) => (sc.chars || []).filter((c) => c.type === 'puppet').map((c) => c.name)));
+  const used = new Set(subScenes(S).flatMap((sc) => (sc.chars || []).filter((c) => c.type === 'puppet').map((c) => c.name)));
   for (const dir of dirs) {
     if (!fs.existsSync(dir)) throw new Error('Puppet folder not found: ' + dir);
     for (const name of fs.readdirSync(dir)) {
@@ -147,7 +176,7 @@ function loadBackgrounds(S, storyPath) {
   };
   dirs.forEach(walk);
   const images = {}, scale = {};
-  for (const sc of S.scenes) {
+  for (const sc of subScenes(S)) {
     if (!sc.bg || images[sc.bg] || !files[sc.bg]) continue;
     images[sc.bg] = assetUrl(files[sc.bg]);
     if (meta[sc.bg]) scale[sc.bg] = meta[sc.bg];
@@ -243,8 +272,10 @@ async function main() {
   if (Object.keys(bgImages).length) console.log('Background images: ' + Object.keys(bgImages).join(', '));
   const unscaled = Object.keys(bgImages).filter((n) => !bgScale[n]);
   if (unscaled.length) console.warn('WARNING: no bg.json scale for ' + unscaled.join(', ') + ' — puppets there keep their story size.');
+  const props = loadProps(S, storyPath);
+  if (Object.keys(props).length) console.log('Props: ' + Object.keys(props).join(', '));
   const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
-<canvas id="c"></canvas><script>window.STORY=${JSON.stringify(S)};window.PUPPETS=${JSON.stringify(puppets)};window.BGIMG=${JSON.stringify(bgImages)};window.BGSCALE=${JSON.stringify(bgScale)};</script><script>${engine}</script></body></html>`;
+<canvas id="c"></canvas><script>window.STORY=${JSON.stringify(S)};window.PUPPETS=${JSON.stringify(puppets)};window.BGIMG=${JSON.stringify(bgImages)};window.BGSCALE=${JSON.stringify(bgScale)};window.PROPS=${JSON.stringify(props)};</script><script>${engine}</script></body></html>`;
 
   const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true, args: ['--no-first-run', '--disable-extensions'] });
   try {

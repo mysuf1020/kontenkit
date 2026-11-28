@@ -206,7 +206,21 @@ const SFX = {
 };
 const heartbeat = (d) => `aevalsrc='0.9*sin(2*PI*48*t)*(exp(-25*mod(t,0.85))+0.7*exp(-25*mod(t+0.63,0.85)))':s=44100:d=${d.toFixed(3)}`;
 
-function audioCues(S) {
+// Sound files: the story's `sounds` field names folders (relative to the story file) of audio
+// files; a sound is named by its file name without extension.
+const SOUND_EXT = ['.mp3', '.wav', '.m4a', '.ogg', '.flac'];
+function soundFinder(S, storyDir) {
+  const dirs = [].concat(S.sounds || []).map((d) => path.resolve(storyDir, d));
+  for (const d of dirs) if (!fs.existsSync(d)) throw new Error('Sound folder not found: ' + d);
+  return (name) => {
+    for (const d of dirs) for (const e of SOUND_EXT) { const f = path.join(d, name + e); if (fs.existsSync(f)) return f; }
+    return null;
+  };
+}
+const soundSpec = (v) => (v == null || v === false ? null : typeof v === 'string' ? { name: v } : v);
+
+// One-shot cues (built-in synthesized sounds and sound files) in story time.
+function audioCues(S, findSound) {
   const cues = [];
   let t0 = 0;
   for (const sc of S.scenes) {
@@ -214,40 +228,90 @@ function audioCues(S) {
     for (const at of sc.lightning || []) cues.push({ type: 'thunder', at: t0 + at + 0.15 });
     if ((sc.fx || []).includes('heartbeat')) cues.push({ type: 'heartbeat', at: t0, dur: sc.dur });
     for (const s of sc.sfx || []) {
-      if (s.type !== 'heartbeat' && !SFX[s.type]) throw new Error('Unknown sfx type "' + s.type + '". Use: ' + Object.keys(SFX).join(', ') + ', heartbeat');
-      cues.push({ type: s.type, at: t0 + (s.at || 0), dur: s.dur || 3 });
+      const file = s.type !== 'heartbeat' && !SFX[s.type] ? findSound(s.type) : null;
+      if (s.type !== 'heartbeat' && !SFX[s.type] && !file) throw new Error('Unknown sfx "' + s.type + '": not a built-in (' + Object.keys(SFX).join(', ') + ', heartbeat) and no such file in the story\'s `sounds` folders');
+      cues.push({ type: s.type, file, at: t0 + (s.at || 0), dur: s.dur, vol: s.vol });
     }
     t0 += sc.dur;
   }
   return cues;
 }
 
+// Looped beds: consecutive scenes with the same sound (story default `field`, scene override,
+// `false` = silence) become one looped stretch with fades at both ends.
+function loopSpans(S, field, findSound) {
+  const spans = [];
+  let t0 = 0;
+  for (const sc of S.scenes) {
+    const spec = soundSpec(sc[field] !== undefined ? sc[field] : S[field]);
+    const last = spans[spans.length - 1];
+    if (spec && last && last.name === spec.name && (last.vol ?? 1) === (spec.vol ?? 1) && Math.abs(last.end - t0) < 1e-6) last.end = t0 + sc.dur;
+    else if (spec) {
+      const file = findSound(spec.name);
+      if (!file) throw new Error(`Unknown ${field} sound "${spec.name}": no such file in the story's \`sounds\` folders`);
+      spans.push({ ...spec, file, start: t0, end: t0 + sc.dur });
+    }
+    t0 += sc.dur;
+  }
+  return spans;
+}
+
 async function mux(video, out, S, total, opts) {
   const args = ['-y', '-i', video];
-  const parts = [];
+  const parts = [], fg = [], bg = [];
   let n = 1;
+  const fmt = 'aformat=channel_layouts=stereo:sample_rates=44100';
   const add = (src, delayMs, vol) => {
     args.push('-f', 'lavfi', '-i', src);
-    parts.push(`[${n}:a]aformat=channel_layouts=stereo:sample_rates=44100,adelay=${Math.max(0, Math.round(delayMs))}:all=1,volume=${vol}[a${n}]`);
+    parts.push(`[${n}:a]${fmt},adelay=${Math.max(0, Math.round(delayMs))}:all=1,volume=${vol}[a${n}]`);
+    fg.push(`[a${n}]`);
     n++;
   };
+  const findSound = soundFinder(S, opts.storyDir);
   const droneVol = opts.voice ? 0.55 : 1;
   add(`aevalsrc='0.16*sin(2*PI*55*t)*(0.65+0.35*sin(2*PI*0.11*t))+0.10*sin(2*PI*58.27*t)+0.05*sin(2*PI*110.9*t)*(0.5+0.5*sin(2*PI*0.05*t))':s=44100:d=${total.toFixed(3)}`, 0, droneVol);
   add(`anoisesrc=color=brown:amplitude=0.07:d=${total.toFixed(3)},lowpass=f=300`, 0, droneVol);
-  for (const c of audioCues(S)) {
-    if (c.type === 'heartbeat') add(heartbeat(c.dur), c.at * 1000, 0.9);
+  for (const c of audioCues(S, findSound)) {
+    if (c.file) {
+      args.push('-i', c.file);
+      const cut = c.dur ? `,atrim=0:${c.dur},afade=t=out:st=${Math.max(0, c.dur - 0.3)}:d=0.3` : '';
+      parts.push(`[${n}:a]${fmt}${cut},adelay=${Math.round(c.at * 1000)}:all=1,volume=${c.vol ?? 1}[a${n}]`);
+      fg.push(`[a${n}]`);
+      n++;
+    } else if (c.type === 'heartbeat') add(heartbeat(c.dur || 3), c.at * 1000, 0.9);
     else for (const src of SFX[c.type].src) add(src, c.at * 1000, c.type === 'hit' ? 1 : 0.8);
   }
-  for (const [file, vol] of [[opts.music, 0.35], [opts.voice, 1.6]]) {
+  // music beds and scene ambience: looped files, ducked under the voice
+  for (const [field, fade, base] of [['bed', 1.5, 1], ['amb', 0.5, 1]]) {
+    for (const sp of loopSpans(S, field, findSound)) {
+      const d = Math.min(sp.end, total) - sp.start;
+      if (d <= 0.05) continue;
+      const f = Math.min(fade, d / 3);
+      args.push('-stream_loop', '-1', '-i', sp.file);
+      parts.push(`[${n}:a]${fmt},atrim=0:${d.toFixed(3)},afade=t=in:d=${f.toFixed(2)},afade=t=out:st=${(d - f).toFixed(3)}:d=${f.toFixed(2)},adelay=${Math.round(sp.start * 1000)}:all=1,volume=${(sp.vol ?? 1) * base}[a${n}]`);
+      bg.push(`[a${n}]`);
+      n++;
+    }
+  }
+  let voiceLabel = null;
+  for (const [file, vol, isVoice] of [[opts.music, 0.35, false], [opts.voice, 1.6, true]]) {
     if (!file) continue;
     if (!fs.existsSync(file)) throw new Error('Audio file not found: ' + file);
     args.push('-i', file);
-    parts.push(`[${n}:a]aformat=channel_layouts=stereo:sample_rates=44100,volume=${vol}[a${n}]`);
+    parts.push(`[${n}:a]${fmt},volume=${vol}[a${n}]`);
+    if (isVoice) voiceLabel = `[a${n}]`; else fg.push(`[a${n}]`);
     n++;
   }
-  const labels = Array.from({ length: n - 1 }, (_, i) => `[a${i + 1}]`).join('');
+  if (bg.length) {
+    parts.push(`${bg.join('')}amix=inputs=${bg.length}:normalize=0:duration=longest[bgmix]`);
+    if (voiceLabel) {
+      // the beds dip while someone speaks so the words stay clear
+      parts.push(`${voiceLabel}asplit=2[vo][vkey]`, `[bgmix][vkey]sidechaincompress=threshold=0.02:ratio=5:attack=40:release=500:makeup=1[bgduck]`);
+      fg.push('[vo]', '[bgduck]');
+    } else fg.push('[bgmix]');
+  } else if (voiceLabel) fg.push(voiceLabel);
   const fadeSt = Math.max(0, total - 1.2).toFixed(3);
-  parts.push(`${labels}amix=inputs=${n - 1}:normalize=0:duration=first,alimiter=limit=0.8,afade=t=out:st=${fadeSt}:d=1.2[aout]`);
+  parts.push(`${fg.join('')}amix=inputs=${fg.length}:normalize=0:duration=first,alimiter=limit=0.8,afade=t=out:st=${fadeSt}:d=1.2[aout]`);
   args.push('-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(3), '-movflags', '+faststart', out);
   await run('ffmpeg', args);
 }
@@ -256,6 +320,12 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const storyPath = path.resolve(opts.story);
   const S = loadStory(storyPath, opts.draft);
+  opts.storyDir = path.dirname(storyPath);
+  if (opts.audio !== false) {
+    // check every sound name now, not after minutes of frame rendering
+    const findSound = soundFinder(S, opts.storyDir);
+    audioCues(S, findSound); loopSpans(S, 'bed', findSound); loopSpans(S, 'amb', findSound);
+  }
   const base = storyPath.replace(/\.js$/i, '');
   const out = path.resolve(opts.out || base + (opts.draft ? '_draft' : '') + '.mp4');
   const subsFile = resolveSubs(opts);

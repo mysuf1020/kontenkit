@@ -175,3 +175,15 @@ Isi `screen`:
 Otomatis untuk setiap video: drone ambience rendah + noise. Otomatis per scene: `scare` → hantaman, `lightning` → guntur, `fx: heartbeat` → detak jantung.
 
 `sfx` manual: `sting` (gesekan nada tinggi, cocok untuk judul/reveal), `knock` (3 ketukan), `whisper` (desis bisikan), `creak` (derit pintu), `hit`, `thunder`, `heartbeat` (pakai `dur`).
+
+### File suara sendiri (backsound, ambience, efek)
+
+Isi story-level `sounds: ['../aset/sfx']` dengan folder file audio (`.mp3/.wav/.m4a/.ogg/.flac`). Nama suara = nama file tanpa ekstensi. Samakan dulu kerasnya file-file itu, mis. backsound −26 LUFS, ambience −30 LUFS, efek −20 LUFS, supaya `vol` antar file sebanding.
+
+| Field | Level | Keterangan |
+|---|---|---|
+| `bed` | story / scene | Backsound musik yang diputar berulang (loop). Story-level = default semua scene; scene boleh mengganti (`'bed-horor'`) atau mematikan (`false`). Scene berurutan dengan bed yang sama jadi satu putaran tanpa putus, dengan fade 1.5 dtk saat ganti. |
+| `amb` | story / scene | Suasana tempat yang diputar berulang (dengung lampu koridor, jangkrik, warung). Aturannya sama dengan `bed`, fade 0.5 dtk. |
+| `sfx` | scene | Selain nama bawaan di atas, `type` boleh nama file: `{type: 'shutter', at: 1.2, vol: 0.8, dur}`. `dur` memotong file (dengan fade out). |
+
+`bed` dan `amb` boleh string atau `{name, vol}`. Keduanya otomatis mengecil saat VO (`--voice`) berbicara (sidechain), jadi kata-kata tetap jelas. Nama yang tidak ada di folder `sounds` langsung ditolak sebelum render dimulai.

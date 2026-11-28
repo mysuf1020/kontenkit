@@ -2768,6 +2768,18 @@
   // jumpscare, a red tone or a heartbeat — or when the scene sets `horror: true/false`.
   const GHOSTS = { ghost: 1, pocong: 1, genderuwo: 1, tuyul: 1, ngesot: 1, banaspati: 1, hand: 1, hair: 1, shadow: 1, eyes: 1, kuyang: 1, wewe: 1, leak: 1, begu: 1, welthok: 1 };
   const isGhostCh = (ch) => !!(GHOSTS[ch.type] || (ch.type === 'puppet' && PUP[ch.name] && PUP[ch.name].ghost));
+  // Default facing for a person puppet without `face`: toward `lookAt` (a character name, or an
+  // x like 0.2 for someone off screen), else toward the nearest other person in the scene, else
+  // toward the middle of the frame — so people in a conversation face each other.
+  function autoFace(ch, sc) {
+    const x = X(ch.x);
+    if (typeof ch.lookAt === 'number') return X(ch.lookAt) < x ? -1 : 1;
+    const people = (sc.chars || []).filter((o) => o !== ch && (o.type === 'puppet' || o.type === 'person') && !isGhostCh(o));
+    const target = (ch.lookAt && people.find((o) => o.name === ch.lookAt))
+      || people.reduce((b, o) => (!b || Math.abs(X(o.x) - x) < Math.abs(X(b.x) - x) ? o : b), null);
+    if (target && Math.abs(X(target.x) - x) > 1) return X(target.x) < x ? -1 : 1;
+    return x > LW / 2 ? -1 : 1;
+  }
   function isHorror(sc) {
     if (sc.horror != null) return !!sc.horror;
     if (sc._horror == null) sc._horror = !!(sc.scare || sc.tone === 'red' || has(sc, 'heartbeat') || (sc.chars || []).some(isGhostCh));
@@ -2851,7 +2863,9 @@
     if (bgs) s *= (bgs.person / 520) * Math.max(0.05, (y - bgs.horizon) / (GY - bgs.horizon));
     if (ch.action === 'approach') { const q = ease(pw); s *= lerp(1, ch.grow || 1.8, q); y += lerp(0, ch.type === 'eyes' ? 120 : 280, q); }
     // Only a number is a facing direction; `hair` and `banaspati` use a boolean `face` to toggle their face.
-    const face = typeof ch.face === 'number' ? ch.face : (ch.to != null && X(ch.to) < X(ch.x) ? -1 : 1);
+    const face = typeof ch.face === 'number' ? ch.face
+      : ch.to != null ? (X(ch.to) < X(ch.x) ? -1 : 1)
+      : ch.type === 'puppet' && !isGhostCh(ch) ? autoFace(ch, sc) : 1;
     // Passing streetlight in the bus throws a moving floor shadow — only for the living
     // (people), which is the point of scenes where the ghost casts none.
     if (sc.castShadows && ch.type === 'person') {

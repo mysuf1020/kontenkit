@@ -95,7 +95,8 @@ Field umum:
 | `to` | posisi akhir; karakter bergerak dari `x` ke `to` selama jendela tampilnya. |
 | `y` | garis kaki (default 1350; `eyes` default 900). Lebih kecil = lebih jauh/tinggi. |
 | `size` | skala (default 1 ≈ 520 px tinggi orang). 0.5–0.8 untuk “di kejauhan”. |
-| `face` | `1` hadap kanan, `-1` hadap kiri. Default mengikuti arah gerak. |
+| `face` | `1` hadap kanan, `-1` hadap kiri. Default: mengikuti arah gerak; puppet orang yang diam otomatis menghadap orang terdekat (atau ke tengah layar kalau sendirian). |
+| `lookAt` | puppet orang tanpa `face`: menghadap tokoh bernama itu (`yusuf`) atau ke `x` tertentu (`0.82`), mis. lawan bicara di luar frame close-up. |
 | `in` / `out` | detik dalam scene kapan muncul/hilang. |
 | `appear` | `cut` (default), `fade`, `flicker` (berkedip-kedip saat muncul — paling seram untuk hantu). |
 | `alpha` | transparansi 0–1. |

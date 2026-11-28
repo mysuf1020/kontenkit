@@ -79,7 +79,7 @@ scenes: [
 | `talk` | `true` = mulut bergerak (bentuk `m1`–`m6` acak) selama wajah netral. |
 | `mood` | `scared`, `shout`, `laugh`, `sleep`, atau nama ekspresi yang ada di puppet (`sad`, `smile`…). |
 | `expr` | nama ekspresi langsung, mis. `pos1` untuk wajah kesurupan. |
-| `face` | `-1` = hadap kiri (gambar dibalik). Kalau tidak diisi, orang otomatis saling hadap (lihat bagian 7); isi hanya kalau ingin arah lain. |
+| `face` | `-1` = hadap kiri (gambar dibalik). Kalau tidak diisi, orang otomatis saling hadap (lihat bagian 8); isi hanya kalau ingin arah lain. |
 | `y` | garis kaki = kedalaman. Default 1350 (depan). Di latar gambar yang punya skala, `y` lebih kecil = lebih jauh dan otomatis lebih kecil (mis. 1200 = beberapa meter di belakang). |
 | `size` | di latar gambar berskala: pengali, biarkan 1 (ukuran sudah mengikuti pintu/perabot). Di latar tanpa skala: ukuran langsung, ±1.35. Close-up lewat `camera.zoom` + `focus`, bukan `size` raksasa. |
 | `light` | `night` (default), `warm`, `none` (siang / latar terang). |
@@ -111,7 +111,17 @@ Pose duduk di sheet biasanya ikut menggambar kursi/bangku. Kalau latarnya sudah 
 1. Hapus bangku dari pose dengan `node <skill-dir>/scripts/pose-strip.mjs <folder-puppet> sit sitfree x,y x,y ...`. Titik `x,y` (piksel di PNG frame pose itu, mis. `anim-aksi09-0.png`) diletakkan di tiap permukaan bangku yang kelihatan (atas, depan, kaki kiri, kaki kanan). Piksel abu batu yang bersambung dari titik itu dihapus, berikut garis tepinya, lalu cuma potongan terbesar (badannya) yang disimpan. Cek hasilnya di atas latar warna, lalu tambah titik kalau masih ada sisa. Hasilnya didaftarkan di `rig.json` sebagai grup pose sendiri, dengan skala yang sama persis dengan pose aslinya. Engine mengukur grup dari median tinggi frame-nya, jadi grup baru wajib memakai `scale = scale_asli × h_frame / median_grup_asli`.
 2. Taruh `x` di tengah bangku latar dan `y` di garis kaki depan bangku (lantai tempat sepatu menapak). Render `--stills` dan geser `y` beberapa px sampai pantat pas di dudukan.
 
-## 7. Saling hadap
+## 7. Memilih pose: lihat gambarnya
+
+Nama pose sering menyesatkan. Contohnya `crouch` bisa berupa meringkuk ketakutan, bukan jongkok nyolok charger. Sebelum menulis story, buat katalog gambar semua pose:
+
+```
+node <skill-dir>/scripts/pose-sheet.mjs <folder-puppets> [nama ...] [--out <folder>]
+```
+
+Hasilnya `<nama>.png` (semua pose berjajar, 8 per baris) dan `<nama>.txt` (baris/kolom → nama pose). Pilih pose dari gambar itu. Terakhir, cek tiap scene: apakah yang tampil sesuai yang sedang diucapkan VO, dan apakah posenya menggambarkan aksi di kalimat itu.
+
+## 8. Saling hadap
 
 `face` yang tidak diisi diatur otomatis untuk orang (puppet non-hantu yang tidak sedang `walk`/`run` ke `to`):
 

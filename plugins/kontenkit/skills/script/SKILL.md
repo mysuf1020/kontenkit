@@ -122,6 +122,16 @@ Speak like a real Indonesian man recounting a personal, traumatic horror experie
 - Jangan sebut perasaan seram secara langsung ("aku sangat takut", "merinding"). Tunjukkan lewat tindakan dan detail; biar penonton yang merinding.
 - Biarkan sosoknya samar. Satu detail yang salah ("kakinya nggak napak") lebih seram dari deskripsi lengkap. Kalau user meminta makhluk tertentu (pocong, kuyang), namanya boleh disebut sekali di VO — idealnya di setup sebagai mitos ("kata warga, ada pocong...") atau di penutup — supaya penonton tahu ini konten yang mereka cari, tapi wujudnya tetap samar.
 
+## Logika dan dialog yang natural
+
+Penonton langsung merasa aneh kalau ada kalimat yang nggak bakal diucapkan orang beneran, walaupun di atas kertas kelihatan "pintar". Contoh yang ditolak penonton: Amel nanya "Kak Yusuf, belum pulang?" lalu dijawab "Skripsi gua belum pulang, Mel. Jadi gua juga nggak." Ini plesetan maksa, nggak ada orang ngomong begitu. Contoh lain: "Colokannya cuma satu. Jadi duduknya dempet-dempetan. Gua nggak protes, ya." Ini basa-basi yang nggak memajukan cerita.
+
+- **Tiap kalimat harus kerja.** Kalimat harus memajukan plot, menambah ketegangan, menunjukkan watak, atau menggerakkan hubungan antar tokoh. Kalau kalimat dihapus dan ceritanya tetap utuh, hapus. Durasi diisi dengan detail kejadian, bukan basa-basi.
+- **Dialog harus nyambung.** Jawaban harus menjawab pertanyaannya dengan cara orang sungguhan, baru boleh ditambah gaya. Contoh: "Belum, Mel. Revisi dicoret lagi." lebih baik daripada plesetan.
+- **Nggak ada plesetan atau permainan kata yang dipaksakan.** Humor datang dari situasi dan watak (sok berani, asal ngomong), bukan dari susunan kata yang "lucu".
+- **Logika dan kesinambungan.** Tokoh cuma tahu apa yang dia lihat atau dengar. Waktu, tempat, dan benda harus konsisten dengan kalimat dan episode sebelumnya. Aksi harus mungkin dilakukan, dan sebab-akibatnya jelas.
+- **Uji baca keras.** Bacakan tiap dialog sebagai tokoh itu. Kalau kamu nggak bakal ngomong begitu ke teman, tulis ulang.
+
 ## Batas konten
 
 Seram lewat suasana, bukan sadis: tanpa gore/darah eksplisit, tanpa bunuh diri atau tata caranya, tanpa menyebut orang nyata sebagai korban atau pelaku, tanpa instruksi praktik santet/ritual yang bisa diikuti. Jangan klaim fiksi sebagai berita nyata atau menyebut lokasi spesifik (nama sekolah/RS sungguhan) sebagai tempat kejadian; "katanya kisah nyata?" dengan tanda tanya boleh sebagai pancingan. Hormati agama dan budaya — doa/ayat boleh muncul sebagai bagian cerita, bukan untuk diolok.
@@ -139,6 +149,9 @@ Seram lewat suasana, bukan sadis: tanpa gore/darah eksplisit, tanpa bunuh diri a
 - [ ] Semua tag ada di `references/tts-ai-studio.md`, maksimal 2 per baris, dan emosinya naik bertahap?
 - [ ] Durasi dengan jeda sudah masuk anggaran?
 - [ ] Style instructions bahasa Inggris, personanya cocok dengan narator?
+- [ ] Tiap kalimat VO kerja (plot/ketegangan/watak/hubungan), nggak ada basa-basi pengisi durasi?
+- [ ] Tiap jawaban dialog nyambung dengan pertanyaannya dan terdengar seperti orang sungguhan, tanpa plesetan maksa?
+- [ ] Nggak ada lubang logika: tokoh cuma tahu yang dia lihat/dengar, waktu/tempat/benda konsisten?
 
 ## Lanjut ke video
 

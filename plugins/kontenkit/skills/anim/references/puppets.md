@@ -79,7 +79,7 @@ scenes: [
 | `talk` | `true` = mulut bergerak (bentuk `m1`–`m6` acak) selama wajah netral. |
 | `mood` | `scared`, `shout`, `laugh`, `sleep`, atau nama ekspresi yang ada di puppet (`sad`, `smile`…). |
 | `expr` | nama ekspresi langsung, mis. `pos1` untuk wajah kesurupan. |
-| `face` | `-1` = hadap kiri (gambar dibalik). Dua karakter ngobrol: kiri `face: 1`, kanan `face: -1`. Default mengikuti arah gerak. |
+| `face` | `-1` = hadap kiri (gambar dibalik). Kalau tidak diisi, orang otomatis saling hadap (lihat bagian 7); isi hanya kalau ingin arah lain. |
 | `y` | garis kaki = kedalaman. Default 1350 (depan). Di latar gambar yang punya skala, `y` lebih kecil = lebih jauh dan otomatis lebih kecil (mis. 1200 = beberapa meter di belakang). |
 | `size` | di latar gambar berskala: pengali, biarkan 1 (ukuran sudah mengikuti pintu/perabot). Di latar tanpa skala: ukuran langsung, ±1.35. Close-up lewat `camera.zoom` + `focus`, bukan `size` raksasa. |
 | `light` | `night` (default), `warm`, `none` (siang / latar terang). |
@@ -101,3 +101,22 @@ Tanpa skala, puppet selalu setinggi `520 × size` px di mana pun, sehingga bisa 
 - `horizon` — `y` titik hilang lantai (garis-garis ubin/dinding bertemu). Tinggi orang turun linear ke nol di garis ini, jadi karakter di `y` 1200 lebih kecil dari yang di 1350.
 
 Kalibrasi: buat story dengan satu scene per latar, isi dua orang di `y` 1350 dan satu di `y` 1200, render `--stills` di tengah tiap scene, lalu bandingkan dengan pintu dan perabot di dekat kakinya. Naikkan/turunkan `person` sampai pas; geser `horizon` kalau orang yang jauh terlihat terlalu besar/kecil. Latar interior biasa umumnya `person` 520–580, `horizon` ±1000; aula, gerbang, dan halaman jauh lebih kecil (260–330).
+
+**Jangan pakai angka interior untuk latar luar ruangan yang kameranya dekat** (warung, teras, gang). Ukur dari benda di latar. Contoh warung: tinggi meja (±0,9 m) di garis kakinya `y` 1280 kira-kira 310 px. Orang 1,6 m di garis itu berarti ±550 px. Dengan `horizon` 720 didapat `person` ±615. Pakai `horizon` 1000 / `person` 560, orangnya cuma ±450 px, jadi lebih pendek dari 1,5× meja dan kelihatan kerdil dibanding warungnya. Rumus cepat: `person ≈ tinggi_orang_di_y × (1350 − horizon) / (y − horizon)`.
+
+## 6. Duduk di perabot latar
+
+Pose duduk di sheet biasanya ikut menggambar kursi/bangku. Kalau latarnya sudah punya bangku, karakter harus duduk di bangku latar itu, bukan di bangku bawaan gambar. Caranya:
+
+1. Hapus bangku dari pose dengan `node <skill-dir>/scripts/pose-strip.mjs <folder-puppet> sit sitfree x,y x,y ...`. Titik `x,y` (piksel di PNG frame pose itu, mis. `anim-aksi09-0.png`) diletakkan di tiap permukaan bangku yang kelihatan (atas, depan, kaki kiri, kaki kanan). Piksel abu batu yang bersambung dari titik itu dihapus, berikut garis tepinya, lalu cuma potongan terbesar (badannya) yang disimpan. Cek hasilnya di atas latar warna, lalu tambah titik kalau masih ada sisa. Hasilnya didaftarkan di `rig.json` sebagai grup pose sendiri, dengan skala yang sama persis dengan pose aslinya. Engine mengukur grup dari median tinggi frame-nya, jadi grup baru wajib memakai `scale = scale_asli × h_frame / median_grup_asli`.
+2. Taruh `x` di tengah bangku latar dan `y` di garis kaki depan bangku (lantai tempat sepatu menapak). Render `--stills` dan geser `y` beberapa px sampai pantat pas di dudukan.
+
+## 7. Saling hadap
+
+`face` yang tidak diisi diatur otomatis untuk orang (puppet non-hantu yang tidak sedang `walk`/`run` ke `to`):
+
+- Dengan `lookAt`, karakter menghadap tokoh bernama itu, atau ke `x` tertentu (mis. `lookAt: 0.82` untuk lawan bicara yang ada di luar frame close-up).
+- Tanpa `lookAt`, karakter menghadap orang terdekat di scene.
+- Kalau sendirian, karakter menghadap ke tengah layar.
+
+Close-up satu orang yang sedang ngobrol perlu `lookAt` ke posisi lawan bicaranya di shot lebar, supaya arah pandangnya sama dengan shot sebelum dan sesudahnya.

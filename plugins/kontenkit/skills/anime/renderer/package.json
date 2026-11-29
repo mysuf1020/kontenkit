@@ -1,0 +1,17 @@
+{
+  "name": "kontenkit-anime",
+  "private": true,
+  "type": "module",
+  "description": "Renders anime-style story files (image backgrounds with parallax, image puppets, anime effects) to 16:9 or 9:16 MP4 with Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.542",
+    "@remotion/cli": "4.0.542",
+    "@remotion/renderer": "4.0.542",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.542"
+  }
+}

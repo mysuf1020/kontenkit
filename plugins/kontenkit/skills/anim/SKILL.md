@@ -48,7 +48,17 @@ Kalau `scripts/node_modules` belum ada: `cd <skill-dir>/scripts && npm install`.
    **Subtitle VO.** Kalau `--voice` dipakai dan ada file `.srt` bernama sama di sebelah audionya (skill `voice` membuatnya otomatis: `x.vo.wav` → `x.vo.srt`), subtitle yang sinkron dengan suara ikut di-burn ke video. Teks `caption` per scene otomatis disembunyikan supaya tidak dobel (`--keep-captions` untuk tetap menampilkannya, `--no-subs` untuk mematikan subtitle). `--subs file.srt` memakai SRT lain, termasuk yang diedit tangan; `*kata*` di SRT jadi warna aksen.
    Saat membuat video dari VO yang sudah ada, baca `.srt`-nya dulu dan atur `dur` tiap scene mengikuti waktu narasinya, dengan total durasi story ≥ akhir baris SRT terakhir + ±1,5 dtk. Renderer memberi peringatan kalau narasi lebih panjang dari story.
 6. **Verifikasi hasil:** cek durasi dengan `ffprobe -v error -show_entries format=duration -of csv=p=0 <file>.mp4`, lalu ambil 1–2 frame (`ffmpeg -ss 20 -i <file>.mp4 -frames:v 1 cek.png`) untuk memastikan render tidak rusak. Kalau pakai subtitle, ambil frame di tengah salah satu baris SRT dan pastikan teksnya muncul.
-7. **Laporkan** path MP4, durasi, dan naskah final. Sarankan voice-over (rekam sendiri / TTS) bila user ingin narasi suara — renderer hanya membuat ambience dan efek suara, bukan suara manusia.
+7. **Lapisan 3D (opsional).** `remotion/render3d.mjs` menaruh lapisan three.js (lewat Remotion) di atas MP4 yang sudah jadi:
+   - intro 3D menggantikan scene kartu judul (lorong, hutan, kuburan, atau jalan malam dengan kamera maju dan hantu berkedip di kejauhan), judul dan subjudul diambil dari scene pertama story;
+   - debu melayang dengan kedalaman sepanjang cerita, dijauhkan dari pita subtitle;
+   - end card 3D berisi handle setelah video selesai (default 2,5 dtk).
+   ```bash
+   cd <skill-dir>/remotion && npm install      # sekali
+   node <skill-dir>/remotion/render3d.mjs <slug>.mp4 --story <slug>.js --out <slug>-3d.mp4
+   node <skill-dir>/remotion/render3d.mjs <slug>.mp4 --story <slug>.js --stills 1,4,7.5,40   # cek dulu
+   ```
+   Latar 3D dan hantunya dipilih otomatis dari `bg` dan `chars` di story (`--env corridor|forest|graveyard|road`, `--ghost kunti|pocong|shadow` untuk memaksa). Render ±6–7 menit per video 90 detik. Pakai Chrome yang terpasang dengan WebGL lewat ANGLE. Lisensi Remotion gratis untuk perorangan dan tim kecil; perusahaan besar perlu lisensi berbayar (remotion.pro).
+8. **Laporkan** path MP4, durasi, dan naskah final. Sarankan voice-over (rekam sendiri / TTS) bila user ingin narasi suara — renderer hanya membuat ambience dan efek suara, bukan suara manusia.
 
 ## Aturan penting
 

@@ -79,6 +79,12 @@ Yang bisa kamu minta:
 - **Musik latar** dari file sendiri: "tambahin musik musik.mp3"
 - **Draft cepat** (540×960) untuk cek alur sebelum render penuh: "render draft dulu"
 - Ganti adegan, misalnya "hantunya muncul di jendela aja" atau "jumpscare-nya pindah ke akhir"
+- **Lapisan 3D** (Remotion + three.js): "kasih 3D-nya". Ada tiga bagian:
+  - intro 3D menggantikan kartu judul (lorong, hutan, kuburan, atau jalan malam dengan kamera maju dan hantu di kejauhan);
+  - debu melayang sepanjang video;
+  - end card berisi handle.
+
+  Render tambahan ±6–7 menit per video.
 
 ### 5. Upload ke TikTok, Reels, dan Shorts
 
@@ -114,4 +120,4 @@ Skill `script` tidak butuh apa-apa. Skill `anim` me-render video di komputermu, 
 - ffmpeg (ada di PATH)
 - Chrome, Edge, atau Chromium (atau set `CHROME_PATH`)
 
-Sekali saja setelah install, jalankan `npm install` di folder `skills/anim/scripts` plugin ini. Claude akan melakukannya sendiri kalau belum.
+Sekali saja setelah install, jalankan `npm install` di folder `skills/anim/scripts` plugin ini. Claude akan melakukannya sendiri kalau belum. Lapisan 3D butuh `npm install` juga di `skills/anim/remotion`.

@@ -7,6 +7,7 @@ Plugin Claude Code untuk bikin konten horor pendek berbahasa Indonesia (TikTok, 
 | script | `/kontenkit:script` | Naskah horor 30–90 detik: hook, tabel per detik (VO, teks layar, visual, SFX), Script Voice Over bertag untuk Google AI Studio TTS + Style instructions, caption, hashtag. Hasil berupa file `.md`. |
 | voice | `/kontenkit:voice` | Ubah Script Voice Over bertag jadi file narasi `.wav`/`.mp3` dengan Gemini TTS — manual lewat Google AI Studio (gratis, tanpa API key) atau otomatis lewat API: emosi per baris, jeda pas, suara napas, plus subtitle `.srt` sinkron yang otomatis di-burn oleh `anim --voice`. Bisa pakai suara sendiri (Gemini API paid tier). |
 | anim | `/kontenkit:anim` | Render cerita horor jadi video animasi siluet 9:16 (MP4) lengkap dengan efek suara. |
+| anime | `/kontenkit:anime` | Video bergaya anime (16:9 YouTube atau 9:16 Shorts) dari aset yang kamu generate sendiri di Gemini: skill ini menyiapkan prompt sheet karakter, latar, lapisan parallax, dan ilustrasi momen, lalu merakitnya dengan kamera bergerak, parallax, speed lines, impact frame, partikel, VO, dan subtitle. |
 
 Skill juga terpanggil otomatis kalau kamu minta, misalnya, "bikinin naskah tiktok horor 60 detik tentang pocong".
 

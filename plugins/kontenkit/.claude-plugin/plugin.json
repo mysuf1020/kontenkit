@@ -1,7 +1,7 @@
 {
   "name": "kontenkit",
-  "version": "1.2.0",
-  "description": "Naskah horor TikTok/Reels/Shorts siap TTS Google AI Studio, plus render voice-over Gemini TTS dan animasi horor siluet 9:16 ke MP4.",
+  "version": "1.3.0",
+  "description": "Naskah horor TikTok/Reels/Shorts siap TTS Google AI Studio, plus render voice-over Gemini TTS, animasi horor siluet 9:16, dan video gaya anime 16:9 / 9:16 ke MP4.",
   "author": {
     "name": "mysuf1020",
     "url": "https://github.com/mysuf1020"

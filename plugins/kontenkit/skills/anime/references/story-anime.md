@@ -102,6 +102,8 @@ Karakter di belakang (`y` kecil) digambar lebih dulu. Karakter otomatis diberi r
 | `night` | Malam: biru gelap, karakter diredupkan dengan rim light biru. |
 | `horror` | Desaturasi, hijau-tosca, kontras tinggi, vignette pekat, grain. Hanya untuk scene yang ada hantu / sedang mencekam. |
 | `flashback` | Sepia lembut dengan vignette putih + grain. Kenangan, mimpi, cerita masa lalu. |
+| `pastel` | Lembut, sedikit terang, rona pink-biru, rim light pink. Romansa, slice of life, kenangan manis. |
+| `vivid` | Warna jenuh dan kontras tinggi. Komedi, fantasi/aksi, momen keren, fakta yang bikin kaget. |
 | `none` | Gambar apa adanya. |
 
 ## Efek (`fx`)

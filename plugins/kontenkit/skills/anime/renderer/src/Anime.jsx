@@ -15,6 +15,8 @@ const GRADE = {
   night: { filter: 'saturate(0.95)', char: 'brightness(0.7) saturate(0.8) contrast(1.05)', rim: '150,185,255', overlay: ['linear-gradient(180deg, rgba(15,30,80,0.38), rgba(5,10,35,0.5))', 'multiply'] },
   horror: { filter: 'saturate(0.55) contrast(1.18) brightness(0.86)', char: 'brightness(0.8) saturate(0.85)', rim: '140,255,210', overlay: ['rgba(10,45,35,0.38)', 'multiply'], vignette: 0.85 },
   flashback: { filter: 'sepia(0.45) saturate(0.8) brightness(1.05) contrast(0.95)', vignette: [0.7, '255,248,235'] },
+  pastel: { filter: 'saturate(0.88) brightness(1.06) contrast(0.94)', char: 'brightness(1.03) saturate(0.95)', rim: '255,215,235', overlay: ['linear-gradient(180deg, rgba(255,200,225,0.22), rgba(190,215,255,0.18))', 'soft-light'] },
+  vivid: { filter: 'saturate(1.3) contrast(1.12)', char: 'saturate(1.15) contrast(1.05)', rim: '255,235,190' },
   none: {},
 };
 const LIGHT = {

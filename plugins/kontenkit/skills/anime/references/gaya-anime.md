@@ -48,6 +48,7 @@ Aturan: jangan lebih dari 2 scene berturut-turut dengan ukuran shot yang sama. P
 - Malam biasa: `night`.
 - Hantu / sedang mencekam: `horror`. Jangan dipakai di semua scene.
 - Kenangan/mimpi: `flashback`.
+- Romansa, slice of life: `pastel`. Komedi, fantasi/aksi, momen keren: `vivid`.
 
 ## 6. Efek kejut ala anime
 
@@ -72,3 +73,21 @@ Batas konten tetap sama: seram, bukan sadis, tanpa darah/gore eksplisit.
 | Durasi | 5–15 menit, boleh episode panjang | 60–100 dtk |
 
 Untuk satu cerita yang dibuat dua versi, generate latar penting dalam dua rasio, atau pakai `pos` untuk memilih potongan gambar.
+
+## 8. Per genre
+
+Struktur cerita dan nada VO tiap genre ada di skill `script` (`references/genre/<genre>.md`). Yang di bawah ini terjemahannya ke shot, grade, dan efek. MOOD untuk prompt aset ada di `prompt-gemini.md`.
+
+| Genre | Grade utama | Shot andalan | Efek | Musik |
+|---|---|---|---|---|
+| Horor | `day`/`night` → `horror` di puncak | ruang kosong luas, sosok diam di jauh, extreme close-up mata | `speedlines` hitam, satu `impact`, `grain`, `dust` | dengung, hening sebelum puncak |
+| Misteri | `night`, `none` dingin | insert benda bukti, close-up tangan, dutch angle di belokan | `speedlines` putih saat sadar, `flash` | ketukan pelan, tegang |
+| Komedi | `vivid`, `day` | reaksi close-up wajah, zoom cepat ke muka, wide untuk kekacauan | `speedlines` putih, `shake`, `impact` di punchline | ceria, berhenti mendadak sebelum punchline |
+| Romansa | `pastel`, `dusk` | dua orang medium, close-up mata/tangan, POV melihat dia | `petals`, `bloom`, `rays`, `rain` | piano/gitar akustik |
+| Drama | `day` netral, `flashback` untuk masa lalu | close-up wajah menahan emosi, over the shoulder saat konfrontasi | `rain` di momen sedih, `flash` ke flashback | piano sedih, hening di twist |
+| Motivasi | `night`/`dusk` → `day`/`vivid` setelah titik balik | wide tokoh kecil di kota besar, low angle di akhir | `rays` dan `bloom` makin kuat, `dust` | strings yang naik |
+| Fakta | `day`, `vivid` | key visual per fakta, reaksi tokoh pemandu, insert benda | `speedlines` putih di fakta mengejutkan | ringan, bertempo sedang |
+| Sejarah & legenda | `flashback`, `dusk` | establishing parallax lebar, siluet, low angle tokoh | `dust`, `embers`, `bars` | gamelan/strings |
+| Fantasi / aksi | `vivid`, `night` untuk ancaman | low angle, dutch angle, extreme close-up mata sebelum bangkit | `speedlines`, `impact`, `shake`, `embers`, `rays` | orkestra/elektronik naik |
+
+Kontras grade antar bagian cerita lebih penting dari grade itu sendiri: horor seram karena adegan sebelumnya cerah, momen motivasi terasa karena awalnya redup.

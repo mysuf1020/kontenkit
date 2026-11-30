@@ -1,15 +1,31 @@
 # kontenkit
 
-Plugin Claude Code untuk bikin konten horor pendek berbahasa Indonesia (TikTok, Reels, Shorts).
+Plugin Claude Code untuk bikin konten video pendek berbahasa Indonesia (TikTok, Reels, Shorts, YouTube) di berbagai genre. Horor tetap jadi genre bawaan.
+
+## Genre
+
+| Genre | Contoh permintaan |
+|---|---|
+| Horor (default) | "cerita pocong di kos buat tiktok" |
+| Misteri | "kasus orang hilang yang janggal, tanpa hantu" |
+| Komedi | "storytime lucu anak kos", "sketsa ojol" |
+| Romansa | "kisah cinta LDR buat reels" |
+| Drama / storytime plot twist | "kisah mertua plot twist" |
+| Motivasi | "kisah bangkit dari nol" |
+| Fakta / edukasi | "fakta unik tentang otak" |
+| Sejarah & legenda | "asal-usul nama Surabaya", "Malin Kundang versi shorts" |
+| Fantasi / aksi | "anak SMA yang punya kekuatan aneh" (paling cocok pakai skill anime) |
+
+Tiap genre punya struktur beat, tempo, nada suara, saran suara TTS, arah visual, musik, dan batas kontennya sendiri (`skills/script/references/genre/`). Genre bisa dicampur, misalnya horor + romansa.
 
 | Skill | Panggil | Fungsi |
 |---|---|---|
-| script | `/kontenkit:script` | Naskah horor 30–90 detik: hook, tabel per detik (VO, teks layar, visual, SFX), Script Voice Over bertag untuk Google AI Studio TTS + Style instructions, caption, hashtag. Hasil berupa file `.md`. |
+| script | `/kontenkit:script` | Naskah video pendek genre apa pun, minimal 90 detik: hook, tabel per detik (VO, teks layar, visual, SFX), Script Voice Over bertag untuk Google AI Studio TTS + Style instructions, caption, hashtag. Hasil berupa file `.md`. |
 | voice | `/kontenkit:voice` | Ubah Script Voice Over bertag jadi file narasi `.wav`/`.mp3` dengan Gemini TTS — manual lewat Google AI Studio (gratis, tanpa API key) atau otomatis lewat API: emosi per baris, jeda pas, suara napas, plus subtitle `.srt` sinkron yang otomatis di-burn oleh `anim --voice`. Bisa pakai suara sendiri (Gemini API paid tier). |
-| anim | `/kontenkit:anim` | Render cerita horor jadi video animasi siluet 9:16 (MP4) lengkap dengan efek suara. |
+| anim | `/kontenkit:anim` | Render cerita jadi video animasi 9:16 (MP4) lengkap dengan efek suara. Horor bisa langsung pakai latar dan hantu bawaan; genre lain pakai latar dan karakter dari aset gambarmu. |
 | anime | `/kontenkit:anime` | Video bergaya anime (16:9 YouTube atau 9:16 Shorts) dari aset yang kamu generate sendiri di Gemini: skill ini menyiapkan prompt sheet karakter, latar, lapisan parallax, dan ilustrasi momen, lalu merakitnya dengan kamera bergerak, parallax, speed lines, impact frame, partikel, VO, dan subtitle. |
 
-Skill juga terpanggil otomatis kalau kamu minta, misalnya, "bikinin naskah tiktok horor 60 detik tentang pocong".
+Skill juga terpanggil otomatis kalau kamu minta, misalnya, "bikinin naskah tiktok horor tentang pocong" atau "naskah komedi anak kos buat reels".
 
 ## Install
 
@@ -40,9 +56,15 @@ Belum punya cerita? Minta beberapa ide dulu, lalu pilih:
 
 > "Kasih 5 ide cerita horor lokal yang menarik buat TikTok"
 
+> "Kasih 5 ide storytime komedi anak kos"
+
 ### 2. Naskah
 
-> "Bikinin naskah horor 60 detik tentang pocong di jalan sepi"
+> "Bikinin naskah horor tentang pocong di jalan sepi"
+
+> "Bikinin naskah romansa: ketemu mantan di halte waktu hujan"
+
+Sebut genrenya kalau bukan horor. Kalau nggak disebut dan temanya nggak jelas, Claude pakai horor.
 
 Hasilnya satu file `.md` berisi:
 - **3 alternatif hook** (kalimat 3 detik pertama)
@@ -72,7 +94,7 @@ Subtitle presisi butuh model whisper `ggml-base.bin` (±148 MB). Claude minta iz
 Yang dikerjakan Claude:
 1. Menulis **file story** (`.js`): urutan scene beserta latar (jalan malam, kuburan, lorong, kamar, rumah tua, dll.), karakter dan hantu, efek (kabut, hujan, petir, lampu kedip), satu jumpscare di klimaks, dan efek suara. Durasi tiap scene diatur mengikuti waktu narasi di `.srt`.
 2. Mengecek beberapa **frame diam** dulu supaya hantu kelihatan, teks tidak menabrak karakter, dan komposisi tidak kosong.
-3. Me-render **MP4 1080×1920 (9:16), 30 fps**: animasi, voice over, ambience horor, efek suara, dan **subtitle yang sinkron dengan suara**. Subtitle diambil otomatis dari file `.srt` bernama sama di sebelah audionya. Render 60 detik video butuh sekitar 1–3 menit.
+3. Me-render **MP4 1080×1920 (9:16), 30 fps**: animasi, voice over, ambience (dengung horor untuk horor; musik/ambience dari file sendiri untuk genre lain), efek suara, dan **subtitle yang sinkron dengan suara**. Subtitle diambil otomatis dari file `.srt` bernama sama di sebelah audionya. Render 60 detik video butuh sekitar 1–3 menit.
 
 Yang bisa kamu minta:
 - **Watermark** handle di pojok kanan atas: "pasang watermark @akunku"

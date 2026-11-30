@@ -13,7 +13,7 @@ Base directory skill ini berisi `scripts/gen.mjs` (generate, img2img, inpaint, h
 
 ## Sebelum mulai
 
-1. Cek server: `curl -s http://127.0.0.1:8188/system_stats`. Kalau tidak jalan, nyalakan sesuai `references/setup.md` (jalankan di background, tunggu sampai `/system_stats` menjawab).
+1. Server tidak perlu dinyalakan manual: `gen.mjs` (dan `gen-puppet.mjs`) menyalakan ComfyUI portable sendiri kalau belum jalan (±10–20 dtk), lalu membiarkannya jalan untuk panggilan berikutnya. Folder dicari dari `--comfy-dir`, env `COMFY_DIR`, lalu `D:/kontenkit-ai`, `C:/kontenkit-ai`, `~/kontenkit-ai`. Server memakai memori GPU; matikan kalau user butuh GPU-nya untuk hal lain.
 2. Kalau ComfyUI atau modelnya belum terpasang, ikuti `references/setup.md`. Download ±16 GB: **minta izin user dulu** (sebut nama file, sumber, ukuran).
 3. Tidak punya GPU NVIDIA ≥6 GB → jangan pasang; pakai alur prompt Gemini manual yang ada di skill anim/anime.
 
@@ -37,7 +37,7 @@ node <skill-dir>/scripts/gen.mjs --model sdxl --size 9:16 --out <folder-aset>/bg
 - Selalu tulis `empty, no people` (SDXL) atau `no humans, scenery` (anime): latar dengan orang tidak bisa dipakai.
 - Satu latar per lokasi + waktu (`kafe-siang`, `kafe-malam`). Untuk varian dari latar yang sama (malam, hujan), pakai img2img: `--init kafe-siang.png --denoise 0.45 --prompt "... at night, lamps on"`.
 - `--count 3` membuat 3 versi (seed berurutan); pilih yang paling bersih, buang sisanya.
-- Kalibrasi `bg.json` (horizon, person) tetap wajib untuk skill anim, lihat `../anim/references/puppets.md` bagian 5.
+- Kalibrasi `bg.json` (horizon, person) tetap wajib untuk skill anim: jalankan `../anim/scripts/bg-calib.mjs <folder-latar>` dan sesuaikan angkanya sampai siluet 1,70 m cocok dengan perabot (`../anim/references/puppets.md` bagian 5).
 
 ## Karakter (puppet untuk skill anim)
 

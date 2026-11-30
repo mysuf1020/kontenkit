@@ -79,7 +79,7 @@ scenes: [
 | `talk` | `true` = mulut bergerak (bentuk `m1`–`m6` acak) selama wajah netral. |
 | `mood` | `scared`, `shout`, `laugh`, `sleep`, atau nama ekspresi yang ada di puppet (`sad`, `smile`…). |
 | `expr` | nama ekspresi langsung, mis. `pos1` untuk wajah kesurupan. |
-| `face` | `-1` = hadap kiri (gambar dibalik). Kalau tidak diisi, orang otomatis saling hadap (lihat bagian 8); isi hanya kalau ingin arah lain. |
+| `face` | `-1` = hadap kiri (gambar dibalik). Kalau tidak diisi, orang otomatis saling hadap (lihat bagian 9); isi hanya kalau ingin arah lain. |
 | `y` | garis kaki = kedalaman. Default 1350 (depan). Di latar gambar yang punya skala, `y` lebih kecil = lebih jauh dan otomatis lebih kecil (mis. 1200 = beberapa meter di belakang). |
 | `size` | di latar gambar berskala: pengali, biarkan 1 (ukuran sudah mengikuti pintu/perabot). Di latar tanpa skala: ukuran langsung, ±1.35. Close-up lewat `camera.zoom` + `focus`, bukan `size` raksasa. |
 | `light` | `night` (default), `warm`, `none` (siang / latar terang). |
@@ -121,7 +121,17 @@ node <skill-dir>/scripts/pose-sheet.mjs <folder-puppets> [nama ...] [--out <fold
 
 Hasilnya `<nama>.png` (semua pose berjajar, 8 per baris) dan `<nama>.txt` (baris/kolom → nama pose). Pilih pose dari gambar itu. Terakhir, cek tiap scene: apakah yang tampil sesuai yang sedang diucapkan VO, dan apakah posenya menggambarkan aksi di kalimat itu.
 
-## 8. Saling hadap
+## 8. Puppet otomatis tanpa Gemini
+
+`scripts/gen-puppet.mjs` membuat puppet dari deskripsi teks dengan generator lokal skill `gambar` (ComfyUI): badan utuh → latar dihapus jadi hijau → kepala dicari dari siluet → ekspresi digambar ulang hanya di area kepala gambar yang sama → `rig-spec.json` dengan `facesAligned` → `puppet-cut.mjs`.
+
+```
+node <skill-dir>/scripts/gen-puppet.mjs --name sari --model anime --tall 0.9 --desc "1girl, indonesian young woman, light blue hijab, ..." --out <folder-puppets>
+```
+
+`facesAligned` (`{ "scared": "face-scared.png" }`) berisi gambar seukuran `image` dengan figur di posisi yang sama persis; wajahnya diambil dari dalam poligon kepala tanpa diskalakan. Puppet ini tidak punya `anims`, jadi `walk` memakai gerak geser badan dasar. Detail dan batasannya di `../gambar/SKILL.md`.
+
+## 9. Saling hadap
 
 `face` yang tidak diisi diatur otomatis untuk orang (puppet non-hantu yang tidak sedang `walk`/`run` ke `to`):
 

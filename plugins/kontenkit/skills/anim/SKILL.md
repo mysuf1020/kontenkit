@@ -16,6 +16,7 @@ Base directory skill ini (tempat SKILL.md berada) berisi:
 - `references/story-schema.md` — **semua** opsi scene, latar, karakter, efek, dan suara. Baca sebelum menulis story.
 - `references/puppets.md` — aset karakter gambar: format sheet, spec potong, cek hasil, cara pakai di story, dan kalibrasi skala latar gambar (`bg.json`) supaya ukuran karakter cocok dengan pintu/perabot. Baca sebelum memakai atau membuat puppet.
 - `references/horror-writing.md` — struktur cerita horor, hook, dan aturan teks. Baca sebelum menulis naskah horor. Genre lain: struktur dari skill `script` (`references/genre/<genre>.md`).
+- `../gambar/SKILL.md` — generate latar dan puppet sendiri di komputer user (ComfyUI lokal, tanpa API key) kalau user tidak punya aset. Karakter otomatis: `scripts/gen-puppet.mjs`.
 - `references/genre-visual.md` — setelan story per genre (grade, dengung, vignette, aksen, efek, suara) dan syarat aset untuk genre non-horor. **Baca kalau genrenya bukan horor.**
 - `examples/rumah-kosong.js` — contoh story lengkap yang sudah teruji
 

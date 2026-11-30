@@ -1,6 +1,6 @@
 {
   "name": "kontenkit",
-  "description": "Skill Claude Code untuk konten horor pendek berbahasa Indonesia.",
+  "description": "Skill Claude Code untuk konten video pendek berbahasa Indonesia, dari horor sampai komedi, romansa, fakta, dan sejarah.",
   "owner": {
     "name": "mysuf1020",
     "url": "https://github.com/mysuf1020"
@@ -9,7 +9,7 @@
     {
       "name": "kontenkit",
       "source": "./plugins/kontenkit",
-      "description": "Naskah horor TikTok/Reels/Shorts siap TTS Google AI Studio, plus render voice-over Gemini TTS dan animasi horor siluet 9:16 ke MP4."
+      "description": "Naskah video pendek berbahasa Indonesia di 9 genre (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah & legenda, fantasi) siap TTS, plus voice-over Gemini/ElevenLabs, animasi 9:16, dan video gaya anime 16:9 / 9:16 ke MP4."
     }
   ]
 }

@@ -12,11 +12,22 @@ Pakai satu blok gaya yang sama untuk semua aset satu seri. Ini yang membuat kara
 STYLE: modern Japanese TV anime style (2020s seasonal anime). Clean thin dark line art with even weight, cel shading with exactly two tones per color (base + one hard-edged shadow) and a small highlight, large expressive anime eyes with detailed irises and two catchlights, small simple nose, glossy hair with sharp-edged highlight bands, realistic body proportions about 7 heads tall, clean saturated colors, crisp and high resolution. Not chibi, not 3D, not painterly, not western cartoon.
 ```
 
-Untuk serial horor, tambahkan satu kalimat:
+Tambahkan satu kalimat MOOD sesuai genre (pilih satu, sama untuk semua aset satu seri):
 
 ```text
 MOOD: grounded psychological horror anime, everyday Indonesian setting, subtle and unsettling rather than gory.
 ```
+
+| Genre | MOOD |
+|---|---|
+| Misteri | `MOOD: quiet mystery anime, everyday Indonesian setting, cool muted tones, every object looks like a possible clue.` |
+| Komedi | `MOOD: lighthearted slice-of-life comedy anime, everyday Indonesian setting, bright colors, exaggerated but readable expressions.` |
+| Romansa | `MOOD: tender romance anime, everyday Indonesian setting, soft warm light, gentle pastel colors, emotional and sincere.` |
+| Drama | `MOOD: grounded family drama anime, everyday Indonesian home setting, natural light, restrained emotion.` |
+| Motivasi | `MOOD: hopeful coming-of-age anime, everyday Indonesian setting, light that grows warmer and brighter.` |
+| Fakta | `MOOD: clean educational anime, bright neutral background, clear readable shapes, friendly and curious.` |
+| Sejarah & legenda | `MOOD: historical Nusantara anime, period-accurate clothing and architecture, painterly epic atmosphere, respectful.` |
+| Fantasi / aksi | `MOOD: dynamic fantasy action anime, original world inspired by Indonesia, glowing energy, dramatic lighting.` |
 
 Blok gaya latar (dipakai di prompt latar dan momen):
 

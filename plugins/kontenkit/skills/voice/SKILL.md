@@ -1,6 +1,6 @@
 ---
 name: voice
-description: Mengubah naskah voice-over (VO) horor berbahasa Indonesia jadi file audio narasi (.wav/.mp3) — user cukup menempel Script Voice Over bertag ekspresi (<calm>, <whispering>, <gasp>, <short pause>, dst.) atau memberi file .md hasil skill script. Mode satu take (default, gratis tanpa API key): user menempel seluruh naskah ke Google AI Studio Generate Speech, lalu satu file audionya dirapikan (volume seragam, hening dipotong) dan diberi subtitle .srt yang sinkron lewat whisper; mode potongan memecah naskah jadi bagian siap tempel lalu menggabungkannya; mode otomatis me-render langsung lewat Gemini API. Hasilnya siap dipasang ke video lewat `anim --voice`. Bisa memakai 30 suara bawaan Gemini, suara user sendiri (voice replication, Gemini API paid tier), atau suara ElevenLabs (`--engine elevenlabs`, termasuk file banyak karakter lewat `cast`). Gunakan setiap kali user minta voice over, VO, narasi suara, TTS, "suarain naskah ini", "bikin audionya", "jadiin mp3", atau ingin memakai suaranya sendiri untuk narasi konten horor.
+description: Mengubah naskah voice-over (VO) berbahasa Indonesia (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah, fantasi — genre apa pun) jadi file audio narasi (.wav/.mp3) — user cukup menempel Script Voice Over bertag ekspresi (<calm>, <whispering>, <gasp>, <short pause>, dst.) atau memberi file .md hasil skill script. Mode satu take (default, gratis tanpa API key): user menempel seluruh naskah ke Google AI Studio Generate Speech, lalu satu file audionya dirapikan (volume seragam, hening dipotong) dan diberi subtitle .srt yang sinkron lewat whisper; mode potongan memecah naskah jadi bagian siap tempel lalu menggabungkannya; mode otomatis me-render langsung lewat Gemini API. Hasilnya siap dipasang ke video lewat `anim --voice`. Bisa memakai 30 suara bawaan Gemini, suara user sendiri (voice replication, Gemini API paid tier), atau suara ElevenLabs (`--engine elevenlabs`, termasuk file banyak karakter lewat `cast`). Gunakan setiap kali user minta voice over, VO, narasi suara, TTS, "suarain naskah ini", "bikin audionya", "jadiin mp3", atau ingin memakai suaranya sendiri untuk narasi konten.
 ---
 
 # voice (kontenkit)
@@ -76,7 +76,7 @@ Batas: whisper base sering salah dengar suara berbisik, jadi kata yang sangat pe
      Speak like ...
      ```
    - Jangan menulis ulang kata-kata naskah user. Yang boleh kamu lakukan hanya memperbaiki tag yang salah ketik dan memindahkan jeda ke baris sendiri.
-2. **Pilih suara.** Default `Enceladus` (berdesah/breathy, cocok untuk cerita horor yang dibisikkan). Kalau user menyebut gender/karakter narator, pilih dari tabel di `references/suara-gemini.md` dan sebutkan pilihanmu. Kalau user sudah punya ID suara sendiri (`voice_...`), pakai itu.
+2. **Pilih suara.** Default `Enceladus` (berdesah/breathy, cocok untuk cerita horor yang dibisikkan). Untuk genre lain (lihat baris **Genre** di file naskah), pakai "Saran suara per genre" di `references/suara-gemini.md`. Kalau user menyebut gender/karakter narator, pilih dari tabel di file itu dan sebutkan pilihanmu. Kalau user sudah punya ID suara sendiri (`voice_...`), pakai itu.
 3. **Dry run dulu** untuk melihat pembagian segmen dan peringatan tag tanpa memakai kuota:
    ```bash
    node "<skill>/scripts/tts.mjs" naskah.md --dry-run

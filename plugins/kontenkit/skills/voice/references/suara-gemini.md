@@ -4,7 +4,7 @@ Sumber: dokumentasi Gemini API (aistudio.google.com/docs/speech-generation, /doc
 
 ## 1. Suara bawaan (30)
 
-Semua suara bisa berbahasa Indonesia. Untuk horor, coba yang ditandai ★ dulu.
+Semua suara bisa berbahasa Indonesia. Untuk horor, coba yang ditandai ★ dulu. Untuk genre lain, lihat "Saran suara per genre" di bawah tabel.
 
 | Suara | Karakter | Catatan untuk horor |
 |---|---|---|
@@ -38,6 +38,22 @@ Semua suara bisa berbahasa Indonesia. Untuk horor, coba yang ditandai ★ dulu.
 | Sadachbia | Lively | |
 | Sadaltager | Knowledgeable | |
 | Sulafat | Warm | |
+
+### Saran suara per genre
+
+Titik awal saja; dengarkan dulu 2–3 baris sebelum render penuh. Style instructions tiap genre ada di skill `script`, `references/genre/<genre>.md`.
+
+| Genre | Coba dulu | Alternatif |
+|---|---|---|
+| Horor | Enceladus, Algenib | Achernar (perempuan berbisik), Gacrux |
+| Misteri | Charon | Rasalgethi, Schedar |
+| Komedi | Zubenelgenubi, Puck | Fenrir (panikan), Sadachbia |
+| Romansa | Achernar, Sulafat | Vindemiatrix, Leda |
+| Drama / storytime | Gacrux, Sulafat | Achernar, Algieba |
+| Motivasi | Sulafat, Achird | Kore, Iapetus |
+| Fakta / edukasi | Sadaltager, Laomedeia | Puck, Erinome |
+| Sejarah & legenda | Charon, Algenib | Gacrux, Rasalgethi |
+| Fantasi / aksi | Fenrir, Orus | Puck, Alnilam |
 
 Cara cepat membandingkan: buat naskah 2–3 baris, lalu render dengan beberapa `--voice` berbeda ke file berbeda.
 

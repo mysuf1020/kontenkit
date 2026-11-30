@@ -70,6 +70,8 @@ Gabungkan 4 elemen berikut di kolom **Style instructions** untuk hasil yang lebi
 
 ## 3. Contoh Template *Style Instructions*
 
+Contoh untuk tiap genre (misteri, komedi, romansa, drama, motivasi, fakta, sejarah, fantasi) ada di bagian "Kurva emosi TTS" file `genre/<genre>.md`.
+
 ### Horor / Storytelling Malam
 ```text
 Speak like a real Indonesian man recounting a personal, traumatic horror experience to a friend late at night. Keep the delivery conversational, grounded, and unhurried. Let the fear build naturally through slight hesitation, heavier breathing, and a trembling voice during the climax.

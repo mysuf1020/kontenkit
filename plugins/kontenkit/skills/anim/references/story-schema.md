@@ -10,6 +10,8 @@ window.STORY = {
   tone: 'blue',              // tone default semua scene
   grain: 0.07,               // intensitas film grain (0–0.15)
   grade: true,               // color grade horor (pudar, dingin, vignette pekat) — hanya di scene horor; false = matikan.
+  drone: true,               // dengung horor sintetis sepanjang video; false = matikan (genre non-horor, lihat genre-visual.md).
+  vignette: 0.78,            // gelap pinggir layar di scene non-horor (0–1); konten cerah pakai ±0.3.
   puppets: ['../puppets'],   // opsional: folder puppet (relatif ke file story), lihat puppets.md
   backgrounds: ['../aset/bg'],  // opsional: folder latar gambar (dicari sampai ke subfolder)
   props: ['../aset/props-cut'], // opsional: folder benda (PNG transparan + props.json), lihat "Props" di bawah
@@ -173,7 +175,7 @@ Isi `screen`:
 
 ## Suara
 
-Otomatis untuk setiap video: drone ambience rendah + noise. Otomatis per scene: `scare` → hantaman, `lightning` → guntur, `fx: heartbeat` → detak jantung.
+Otomatis untuk setiap video: drone ambience rendah + noise (matikan dengan story `drone: false`). Otomatis per scene: `scare` → hantaman, `lightning` → guntur, `fx: heartbeat` → detak jantung.
 
 `sfx` manual: `sting` (gesekan nada tinggi, cocok untuk judul/reveal), `knock` (3 ketukan), `whisper` (desis bisikan), `creak` (derit pintu), `hit`, `thunder`, `heartbeat` (pakai `dur`).
 

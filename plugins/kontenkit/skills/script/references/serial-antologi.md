@@ -4,6 +4,8 @@ Format serial tanpa ujung: tiap episode cerita lepas (bisa ditonton tanpa episod
 
 Beda dengan serial bersambung (mis. `aturan-kos-00-seri.md`): di sini tidak ada cliffhanger antar-episode dan tidak ada episode terakhir.
 
+Contoh di file ini horor, tapi polanya sama untuk genre lain: ganti "pantangan + sosok" dengan satu unit isi tetap per episode, misalnya satu fakta + satu bagian tubuh ("Fakta Tubuh #7"), satu legenda + satu daerah ("Asal-Usul #3"), atau satu kejadian lucu + satu profesi ("Derita Ojol #12"). Narator tetap, pembuka tetap, dan penutup tetap berlaku untuk semua genre. Bagian "Untuk skill anim" di bawah khusus horor.
+
 ## Pakai mode ini kalau
 
 User minta "serial", "episode", "seri bernomor", "#1, #2...", "konten rutin", atau menyebut seri yang sudah ada di folder script (`<seri>-00-seri.md`).

@@ -268,9 +268,12 @@ async function mux(video, out, S, total, opts) {
     n++;
   };
   const findSound = soundFinder(S, opts.storyDir);
-  const droneVol = opts.voice ? 0.55 : 1;
-  add(`aevalsrc='0.16*sin(2*PI*55*t)*(0.65+0.35*sin(2*PI*0.11*t))+0.10*sin(2*PI*58.27*t)+0.05*sin(2*PI*110.9*t)*(0.5+0.5*sin(2*PI*0.05*t))':s=44100:d=${total.toFixed(3)}`, 0, droneVol);
-  add(`anoisesrc=color=brown:amplitude=0.07:d=${total.toFixed(3)},lowpass=f=300`, 0, droneVol);
+  // The synthesized horror drone suits horror only; other genres set `drone: false` in the story.
+  if (S.drone !== false) {
+    const droneVol = opts.voice ? 0.55 : 1;
+    add(`aevalsrc='0.16*sin(2*PI*55*t)*(0.65+0.35*sin(2*PI*0.11*t))+0.10*sin(2*PI*58.27*t)+0.05*sin(2*PI*110.9*t)*(0.5+0.5*sin(2*PI*0.05*t))':s=44100:d=${total.toFixed(3)}`, 0, droneVol);
+    add(`anoisesrc=color=brown:amplitude=0.07:d=${total.toFixed(3)},lowpass=f=300`, 0, droneVol);
+  }
   for (const c of audioCues(S, findSound)) {
     if (c.file) {
       args.push('-i', c.file);
@@ -310,6 +313,7 @@ async function mux(video, out, S, total, opts) {
       fg.push('[vo]', '[bgduck]');
     } else fg.push('[bgmix]');
   } else if (voiceLabel) fg.push(voiceLabel);
+  if (!fg.length) add(`anullsrc=r=44100:cl=stereo:d=${total.toFixed(3)}`, 0, 1); // drone off and nothing else to play
   const fadeSt = Math.max(0, total - 1.2).toFixed(3);
   parts.push(`${fg.join('')}amix=inputs=${fg.length}:normalize=0:duration=first,alimiter=limit=0.8,afade=t=out:st=${fadeSt}:d=1.2[aout]`);
   args.push('-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(3), '-movflags', '+faststart', out);

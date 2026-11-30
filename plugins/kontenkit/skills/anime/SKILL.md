@@ -1,6 +1,6 @@
 ---
 name: anime
-description: Bikin video animasi bergaya anime Jepang (karakter cel-shading, latar lukisan anime, kamera bergerak, parallax, speed lines, impact frame, kelopak/daun/hujan, bloom, sinar cahaya) dari aset gambar yang user generate sendiri di Gemini — untuk YouTube 16:9 (episode panjang) maupun Shorts/Reels/TikTok 9:16 — lengkap dengan VO, subtitle, musik, dan watermark, di-render jadi MP4 lewat Remotion. Skill ini juga menyiapkan semua prompt aset Gemini (sheet karakter, latar, lapisan parallax, ilustrasi momen) sesuai cerita. Use when the user wants an anime-style video, "gaya anime", animasi anime, anime horor, video anime buat YouTube, or wants to turn a story into anime-looking animation with their own generated assets.
+description: Bikin video animasi bergaya anime Jepang untuk genre apa pun (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah & legenda, fantasi/aksi) (karakter cel-shading, latar lukisan anime, kamera bergerak, parallax, speed lines, impact frame, kelopak/daun/hujan, bloom, sinar cahaya) dari aset gambar yang user generate sendiri di Gemini — untuk YouTube 16:9 (episode panjang) maupun Shorts/Reels/TikTok 9:16 — lengkap dengan VO, subtitle, musik, dan watermark, di-render jadi MP4 lewat Remotion. Skill ini juga menyiapkan semua prompt aset Gemini (sheet karakter, latar, lapisan parallax, ilustrasi momen) sesuai cerita. Use when the user wants an anime-style video, "gaya anime", animasi anime, anime horor, video anime buat YouTube, or wants to turn a story into anime-looking animation with their own generated assets.
 ---
 
 # anime (kontenkit)
@@ -12,7 +12,7 @@ Rasa "anime" datang dari: latar lukisan detail, karakter cel-shading, ilustrasi 
 Base directory skill ini berisi:
 - `renderer/render.mjs` — renderer Remotion (16:9 atau 9:16). Butuh `npm install` sekali di `renderer/`.
 - `scripts/layer-cut.mjs` — membuang green screen dari lapisan parallax / lapisan depan.
-- `references/gaya-anime.md` — bahasa visual anime: jenis shot, ritme potongan, grade, efek kejut, horor anime. **Baca sebelum menyusun shot.**
+- `references/gaya-anime.md` — bahasa visual anime: jenis shot, ritme potongan, grade, efek kejut, horor anime, dan setelan per genre. **Baca sebelum menyusun shot.**
 - `references/prompt-gemini.md` — kunci gaya + template prompt untuk sheet karakter, latar, lapisan parallax, dan momen, beserta cek hasil dan kalimat perbaikan. **Baca sebelum menulis prompt.**
 - `references/story-anime.md` — semua field story, grade, efek, parallax, `bg-anime.json`, dan opsi CLI. **Baca sebelum menulis story.**
 - `examples/contoh-anime.js` — contoh story lengkap.
@@ -56,9 +56,9 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
 ## Aturan penting
 
 - Gaya harus konsisten: satu blok STYLE yang sama untuk semua aset satu seri. Kalau aset hasil generate melenceng gayanya, minta user perbaiki pakai kalimat perbaikan, jangan dipakai.
-- Grade `horror` hanya untuk scene yang ada hantu atau sedang mencekam; adegan normal pakai `day` / `dusk` / `night`. Kontras ini yang membuat horornya terasa.
+- Grade ikut genre (lihat "Per genre" di `references/gaya-anime.md`). Grade `horror` hanya untuk scene yang ada hantu atau sedang mencekam; adegan normal pakai `day` / `dusk` / `night`. Kontras ini yang membuat horornya terasa.
 - Maksimal satu–dua `impact` per video, di klimaks.
 - Jangan lebih dari 2 scene berturut-turut dengan ukuran shot yang sama.
 - Isi adegan harus sesuai kalimat VO yang sedang diucapkan (siapa yang bicara, apa yang dilakukan).
-- Konten: seram, bukan sadis. Tanpa gore eksplisit, tanpa bunuh diri, tanpa nama orang nyata sebagai korban.
+- Konten: seram/menegangkan, bukan sadis. Tanpa gore eksplisit, tanpa bunuh diri, tanpa nama orang nyata sebagai korban, tanpa meniru karakter atau franchise anime yang sudah ada.
 - Kalau renderer error (`unknown puppet`, `unknown image`), perbaiki story atau folder aset; ubah renderer hanya kalau user minta efek/fitur baru, lalu uji dengan stills.

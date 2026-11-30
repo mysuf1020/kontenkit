@@ -3403,7 +3403,9 @@
     const vg = horrorNow
       ? ctx.createRadialGradient(540, 900, 320 - beat * 120, 540, 960, 1080 - beat * 160)
       : ctx.createRadialGradient(540, 900, 420, 540, 960, 1200);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, beat > 0 ? 'rgba(40,0,0,0.95)' : horrorNow ? 'rgba(0,0,0,0.94)' : 'rgba(0,0,0,0.78)');
+    // story `vignette` (0–1) sets the edge darkness of non-horror scenes; bright genres want ~0.3
+    const calmEdge = typeof S.vignette === 'number' ? Math.max(0, Math.min(1, S.vignette)) : 0.78;
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, beat > 0 ? 'rgba(40,0,0,0.95)' : horrorNow ? 'rgba(0,0,0,0.94)' : `rgba(0,0,0,${calmEdge})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, LW, LH);
     const band = ctx.createLinearGradient(0, 1380, 0, LH);
     band.addColorStop(0, 'rgba(0,0,0,0)'); band.addColorStop(1, 'rgba(0,0,0,0.75)');

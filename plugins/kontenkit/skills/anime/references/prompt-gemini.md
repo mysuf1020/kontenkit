@@ -1,6 +1,6 @@
 # Prompt aset anime (Gemini)
 
-Semua aset dibuat user sendiri di Gemini (atau Flow / Nano Banana). Claude menyiapkan prompt yang sudah diisi deskripsi tokoh dan daftar latar/momen per cerita, lalu memotong dan merakit hasilnya.
+Semua aset dibuat user sendiri di Gemini (atau Flow / Nano Banana). Claude menyiapkan prompt yang sudah diisi deskripsi tokoh dan daftar latar/momen per cerita, lalu memotong dan merakit hasilnya. Alternatif tanpa Gemini: skill `gambar` (generate lokal, `../../gambar/SKILL.md`).
 
 Layout sheet karakter **sama persis** dengan skill `anim` (`../anim/references/puppets.md`): background hijau `#00FF00`, figur terpisah, satu baris. Jadi hasilnya bisa langsung dipotong `puppet-cut.mjs`. Yang berbeda hanya blok **STYLE**.
 

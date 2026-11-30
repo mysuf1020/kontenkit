@@ -22,6 +22,9 @@
 //   "faces": { "image": "mbah-karto-ekspresi.png",   // optional, defaults to "image" (one sheet)
 //              "rect": [x, y, w, h],     // optional: area holding the expression heads
 //              "ref": "neutral" },       // the head used to fit the scale; "faces" may also be a list of sheets
+//   "facesAligned": { "scared": "face-scared.png" },   // optional: full images pixel-aligned with "image"
+//                                          (same figure, only the head repainted, e.g. gen-puppet.mjs);
+//                                          the face is the area inside parts.head.poly, no scaling
 //   "anims": { "walk": { "image": "01-jalan.png", "count": 6, "fps": 10 },          // one row of whole-body frames
 //              "pose": { "image": "03-pose.png", "count": 6, "names": ["point", ...] } },  // named still poses
 //              "order": ["neutral","blink","talk","scared","shout","laugh"] }   // heads found left-to-right, top-to-bottom
@@ -142,7 +145,7 @@ async function cut(specFile, outDir) {
     const page = await browser.newPage();
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ content: PAGE_LIB });
-    const res = await page.evaluate(async (spec, baseUrl, faceUrls, animUrls) => {
+    const res = await page.evaluate(async (spec, baseUrl, faceUrls, animUrls, alignedFaces) => {
       const img = await loadImg(baseUrl);
       // `body` / `faces.rect` limit each step to its own area when body and heads share one sheet
       const only = (src, r) => { if (!r) return src; const c = canvas(src.width, src.height); c.getContext('2d').drawImage(src, r[0], r[1], r[2], r[3], r[0], r[1], r[2], r[3]); return c; };
@@ -229,6 +232,14 @@ async function cut(specFile, outDir) {
           out.faces[name] = cropOut(c);
         });
       }
+      // aligned faces: same canvas as the base image, so the head area is copied as is
+      for (const [name, url] of alignedFaces) {
+        if (!spec.parts.head) throw new Error('facesAligned needs parts.head');
+        const v = keyGreen(await loadImg(url));
+        const c = canvas(W, H), x = c.getContext('2d');
+        x.save(); polyPath(x, spec.parts.head.poly); x.clip(); x.drawImage(v, 0, 0); x.restore();
+        out.faces[name] = cropOut(c);
+      }
       // sprite sheets: one row of whole-body frames. Each frame is anchored on the sheet's common
       // baseline (lowest foot) and on the horizontal center of its upper body, so the figure
       // doesn't wobble sideways when the legs change.
@@ -269,7 +280,8 @@ async function cut(specFile, outDir) {
       return out;
     }, spec, dataUrl(path.join(dir, spec.image)),
     [].concat(spec.faces || []).map((f) => dataUrl(path.join(dir, f.image || spec.image))),
-    Object.values(spec.anims || {}).map((a) => dataUrl(path.join(dir, a.image))));
+    Object.values(spec.anims || {}).map((a) => dataUrl(path.join(dir, a.image))),
+    Object.entries(spec.facesAligned || {}).map(([n, f]) => [n, dataUrl(path.join(dir, f))]));
 
     // tall: height relative to a 1.0 adult man, so a cast stands at believable relative heights
     const rig = { heightPx: 0, foot: spec.foot, ghost: !!spec.ghost, tall: spec.tall || 1, head: 'head', parts: [], faces: {} };

@@ -5,7 +5,10 @@ Engine anim lahir untuk horor: latar bawaan (hutan, kuburan, lorong, dll.) semua
 1. **Latar dari aset gambar** (`backgrounds`, PNG/JPG 9:16) yang sesuai suasana genre — siang, kafe, kantor, kelas, pasar. Latar bawaan dipakai hanya kalau memang cocok (mis. `road` malam untuk romansa pulang larut, `black` untuk kartu judul/fakta).
 2. **Karakter puppet dari aset gambar** (`puppets`, lihat `puppets.md`). Karakter `person` bawaan bergaya horor malam; untuk genre lain pakai puppet.
 
-Kalau asetnya belum ada, tulis prompt Gemini-nya mengikuti `puppets.md` (karakter) dan minta user generate dulu; atau tawarkan skill `anime` yang alurnya memang dari aset user.
+Kalau asetnya belum ada, ada dua jalan:
+
+- **Generate otomatis di komputer user** dengan skill `gambar` (ComfyUI lokal, tanpa API key): latar lewat `gen.mjs`, karakter lewat `scripts/gen-puppet.mjs` (satu badan + ekspresi + gerak mulut, tanpa frame jalan). Butuh GPU NVIDIA ≥6 GB; lihat `../gambar/SKILL.md`.
+- **Gemini manual**: tulis prompt-nya mengikuti `puppets.md` (karakter) dan minta user generate dulu. Hasilnya lebih bagus dan punya frame jalan/lari/pose; atau tawarkan skill `anime`.
 
 ## Setelan story per genre
 

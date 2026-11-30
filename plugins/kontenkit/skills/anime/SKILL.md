@@ -5,7 +5,7 @@ description: Bikin video animasi bergaya anime Jepang untuk genre apa pun (horor
 
 # anime (kontenkit)
 
-Mengubah cerita jadi video bergaya anime: **naskah → daftar shot → prompt aset → user generate → potong → story → render**. Gambarnya dibuat user di Gemini; skill ini yang menyiapkan prompt-nya, memotong hasilnya, mengatur shot, efek, dan me-render.
+Mengubah cerita jadi video bergaya anime: **naskah → daftar shot → prompt aset → user generate → potong → story → render**. Gambarnya dibuat user di Gemini; skill ini yang menyiapkan prompt-nya, memotong hasilnya, mengatur shot, efek, dan me-render. Kalau user ingin semua aset dibuat otomatis (tanpa Gemini) dan komputernya punya GPU NVIDIA ≥6 GB, generate dengan skill `gambar` (`--model anime`, lihat `../gambar/SKILL.md`); kualitas dan konsistensi wajahnya di bawah Gemini.
 
 Rasa "anime" datang dari: latar lukisan detail, karakter cel-shading, ilustrasi momen (close-up, POV), kamera yang selalu bergerak pelan, parallax, gerak karakter 12 gambar/dtk (on twos), dan efek khas (speed lines, impact frame, kelopak, sinar). Baca `references/gaya-anime.md` sebelum menyusun shot.
 

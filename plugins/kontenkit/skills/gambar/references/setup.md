@@ -43,6 +43,8 @@ kontenkit:
 
 ## Menyalakan server
 
+`gen.mjs` menyalakan server sendiri kalau belum jalan (mencari folder di `--comfy-dir`, env `COMFY_DIR`, `D:/kontenkit-ai`, `C:/kontenkit-ai`, `~/kontenkit-ai`) dan membiarkannya jalan. Menyalakan manual:
+
 ```bash
 cd /d/kontenkit-ai/ComfyUI_windows_portable
 ./python_embeded/python.exe -s ComfyUI/main.py --windows-standalone-build --listen 127.0.0.1 --port 8188 --disable-auto-launch > ../comfy.log 2>&1

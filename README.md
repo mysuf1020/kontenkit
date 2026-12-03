@@ -25,6 +25,7 @@ Tiap genre punya struktur beat, tempo, nada suara, saran suara TTS, arah visual,
 | anim | `/kontenkit:anim` | Render cerita jadi video animasi 9:16 (MP4) lengkap dengan efek suara. Horor bisa langsung pakai latar dan hantu bawaan; genre lain pakai latar dan karakter dari aset gambarmu. |
 | gambar | `/kontenkit:gambar` | Generate latar dan karakter sendiri di komputermu (ComfyUI + SDXL, tanpa API key, gratis), jadi video genre apa pun bisa dibuat tanpa menyiapkan aset. Karakter langsung jadi puppet siap pakai (badan + ekspresi + gerak mulut). Butuh GPU NVIDIA ≥6 GB dan ±20 GB disk; cara pasang di `skills/gambar/references/setup.md`. |
 | anime | `/kontenkit:anime` | Video bergaya anime (16:9 YouTube atau 9:16 Shorts) dari aset yang kamu generate sendiri di Gemini: skill ini menyiapkan prompt sheet karakter, latar, lapisan parallax, dan ilustrasi momen, lalu merakitnya dengan kamera bergerak, parallax, speed lines, impact frame, partikel, VO, dan subtitle. |
+| klip | `/kontenkit:klip` | Video dari klip AI image-to-video: gambar awal tiap shot dihidupkan jadi klip bergerak (tokoh jalan, rambut dan jubah tertiup angin, kamera maju) lewat **Wan 2.2 lokal** di GPU-mu atau **Veo/Kling** yang kamu jalankan sendiri, lalu dirakit jadi MP4 9:16 dengan transisi whip, gaya `tinta` (kartun cel hangat, cocok murim/sejarah/legenda) atau `horor` (dingin, kedip lentera, jumpscare), teks per potongan kalimat, SFX, watermark, dan VO opsional. |
 
 Skill juga terpanggil otomatis kalau kamu minta, misalnya, "bikinin naskah tiktok horor tentang pocong" atau "naskah komedi anak kos buat reels".
 
@@ -145,3 +146,9 @@ Skill `script` tidak butuh apa-apa. Skill `anim` me-render video di komputermu, 
 - Chrome, Edge, atau Chromium (atau set `CHROME_PATH`)
 
 Sekali saja setelah install, jalankan `npm install` di folder `skills/anim/scripts` plugin ini. Claude akan melakukannya sendiri kalau belum. Lapisan 3D butuh `npm install` juga di `skills/anim/remotion`.
+
+## Syarat untuk skill `klip`
+
+- Node.js 18+, ffmpeg (tanpa `npm install`)
+- **Rakit klip dari Veo/Kling/dll.:** cukup itu.
+- **Klip lokal (Wan 2.2):** ComfyUI dari skill `gambar` + model Wan 2.2 TI2V-5B GGUF (±9 GB) dan custom node ComfyUI-GGUF; cara pasang di `skills/klip/references/setup-wan.md`. RTX 3050 6 GB: ±7–8,5 menit per klip 3,4 detik.

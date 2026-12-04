@@ -9,7 +9,7 @@
     {
       "name": "kontenkit",
       "source": "./plugins/kontenkit",
-      "description": "Naskah video pendek berbahasa Indonesia di 9 genre (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah & legenda, fantasi) siap TTS, plus voice-over Gemini/ElevenLabs, animasi 9:16, video gaya anime 16:9 / 9:16 ke MP4, generate gambar lokal (latar + karakter) tanpa API key, dan video dari klip AI image-to-video (Wan 2.2 lokal / Veo)."
+      "description": "Naskah video pendek berbahasa Indonesia di 9 genre (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah & legenda, fantasi) siap TTS, plus voice-over Gemini/ElevenLabs, animasi 9:16, video gaya anime 16:9 / 9:16 ke MP4, generate gambar lokal (latar + karakter) tanpa API key, dan video dari klip AI image-to-video (Wan 2.2 lokal / Veo), termasuk seri sinetron hewan bersambung."
     }
   ]
 }

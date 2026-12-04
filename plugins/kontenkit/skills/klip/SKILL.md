@@ -52,6 +52,7 @@ node <skill-dir>/scripts/vid.mjs --image <proyek>/gen/s1.png --out <proyek>/klip
 | `style` | Untuk | Isi |
 |---|---|---|
 | `tinta` | murim, sejarah, legenda, fakta, cerita umum | grading hangat (hitam cokelat terangkat), bloom tipis, grain ringan, teks kuning outline gelap, angin + nada latar, whoosh tiap transisi |
+| `lembut` | hewan lucu, cerita sehari-hari, anak-anak | cerah, warna lebih kaya, bloom lembut, grain tipis, teks putih outline cokelat, kotak musik (`bed: ["sedih"]` untuk adegan sedih) |
 | `horor` | hantu, misteri malam | dingin & pudar, kedip lentera, kilat gelap→putih di tiap `hit`, grain lebih tebal, teks putih, dengung yang hilang sesaat sebelum jumpscare |
 
 Gaya horor hanya untuk cerita yang memang horor/hantu.

@@ -61,7 +61,7 @@ Aturan yang berlaku di semua mesin:
 - Isi tiap adegan harus menunjukkan apa yang sedang diucapkan VO saat itu (siapa yang bicara, benda atau sosok yang disebut).
 - Durasi scene mengikuti waktu `.srt`; total video ≥ akhir baris terakhir + ±1,5 dtk.
 - Maksimal satu kejutan besar (jumpscare, impact, punchline zoom, twist) per video, di puncak.
-- Ukuran karakter wajar terhadap latar (orang ±80% tinggi pintu), kaki napak lantai, dua orang yang ngobrol saling hadap.
+- Ukuran karakter wajar terhadap latar (orang ±80% tinggi pintu, lebih tinggi dari motor dan meja di dekatnya), kaki napak lantai, dua orang yang ngobrol saling hadap. Skala datang dari `bg.json` per latar, yang dibaca mesin puppet dan parallax: kalibrasi sekali dengan `engines/puppet/scripts/bg-calib.mjs`, **jangan menebak angka**, dan jangan render final selama renderer masih memberi peringatan "no bg.json scale".
 - Kalau mesin error karena story salah (`unknown bg`, `unknown puppet`), perbaiki story-nya. Ubah kode mesin hanya kalau user minta fitur baru, lalu uji dengan stills.
 - Konten: tanpa gore eksplisit, tanpa bunuh diri, tanpa nama orang nyata sebagai korban, tanpa meniru karakter/franchise yang ada, jangan klaim fiksi sebagai berita nyata.
 

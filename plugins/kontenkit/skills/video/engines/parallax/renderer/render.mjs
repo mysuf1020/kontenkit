@@ -84,22 +84,47 @@ const names = (v) => (v == null ? [] : (Array.isArray(v) ? v : [v]).map((l) => (
 const wanted = new Set(S.scenes.flatMap((sc) => [...names(sc.bg), ...names(sc.fg), ...names(sc.image)]));
 const EXT = ['.png', '.jpg', '.jpeg', '.webp'];
 const bgs = {};
-const metaOf = {};
-for (const d of [...dirs(S.backgrounds), ...dirs(S.images)]) {
-  for (const mf of ['bg-anime.json']) {
-    const f = path.join(d, mf);
-    if (fs.existsSync(f)) Object.assign(metaOf, JSON.parse(fs.readFileSync(f, 'utf8')));
+// Folders are searched recursively, like the puppet engine, so one asset folder with sub-folders works
+// for both engines. Scale data: bg-anime.json (fractions of this frame) wins; otherwise the puppet
+// engine's bg.json (px in its 1080x1920 frame) is converted, so a latar is calibrated only once.
+const found = {}, metaOf = {}, puppetMeta = {};
+const walk = (d) => {
+  if (!fs.existsSync(d)) throw new Error('folder not found: ' + d);
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) { if (e.name !== '_calib') walk(p); }
+    else if (e.name === 'bg-anime.json') Object.assign(metaOf, JSON.parse(fs.readFileSync(p, 'utf8')));
+    else if (e.name === 'bg.json') Object.assign(puppetMeta, JSON.parse(fs.readFileSync(p, 'utf8')));
+    else if (EXT.includes(path.extname(e.name).toLowerCase())) {
+      const n = path.parse(e.name).name;
+      if (!found[n]) found[n] = p;
+    }
   }
-}
+};
+[...dirs(S.backgrounds), ...dirs(S.images)].forEach(walk);
+// Puppet engine: 1080x1920 frame, image cover-fit and bottom-aligned, feet line at y 1350, person =
+// adult height there in px. Map those through image space into this frame (cover-fit, centred).
+const fromPuppet = (m, w, h) => {
+  const s1 = Math.max(1080 / w, 1920 / h), ih1 = h * s1, top1 = 1920 - ih1;
+  const short = S.format === 'short';
+  const W = short ? 1080 : 1920, H = short ? 1920 : 1080;
+  const k = Math.max(W / w, H / h), ih2 = h * k, top2 = (H - ih2) / 2;
+  const toY = (y) => (top2 + ((y - top1) / ih1) * ih2) / H;
+  return { base: toY(1350), horizon: toY(m.horizon), person: (m.person / ih1) * ih2 / H };
+};
+const unscaled = [];
 for (const name of wanted) {
-  let file = null;
-  for (const d of [...dirs(S.backgrounds), ...dirs(S.images)]) {
-    file = EXT.map((e) => path.join(d, name + e)).find((f) => fs.existsSync(f));
-    if (file) break;
-  }
+  const file = found[name];
   if (!file) throw new Error(`unknown image "${name}": not found in the story's \`backgrounds\` or \`images\` folders`);
-  bgs[name] = { ...imgSize(file), ...(metaOf[name] || {}), src: put(file, path.join('bg', name + path.extname(file))) };
+  const size = imgSize(file);
+  const meta = metaOf[name] || (puppetMeta[name] ? fromPuppet(puppetMeta[name], size.w, size.h) : {});
+  bgs[name] = { ...size, ...meta, src: put(file, path.join('bg', name + path.extname(file))) };
 }
+for (const sc of S.scenes) {
+  const main = names(sc.bg).slice(-1)[0];
+  if (sc.chars?.length && main && !bgs[main]?.person && !unscaled.includes(main)) unscaled.push(main);
+}
+if (unscaled.length) console.warn('WARNING: no bg.json / bg-anime.json scale for ' + unscaled.join(', ') + ' — characters there use the default size; calibrate with puppet/scripts/bg-calib.mjs');
 
 // audio and subtitles
 const parseSrt = (txt) => txt.replace(/\r/g, '').split(/\n\n+/).map((blk) => {

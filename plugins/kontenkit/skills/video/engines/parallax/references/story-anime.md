@@ -13,7 +13,7 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin puppet), di-rende
 | `accent` | Warna kata `*bertanda*` di subtitle dan garis judul. Default `#ffd84a`. |
 | `handle` | Watermark kanan bawah, mis. `'@akunmu'`; kosongkan kalau user tidak mau watermark. |
 | `puppets` | Folder berisi `<nama>/rig.json` hasil `puppet-cut.mjs` (mesin puppet). |
-| `backgrounds` | Folder latar (PNG/JPG/WebP). Boleh berisi `bg-anime.json`. |
+| `backgrounds` | Folder latar (PNG/JPG/WebP), dicari sampai ke subfolder. Boleh berisi `bg.json` (kalibrasi mesin puppet) dan/atau `bg-anime.json`. |
 | `images` | Folder ilustrasi momen (key visual layar penuh). |
 | `voice`, `music` | Path audio (atau lewat `--voice` / `--music` di CLI). |
 | `scenes` | Daftar scene, diputar berurutan. |
@@ -40,9 +40,17 @@ Path relatif dihitung dari lokasi file story.
 | `cut` | `true` = masuk tanpa fade dari hitam (potongan keras). |
 | `fadeIn`, `fadeOut` | Default 0,3 dtk. Scene sebelum scene `cut` otomatis tanpa fade keluar. |
 
-### Latar dan ukuran karakter (`bg-anime.json`)
+### Latar dan ukuran karakter (`bg.json` / `bg-anime.json`)
 
-Tanpa data, karakter berdiri dengan kaki di `y` 0.94 (yt) / 0.72 (short) dan tingginya `size` × tinggi layar (default 0.72 / 0.30). Supaya ukuran orang cocok dengan pintu dan perabot di gambar, isi `bg-anime.json` di folder latar:
+**Jangan tebak angka skala.** Karakter yang terlalu kecil (lebih kecil dari motor, pintu, atau bangku di dekat kakinya) langsung kelihatan janggal. Satu latar cukup dikalibrasi sekali, dan kalibrasinya dipakai dua mesin:
+
+1. Kalau folder latar (atau subfoldernya) sudah punya `bg.json` dari mesin puppet, renderer ini otomatis mengonversinya (posisi kaki, horizon, dan tinggi orang ikut menyesuaikan format 9:16 / 16:9). Arahkan `backgrounds` ke folder induk yang berisi `bg.json`, bukan ke salinan gambarnya saja.
+2. Kalau belum ada, kalibrasi dengan `../puppet/scripts/bg-calib.mjs <folder-latar>` (siluet 1,70 m + garis pintu 2,1 m dan meja 0,75 m) dan isi `bg.json`, lihat `../../puppet/references/puppets.md` bagian 5.
+3. Renderer mencetak `WARNING: no bg.json / bg-anime.json scale for ...` untuk latar yang dipakai karakter tapi belum dikalibrasi. Jangan render final sebelum peringatan itu hilang.
+
+Karakter tanpa `y` berdiri di garis kaki `base` latar. Close-up lewat `camera.focus` di sekitar kepala (`base − person`), bukan di kaki.
+
+Tanpa data, karakter berdiri dengan kaki di `y` 0.94 (yt) / 0.72 (short) dan tingginya `size` × tinggi layar (default 0.72 / 0.30). `bg-anime.json` (pecahan layar format ini) menimpa `bg.json` untuk latar yang sama; pakai hanya kalau latarnya khusus mesin ini (mis. lapisan parallax):
 
 ```json
 { "koridor-malam": { "base": 0.93, "horizon": 0.42, "person": 0.62 },
@@ -53,7 +61,7 @@ Tanpa data, karakter berdiri dengan kaki di `y` 0.94 (yt) / 0.72 (short) dan tin
 - `person` — tinggi orang dewasa (pecahan tinggi layar) yang kakinya di `base`. Patokan: daun pintu ±2,1 m, orang 1,7 m ≈ 80% tinggi pintu.
 - `horizon` — titik hilang lantai. Karakter dengan `y` lebih kecil (lebih jauh) mengecil linear menuju garis ini.
 
-Angka ini berlaku untuk latar ukuran asli tanpa zoom/pan (lapisan `depth` 1). Kalibrasi pakai `--stills`: dua orang di `base`, satu di `y` lebih kecil, bandingkan dengan pintu.
+Angka ini berlaku untuk latar ukuran asli tanpa zoom/pan (lapisan `depth` 1). Cek akhir pakai `--stills`: dua orang di `base`, satu di `y` lebih kecil, bandingkan dengan pintu dan benda di dekat kakinya (motor ±1,1 m, bangku ±0,45 m dudukan).
 
 ### Parallax
 

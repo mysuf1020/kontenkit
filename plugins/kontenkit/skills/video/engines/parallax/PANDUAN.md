@@ -36,7 +36,7 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
    - Rename file dari HP (`IMG_xxxx`) sesuai daftar.
    - Karakter: tulis `rig-spec.json`, potong dengan `puppet-cut.mjs`, cek `_debug.png` dan katalog pose (`pose-sheet.mjs`).
    - Lapisan parallax / depan: `node <skill-dir>/scripts/layer-cut.mjs <folder-mentah> --out <folder-bg>`.
-   - Kalibrasi `bg-anime.json` untuk latar yang dipakai puppet (lihat `story-anime.md`).
+   - Skala orang per latar: pakai `bg.json` yang sudah ada (dibaca otomatis) atau kalibrasi sekali dengan `../puppet/scripts/bg-calib.mjs`. Jangan menebak angka; lihat `story-anime.md` bagian "Latar dan ukuran karakter".
 6. **Story** `<slug>.js` sesuai `story-anime.md`: `dur` tiap scene mengikuti waktu `.srt`, total ≥ akhir baris terakhir + ±1,5 dtk.
 7. **Cek stills** di tengah tiap jenis scene:
    ```bash

@@ -28,9 +28,9 @@ Kalau seri baru, karang identitasnya dan tulis di file peta seri. Kalau sudah ad
 - **Teks layar besar dan pendek**: ≤5 kata per baris, huruf kapital, 1 kata kunci bertanda `*bintang*`. Tiap episode punya satu baris teks layar "tanda tangan" berisi pantangannya (mis. `JANGAN *JEMUR* BAJU`), supaya tetap kebaca walau suara dimatikan.
 - **Judul file**: `<seri-slug>-NN.md` (dua digit, mis. `larangan-daerah-01.md`).
 
-## Untuk skill anim
+## Untuk skill video (mesin puppet)
 
-Engine anim sudah punya `kuyang`, `kuyang` + `variant: 'palasik'`, `leak`, `wewe` (wewe gombel), `begu` (begu ganjang), `welthok`, `pocong`, `genderuwo`, `ghost` (kuntilanak/burong). Sosok lain dipetakan ke tipe yang ada dan dibiarkan samar: bola cahaya terbang → `banaspati`; sosok tinggi/hitam → `shadow` atau `genderuwo`; perempuan → `ghost`; anak kecil → `tuyul`; tangan/rambut → `hand`/`hair`; atau cukup `eyes` dan bayangan (`cast.only`). Catat pemetaan yang dipakai di peta seri supaya sosok yang sama terlihat sama di episode berikutnya.
+Mesin puppet sudah punya `kuyang`, `kuyang` + `variant: 'palasik'`, `leak`, `wewe` (wewe gombel), `begu` (begu ganjang), `welthok`, `pocong`, `genderuwo`, `ghost` (kuntilanak/burong). Sosok lain dipetakan ke tipe yang ada dan dibiarkan samar: bola cahaya terbang → `banaspati`; sosok tinggi/hitam → `shadow` atau `genderuwo`; perempuan → `ghost`; anak kecil → `tuyul`; tangan/rambut → `hand`/`hair`; atau cukup `eyes` dan bayangan (`cast.only`). Catat pemetaan yang dipakai di peta seri supaya sosok yang sama terlihat sama di episode berikutnya.
 
 ## File peta seri
 

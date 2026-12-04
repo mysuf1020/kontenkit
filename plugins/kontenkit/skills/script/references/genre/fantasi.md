@@ -1,6 +1,6 @@
 # Genre: fantasi / aksi
 
-Petualangan, kekuatan tersembunyi, dunia lain, duel, pahlawan biasa yang dipaksa jadi luar biasa, isekai, superhero lokal. Paling cocok dengan skill `anime` (speed lines, impact frame, partikel). Penonton bertahan karena **"terus dia ngapain?"** dan momen keren.
+Petualangan, kekuatan tersembunyi, dunia lain, duel, pahlawan biasa yang dipaksa jadi luar biasa, isekai, superhero lokal. Paling cocok dengan mesin parallax/anime di skill `video` (speed lines, impact frame, partikel). Penonton bertahan karena **"terus dia ngapain?"** dan momen keren.
 
 ## Inti yang ditonton
 Satu tokoh yang diremehkan, satu aturan dunia yang unik, satu momen ketika kekuatannya keluar.

@@ -1,0 +1,30 @@
+{
+  "judul": "Oren Si Penjual Ikan",
+  "gaya": "3d",
+  "style": "lembut",
+  "watermark": "@seremdikit",
+  "tokoh": {
+    "oren": {
+      "nama": "Oren",
+      "prompt": "small chubby orange tabby kitten wearing a (red knitted scarf:1.3), white chest and white paws, bright green eyes",
+      "seed": 500,
+      "pilih": 2
+    },
+    "abu": {
+      "nama": "Abu",
+      "prompt": "big fat grey cat, narrow yellow eyes, torn left ear, thick gold chain necklace",
+      "seed": 520,
+      "pilih": 1
+    },
+    "nenek": {
+      "nama": "Nenek Putih",
+      "prompt": "old white cat with long fluffy fur, small round glasses, purple knitted shawl",
+      "seed": 540,
+      "pilih": 2
+    }
+  },
+  "lokasi": {
+    "pasar": "small wooden fish stall in a traditional Indonesian wet market, baskets, hanging lamps, morning light",
+    "gang": "narrow Indonesian market alley with stalls and colorful awnings, morning light"
+  }
+}

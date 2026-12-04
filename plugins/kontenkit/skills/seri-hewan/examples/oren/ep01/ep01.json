@@ -1,0 +1,121 @@
+{
+  "seri": "../seri.json",
+  "judul": "Ep 1: Ikan Terakhir",
+  "bed": [
+    "sedih"
+  ],
+  "shots": [
+    {
+      "tokoh": [
+        "oren"
+      ],
+      "lokasi": "pasar",
+      "adegan": "sad kitten sitting alone behind the wooden fish stall, one small fish lying on the table in front of it",
+      "gerak": "The kitten looks down at the small fish and sighs, its ears droop slowly.",
+      "kamera": "Slow push in.",
+      "teks": [
+        "Oren cuma punya",
+        "satu ikan hari ini."
+      ],
+      "push": 0.04,
+      "to": "fade",
+      "pilih": 1
+    },
+    {
+      "tokoh": [
+        "abu"
+      ],
+      "lokasi": "gang",
+      "adegan": "fat grey cat walking toward the camera with a smug face, swaggering",
+      "gerak": "The fat grey cat walks slowly toward the camera with a smug swagger, the gold chain swings on its chest.",
+      "kamera": "Low angle, camera slowly pulls back.",
+      "teks": [
+        "Sampai Abu datang."
+      ],
+      "sfx": [
+        {
+          "type": "drum",
+          "at": 0.3
+        }
+      ],
+      "to": "fadeblack",
+      "pilih": 2
+    },
+    {
+      "lokasi": "pasar",
+      "tempel": [
+        {
+          "tokoh": "oren",
+          "x": 0.32,
+          "y": 0.9,
+          "tinggi": 0.34
+        },
+        {
+          "tokoh": "abu",
+          "x": 0.68,
+          "y": 0.93,
+          "tinggi": 0.6
+        }
+      ],
+      "adegan": "a big fat grey cat looming over a small scared kitten at a fish stall",
+      "gerak": "The fat grey cat leans down toward the small kitten with a menacing look, the small kitten shrinks back in fear.",
+      "kamera": "Static camera.",
+      "teks": [
+        "\"Ikan ini punyaku.\""
+      ],
+      "sfx": [
+        {
+          "type": "sting",
+          "at": 0.4
+        }
+      ],
+      "to": "fade",
+      "pilih": 2,
+      "dur": 2.6
+    },
+    {
+      "tokoh": [
+        "oren"
+      ],
+      "lokasi": "pasar",
+      "adegan": "close-up of a crying kitten with big tears in its eyes, ears down, very sad face",
+      "neg": "smiling, happy, calm",
+      "gerak": "Big tears roll down the kitten's cheeks, it trembles and lowers its head.",
+      "kamera": "Slow push in on the face.",
+      "teks": [
+        "Itu buat makan",
+        "ibunya yang sakit..."
+      ],
+      "push": 0.04,
+      "to": "fade",
+      "pilih": 1
+    },
+    {
+      "lokasi": "gang",
+      "adegan": "old white cat with glasses standing quietly in a market alley, watching",
+      "gerak": "The old white cat slowly adjusts its glasses with one paw and smiles knowingly.",
+      "kamera": "Slow push in.",
+      "teks": [
+        "Tapi ada yang",
+        "melihat semuanya.",
+        "Bersambung..."
+      ],
+      "sfx": [
+        {
+          "type": "sparkle",
+          "at": 0.6
+        }
+      ],
+      "push": 0.03,
+      "tempel": [
+        {
+          "tokoh": "nenek",
+          "x": 0.5,
+          "y": 0.92,
+          "tinggi": 0.55
+        }
+      ],
+      "pilih": 2
+    }
+  ]
+}

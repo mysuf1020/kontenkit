@@ -22,7 +22,7 @@ Pelajaran dari tes:
 
 Pola: `<gaya>. <subjek> <SATU aksi pelan>. <detail sekunder: rambut, kain, cahaya, kabut>. <gerak kamera>. <suasana>.`
 
-Awali dengan `2D cel-shaded animation, flat colors, clean ink outlines` supaya gayanya tidak berubah jadi 3D/realis.
+Awali dengan `2D cel-shaded animation, flat colors, clean ink outlines` supaya gayanya tidak berubah jadi 3D/realis. Negatif bawaan `vid.mjs` menolak `3d render`; untuk gaya 3D kartun ganti lewat `--neg-style "photorealistic, 2d flat drawing, morphing face, text, watermark"`.
 
 | Bisa | Tidak bisa (lokal) |
 |---|---|

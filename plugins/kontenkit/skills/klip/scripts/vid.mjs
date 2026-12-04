@@ -4,6 +4,7 @@
 //   node vid.mjs --image shot1.png --prompt "..." --out klip/shot1.mp4
 //                [--w 480] [--h 864] [--frames 81] [--steps 20] [--cfg 5] [--seed 7]
 //                [--unet Wan2.2-TI2V-5B-Q4_K_M.gguf] [--clip umt5-xxl-encoder-Q5_K_M.gguf] [--vae wan2.2_vae.safetensors]
+//                [--neg-style "photorealistic, morphing face, text"]
 //                [--url http://127.0.0.1:8188] [--comfy-dir D:/kontenkit-ai/ComfyUI_windows_portable]
 // Output is 24 fps; --frames must be 4n+1 (81 = 3.4 s, 121 = 5 s). The image is centre-cropped to --w x --h.
 // Starts ComfyUI itself when it is not running (shared helper from the gambar skill).
@@ -29,7 +30,8 @@ const UNET = args.unet || 'Wan2.2-TI2V-5B-Q4_K_M.gguf';
 const CLIP = args.clip || 'umt5-xxl-encoder-Q5_K_M.gguf';
 const VAE = args.vae || 'wan2.2_vae.safetensors';
 // Wan's stock negative prompt (the model was trained with the Chinese one) plus style-drift terms.
-const NEG = '色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走, photorealistic, 3d render, morphing face, text, watermark';
+// --neg-style replaces the style-drift part (e.g. for a 3D cartoon look, drop '3d render').
+const NEG = '色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走, ' + (args['neg-style'] || 'photorealistic, 3d render, morphing face, text, watermark');
 
 const api = async (p, init) => {
   let r;

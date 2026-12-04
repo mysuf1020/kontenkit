@@ -29,8 +29,15 @@ const STYLES = {
   horor: {
     cap: '#f2efe6', capBorder: '#07080c', shift: 3, bloom: 0.12, grain: 5, crf: 21,
     grade: "curves=r='0/0.02 0.5/0.44 1/0.95':g='0/0.03 0.5/0.48 1/0.97':b='0/0.07 0.5/0.55 1/1'",
-    eq: { saturation: 0.82, gamma: 0.93, flicker: 0.035 },
+    eq: { saturation: 0.82, gamma: 0.93, flicker: 0.035 }, flash: true,
     bed: ['drone', 'wind'], whooshCuts: false,
+  },
+  // bright and soft for cute animal / slice-of-life stories: lifted mids, richer colour, little grain
+  lembut: {
+    cap: '#ffffff', capBorder: '#4a2412', shift: 1, bloom: 0.2, grain: 2, crf: 19,
+    grade: "curves=all='0/0.03 0.5/0.54 1/1':b='0/0.02 1/0.96'",
+    eq: { saturation: 1.12, gamma: 1.02, flicker: 0 },
+    bed: ['kotak'], whooshCuts: false,
   },
 };
 const ST = { ...STYLES[S.style || 'tinta'], ...(S.styleOverride || {}) };
@@ -95,7 +102,7 @@ if (S.watermark !== null) {
 let eq = '';
 if (ST.eq) {
   // flicker always; a dark blink then a white flash on every hit (jumpscare)
-  const flash = hits.map((h) => `-0.18*between(t,${h},${h + 0.05})+0.25*between(t,${h + 0.05},${h + 0.12})`).join('');
+  const flash = !ST.flash ? '' : hits.map((h) => `-0.18*between(t,${h},${h + 0.05})+0.25*between(t,${h + 0.05},${h + 0.12})`).join('');
   eq = `eq=saturation=${ST.eq.saturation}:gamma=${ST.eq.gamma}:brightness='${ST.eq.flicker}*sin(t*31)*sin(t*7.3)${flash}':eval=frame,`;
 }
 v.push(`[${last}]format=gbrp,unsharp=5:5:0.8:5:5:0,rgbashift=rh=${ST.shift}:bh=-${ST.shift},split[ga][gb]`,
@@ -108,11 +115,17 @@ v.push(`[${last}]format=gbrp,unsharp=5:5:0.8:5:5:0,rgbashift=rh=${ST.shift}:bh=-
 // ---- audio: everything synthesized, so no sound files are needed ----
 const T = TOTAL.toFixed(3);
 const firstHit = hits.length ? Math.min(...hits) : null;
+// semitone offset of note floor(t*rate) mod steps.length, as an ffmpeg expression
+const arp = (steps, rate) => steps.map((st, k) => (st ? `${st}*eq(mod(floor(t*${rate}),${steps.length}),${k})` : '')).filter(Boolean).join('+');
 const BED = {
   wind: `anoisesrc=color=pink:amplitude=0.14:d=${T},highpass=f=150,lowpass=f=850,tremolo=f=0.25:d=0.6`,
   pad: `aevalsrc='0.11*sin(2*PI*73.42*t)+0.07*sin(2*PI*110*t)+0.045*sin(2*PI*146.83*t)*(0.6+0.4*sin(2*PI*0.2*t))+0.03*sin(2*PI*174.61*t)':s=44100:d=${T},afade=t=in:d=1.2,afade=t=out:st=${(TOTAL - 1.2).toFixed(2)}:d=1.2`,
   // the drone drops out just before the first hit so the jumpscare lands
   drone: `aevalsrc='(0.16*sin(2*PI*55*t)*(0.65+0.35*sin(2*PI*0.11*t))+0.10*sin(2*PI*58.27*t)+0.05*sin(2*PI*110.9*t))${firstHit !== null ? `*(1-0.85*between(t,${firstHit - 0.45},${firstHit}))` : ''}':s=44100:d=${T}`,
+  // music box: bright pentatonic arpeggio, 3 notes per second
+  kotak: `aevalsrc='0.07*(sin(2*PI*523.25*pow(2,(${arp([0, 4, 7, 12, 9, 7, 4, 2], 3)})/12)*t)+0.3*sin(4*PI*523.25*pow(2,(${arp([0, 4, 7, 12, 9, 7, 4, 2], 3)})/12)*t))*exp(-5*mod(t,1/3))+0.05*sin(2*PI*130.81*t)*(0.7+0.3*sin(2*PI*0.25*t))':s=44100:d=${T},afade=t=in:d=0.6,afade=t=out:st=${(TOTAL - 1.2).toFixed(2)}:d=1.2`,
+  // sad: slow minor arpeggio over a low A-minor pad
+  sedih: `aevalsrc='0.08*sin(2*PI*220*pow(2,(${arp([0, 3, 7, 12, 10, 7, 3, 7], 1.5)})/12)*t)*exp(-2.2*mod(t,1/1.5))+0.045*(sin(2*PI*110*t)+sin(2*PI*130.81*t)+0.7*sin(2*PI*164.81*t))*(0.75+0.25*sin(2*PI*0.15*t))':s=44100:d=${T},afade=t=in:d=1.5,afade=t=out:st=${(TOTAL - 1.5).toFixed(2)}:d=1.5`,
   rumble: `anoisesrc=color=brown:amplitude=0.07:d=${T},lowpass=f=300`,
 };
 const SFX = {
@@ -127,6 +140,10 @@ const SFX = {
   hit: () => ["aevalsrc='0.9*sin(2*PI*(70*t-12*t*t))*exp(-2.5*t)':s=44100:d=1.6", 'anoisesrc=color=white:amplitude=0.45:d=0.6,highpass=f=900,afade=t=out:st=0:d=0.6'],
   sting: () => ["aevalsrc='0.22*(sin(2*PI*1180*t)+sin(2*PI*1243*t)+sin(2*PI*1667*t))*(1-exp(-12*t))*exp(-1.2*t)':s=44100:d=2.5"],
   thunder: () => ['anoisesrc=color=brown:amplitude=0.95:d=3,lowpass=f=180,afade=t=in:d=0.05,afade=t=out:st=0.3:d=2.7'],
+  pop: () => ["aevalsrc='0.8*sin(2*PI*(400*t+3000*t*t))*exp(-40*t)':s=44100:d=0.2"],
+  boing: () => ["aevalsrc='0.55*sin(2*PI*200*t+6.6*sin(2*PI*12*t)*exp(-3*t))*exp(-3*t)':s=44100:d=0.9"],
+  ding: () => ["aevalsrc='0.35*(sin(2*PI*1568*t)+0.5*sin(2*PI*3136*t))*exp(-3*t)':s=44100:d=1.5"],
+  sparkle: () => ["aevalsrc='0.2*sin(2*PI*2637*t)*exp(-10*t)+0.2*sin(2*PI*3136*t)*exp(-10*(t-0.12))*gte(t,0.12)+0.2*sin(2*PI*3951*t)*exp(-10*(t-0.24))*gte(t,0.24)':s=44100:d=1.3"],
   knock: () => ["aevalsrc='0.9*sin(2*PI*90*t)*(exp(-40*t)+exp(-40*(t-0.35))*gte(t,0.35)+exp(-40*(t-0.7))*gte(t,0.7))':s=44100:d=1.2"],
 };
 const bedGain = voice ? 0.5 : 1;

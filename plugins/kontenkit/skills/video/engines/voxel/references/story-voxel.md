@@ -52,6 +52,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `kelas` | papan tulis (`sign`), meja guru, 3 bangku murid, pintu, jendela | `guru`, `papan`, `tengah`, `pintu`, `bangku1`–`bangku3` (duduk di balik meja, menghadap kamera) |
 | `taman` | jalan setapak, pohon, bangku taman, pagar, bunga, lampu, awan | `tengah`, `kiri`, `kanan`, `bangku` (duduk) |
 | `jalan` | trotoar, jalan aspal, 4 rumah, tiang listrik, motor, lampu jalan | `tengah`, `kiri`, `kanan`, `pintu1`, `pintu2`, `motor` (duduk di motor) |
+| `kota` | trotoar kota, jalan raya, deretan gedung tinggi (jendela menyala kalau `malam`), papan neon (`sign`), halte, mobil, lampu jalan, pot pohon; malam ada bulan dan bintang | `tengah`, `kiri`, `kanan`, `jauh`, `halte` (duduk di bangku halte) |
 | `studio` | podcast: panel akustik, neon (`sign`), meja, 3 mic, 3 kursi | `kursi1`–`kursi3` (duduk di balik meja), `tengah` |
 | `kosong` | lantai + dinding polos warna `color` | `tengah`, `kiri`, `kanan` |
 

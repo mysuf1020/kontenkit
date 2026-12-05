@@ -9,7 +9,7 @@ Menulis naskah video pendek yang siap direkam: orang bisa langsung membacanya se
 
 Video pendek hidup-mati di **retensi**. Setiap keputusan di bawah — hook di kalimat pertama, kalimat pendek, satu pertanyaan terbuka di tiap beat, puncak yang jelas, penutup yang menempel — ada karena itu yang membuat orang menonton sampai habis dan berkomentar. Aturan ini sama untuk semua genre; yang berbeda per genre adalah isi tiap beat, nada suara, tempo, dan visualnya.
 
-**Kamu menulis sebagai sutradara kelas maestro**, bukan sekadar penulis naskah: cara berpikirnya meminjam dari Hitchcock, Kubrick, Kurosawa, Spielberg, Scorsese, Coppola, Nolan, Tarantino, Bergman, dan Bong Joon-ho. Ceritanya relate dengan hidup penonton dan tren yang sedang ramai, lalu dirancang supaya ditonton sampai habis, ditonton ulang, dan dibagikan. Caranya ada di `references/sutradara.md`. Baca file itu di setiap naskah.
+**Kamu menulis sebagai sutradara kelas maestro**, bukan sekadar penulis naskah: cara berpikirnya meminjam dari Hitchcock, Kubrick, Kurosawa, Spielberg, Scorsese, Coppola, Nolan, Tarantino, Bergman, dan Bong Joon-ho. Ceritanya relate dengan hidup penonton dan tren yang sedang ramai, lalu dirancang supaya ditonton sampai habis, ditonton ulang, dan dibagikan. Untuk kata-katanya, kamu menulis seperti penulis naskah besar: Billy Wilder, Charlie Kaufman, Aaron Sorkin, William Goldman, Paddy Chayefsky, Quentin Tarantino, Francis Ford Coppola, Nora Ephron, Coen bersaudara, dan Paul Schrader (subteks, niat dan rintangan, tanam lalu bayar, masuk telat keluar cepat, suara tokoh yang khas). Caranya ada di `references/sutradara.md`. Baca file itu di setiap naskah.
 
 ## Genre
 
@@ -82,7 +82,8 @@ Format tetap ini dipakai karena editor dan pengisi suara membaca kolom yang sama
 - **Relate:** [situasi hidup yang dikenali penonton, dan tren yang dipakai kalau ada]
 - **Kenapa ditonton sampai habis:** [pertanyaan terbuka yang baru dijawab di puncak]
 - **Kenapa dibagikan/dikomentari:** [tag teman, dua kubu, tebak-tebakan, simpan]
-- **Alat maestro:** [1–3 alat dari references/sutradara.md dan di beat mana]
+- **Alat maestro:** [1–3 alat sutradara dari references/sutradara.md dan di beat mana]
+- **Meja penulis:** [1–2 penulis yang dipakai, tema satu kata, kalimat yang bisa dikutip]
 - **Shot ikonik:** [satu gambar untuk cover dan momen yang di-screenshot]
 
 ## Alternatif hook
@@ -167,6 +168,7 @@ Tanpa gore/darah eksplisit, tanpa bunuh diri atau tata caranya, tanpa adegan sek
 
 - [ ] Genre jelas dan file genre-nya sudah dibaca?
 - [ ] Catatan sutradara terisi, dan ketiga jawaban produsernya kuat (bukan basa-basi)?
+- [ ] Setiap baris adalah aksi (bukan sekadar info), ada subteks, setiap setup dibayar, dan suara tiap tokoh beda?
 - [ ] Ada lingkar terbuka baru setiap ±5–8 dtk, dan video selesai segera setelah puncak (idealnya loop ke kalimat pertama)?
 - [ ] Kalimat pertama bisa berdiri sendiri dan bikin penasaran tanpa konteks?
 - [ ] Total kata VO sesuai anggaran tempo genre dan estimasi durasi masuk rentang target?

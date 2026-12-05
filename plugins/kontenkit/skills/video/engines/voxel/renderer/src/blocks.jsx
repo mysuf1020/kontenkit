@@ -1,7 +1,15 @@
 // Shared building blocks: boxes whose texture repeats once per world unit, so every surface
 // reads as stacked cubes. Textures and geometries are cached; everything is deterministic
 // (no Math.random), so a frame renders the same every time.
+//
+// Two looks (story `look`): 'halus' (default) = toy-like rounded blocks with smooth hi-res
+// surfaces; 'piksel' = sharp cubes with 16x16 pixel textures (Minecraft-like).
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
+let LOOK = 'halus';
+export const setLook = (l) => { LOOK = l === 'piksel' ? 'piksel' : 'halus'; };
+export const getLook = () => LOOK;
 
 export const rng = (seed) => () => {
   seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
@@ -31,9 +39,41 @@ export { shade };
 
 // surface kinds: blok (cube grid), papan (wood planks), ubin (floor tiles), bata (bricks), rumput (grass)
 const TEX = new Map();
+// Smooth surfaces: 128 px per unit, linear filtering, soft seams instead of pixel noise.
+const smoothSurface = (color, kind) => {
+  const r = rng(hash(color + kind));
+  const t = canvasTex(128, 128, (g, W) => {
+    g.fillStyle = color; g.fillRect(0, 0, W, W);
+    const line = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    if (kind === 'papan') {
+      for (const [y0, x0] of [[0, 40], [64, 92]]) {
+        const grd = g.createLinearGradient(0, y0, 0, y0 + 64);
+        grd.addColorStop(0, shade(color, 1.05)); grd.addColorStop(1, shade(color, 0.95));
+        g.fillStyle = grd; g.fillRect(0, y0, W, 64);
+        line(shade(color, 0.78), 0, y0 + 61, W, 3); line(shade(color, 0.82), x0, y0, 3, 61);
+      }
+    }
+    if (kind === 'ubin') { const c = shade(color, 1.1); line(c, 0, 0, W, 4); line(c, 0, 0, 4, W); }
+    if (kind === 'bata') {
+      const m = shade(color, 1.28);
+      for (let row = 0; row < 4; row++) {
+        const y = row * 32; line(m, 0, y, W, 4);
+        const off = row % 2 ? 0 : 32; line(m, off, y, 4, 32); line(m, off + 64, y, 4, 32);
+      }
+    }
+    if (kind === 'rumput') for (let i = 0; i < 26; i++) {
+      g.fillStyle = shade(color, r() > 0.5 ? 1.12 : 0.9);
+      g.beginPath(); g.ellipse(r() * W, r() * W, 3 + r() * 5, 2 + r() * 3, r() * 3, 0, Math.PI * 2); g.fill();
+    }
+  }, false);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+};
 const surface = (color, kind) => {
-  const key = color + '|' + kind;
+  const key = LOOK + '|' + color + '|' + kind;
   if (TEX.has(key)) return TEX.get(key);
+  if (LOOK === 'halus') { const t = smoothSurface(color, kind); TEX.set(key, t); return t; }
   const r = rng(hash(key));
   const t = canvasTex(16, 16, (g) => {
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
@@ -54,12 +94,14 @@ const surface = (color, kind) => {
 
 const MAT = new Map();
 export const mat = (color, kind = 'blok', glow = 0) => {
-  const key = color + '|' + kind + '|' + glow;
+  const key = LOOK + '|' + color + '|' + kind + '|' + glow;
   if (MAT.has(key)) return MAT.get(key);
+  // in the smooth look a plain cube needs no texture: the rounded edges already show the blocks
+  const plain = kind === 'polos' || (LOOK === 'halus' && kind === 'blok');
   const m = new THREE.MeshStandardMaterial({
-    color: kind === 'polos' ? color : '#ffffff',
-    map: kind === 'polos' ? null : surface(color, kind),
-    roughness: 0.85, metalness: 0,
+    color: plain ? color : '#ffffff',
+    map: plain ? null : surface(color, kind),
+    roughness: LOOK === 'halus' ? 0.62 : 0.85, metalness: 0,
     emissive: glow ? new THREE.Color(color) : new THREE.Color('#000'), emissiveIntensity: glow,
   });
   MAT.set(key, m);
@@ -67,16 +109,33 @@ export const mat = (color, kind = 'blok', glow = 0) => {
 };
 
 // Box geometry with UVs scaled to world size, so the texture repeats once per unit on every face.
+// The smooth look rounds the edges; UVs are then projected from position along the face normal.
 const GEO = new Map();
-export const geo = (w, h, d, tile = 1) => {
-  const key = [w, h, d, tile].join('|');
+// round: true = small default bevel, a number = that corner radius (characters use larger ones).
+export const geo = (w, h, d, tile = 1, round = true) => {
+  const halus = LOOK === 'halus' && round !== false;
+  const key = [halus, round, w, h, d, tile].join('|');
   if (GEO.has(key)) return GEO.get(key);
-  const g = new THREE.BoxGeometry(w, h, d);
-  const uv = g.attributes.uv;
-  const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; // px nx py ny pz nz
-  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {
-    const i = f * 4 + v;
-    uv.setXY(i, (uv.getX(i) * dims[f][0]) / tile, (uv.getY(i) * dims[f][1]) / tile);
+  let g;
+  if (halus) {
+    const rad = typeof round === 'number' ? Math.min(round, Math.min(w, h, d) * 0.45) : Math.min(0.07, Math.min(w, h, d) * 0.22);
+    g = rad < 0.012 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, typeof round === 'number' ? 4 : 2, rad);
+    const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) + w / 2, y = pos.getY(i) + h / 2, z = pos.getZ(i) + d / 2;
+      const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i)), az = Math.abs(nor.getZ(i));
+      if (ax >= ay && ax >= az) uv.setXY(i, z / tile, y / tile);
+      else if (ay >= az) uv.setXY(i, x / tile, z / tile);
+      else uv.setXY(i, x / tile, y / tile);
+    }
+  } else {
+    g = new THREE.BoxGeometry(w, h, d);
+    const uv = g.attributes.uv;
+    const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; // px nx py ny pz nz
+    for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {
+      const i = f * 4 + v;
+      uv.setXY(i, (uv.getX(i) * dims[f][0]) / tile, (uv.getY(i) * dims[f][1]) / tile);
+    }
   }
   GEO.set(key, g);
   return g;

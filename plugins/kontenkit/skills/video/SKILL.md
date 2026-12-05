@@ -26,7 +26,7 @@ Tanyakan yang belum jelas dari permintaan dalam **satu** pertanyaan pilihan (pak
 |---|---|---|---|---|
 | **Puppet 2D** | karakter potongan digerakkan kode (jalan, napas, ekspresi, gerak mulut), latar diam dengan kamera zoom/pan, efek (kabut, hujan, petir, kedip) | storytime, horor, drama, komedi dengan banyak dialog; produksi cepat dan murah | latar + puppet (atau preset horor bawaan), Chrome | `engines/puppet/PANDUAN.md` |
 | **Parallax / anime** | lapisan latar bergerak beda kecepatan, kamera selalu bergerak, ilustrasi momen, speed lines, impact frame | romansa, fantasi/aksi, drama, legenda; gaya anime atau ilustrasi; episode YouTube 16:9 | latar (+ lapisan), puppet, momen | `engines/parallax/PANDUAN.md` |
-| **3D kotak-kotak (voxel)** | tokoh kubus dengan wajah piksel di set balok bawaan (kamar, kelas, taman, jalan, studio podcast), kamera 3D bergerak, mulut ikut suara VO, subtitle per kata | komedi, storytime, edukasi, konten anak, podcast animasi | tidak butuh aset gambar; Chrome | `engines/voxel/PANDUAN.md` |
+| **3D kotak-kotak (voxel)** | tokoh kubus bersudut bulat dengan wajah kartun halus (atau gaya piksel ala game lewat `look: 'piksel'`) di set balok bawaan (kamar, kelas, taman, jalan, studio podcast), kamera 3D bergerak, mulut ikut suara VO, subtitle per kata | komedi, storytime, edukasi, konten anak, podcast animasi | tidak butuh aset gambar; Chrome | `engines/voxel/PANDUAN.md` |
 | **Klip AI** | tiap shot = gambar awal yang dihidupkan model video (rambut, kain, tubuh, kamera bergerak halus) | sejarah, legenda, murim, cerita hewan, apa pun yang butuh gerak halus | gambar awal per shot + Wan 2.2 lokal (GPU NVIDIA ≥6 GB, ±8 menit/klip) atau Veo/Kling yang user jalankan sendiri | `engines/klip/PANDUAN.md` |
 
 **Seri bersambung** (tokoh sama tiap episode) bisa di mesin mana pun. Untuk klip AI ada alat khusus `seri/PANDUAN.md`; puppet dan parallax cukup memakai ulang puppet yang sama.
@@ -37,7 +37,7 @@ Tanyakan yang belum jelas dari permintaan dalam **satu** pertanyaan pilihan (pak
 |---|---|
 | Puppet | `grade` + `vignette` + `accent` per genre (`engines/puppet/references/genre-visual.md`); preset horor = latar malam bawaan, hantu, dengung, jumpscare |
 | Parallax | grade `day` / `dusk` / `night` / `horror` per scene, setelan per genre (`engines/parallax/references/gaya-anime.md`) |
-| Voxel | warna tokoh (kulit, rambut/jilbab, baju, aksesori), set, waktu `siang` / `sore` / `malam`, efek `confetti` / `hati` / `bintang` / `hujan` (`engines/voxel/references/story-voxel.md`) |
+| Voxel | tampilan `look`: `halus` (default, mainan 3D bersudut bulat) / `piksel`; warna tokoh (kulit, rambut/jilbab, baju, aksesori), set, waktu `siang` / `sore` / `malam`, efek `confetti` / `hati` / `bintang` / `hujan` (`engines/voxel/references/story-voxel.md`) |
 | Klip | `style`: `tinta` (kartun cel hangat), `lembut` (cerah, kotak musik), `horor` (dingin, kedip, jumpscare); gaya gambar awal `3d` / `2d` / `clay` / bebas |
 
 Gaya horor (grade horror, hantu, jumpscare, dengung) hanya untuk cerita yang memang horor; genre lain jangan diberi grade gelap.

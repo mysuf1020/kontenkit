@@ -8,6 +8,7 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render 
 |---|---|
 | `format` | `'short'` = 1080×1920 (default) atau `'yt'` = 1920×1080. |
 | `fps` | Default 30. |
+| `look` | `'halus'` (default: balok bersudut bulat, wajah kartun halus, cahaya lembut) atau `'piksel'` (kubus tajam bertekstur piksel ala game balok). |
 | `time` | Waktu default semua scene: `siang` (default), `sore`, `malam`. |
 | `accent` | Warna kata `*bertanda*` di subtitle dan bayangan judul. Default `#ffd84a`. |
 | `handle` | Watermark pojok kanan atas, mis. `'@akunmu'`; kosongkan kalau user tidak mau. |

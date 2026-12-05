@@ -2,7 +2,7 @@
 // swing from shoulder and hip pivots. Proportions: total height 2.7 units ≈ 1.7 m, so the
 // sets (doors 3.3 units ≈ 2.1 m) keep people at about 80% of a door.
 import * as THREE from 'three';
-import { canvasTex, mat, geo, shade } from './blocks.jsx';
+import { canvasTex, mat, geo, shade, getLook } from './blocks.jsx';
 
 export const DIM = { leg: 0.78, body: 0.92, head: 1.0, w: 0.86, d: 0.5 };
 export const HEIGHT = DIM.leg + DIM.body + DIM.head;
@@ -12,12 +12,89 @@ const skinOf = (s) => SKIN[s] || s || SKIN.sawo;
 
 // ---------- face ----------
 const FACE = new Map();
+// Smooth cartoon face for the 'halus' look: drawn with curves on a 512 px canvas laid out on the
+// same 16x16 grid as the pixel face (U = one grid cell), so both looks keep eyes and mouth in place.
+const smoothFace = (g, def, mood, mouth, blink, skin, hairC, hair, extra) => {
+  const U = 32;
+  const ell = (x, y, rx, ry, c, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x * U, y * U, rx * U, ry * U, rot, 0, Math.PI * 2); g.fill(); };
+  const stroke = (c, w, pts, curve) => {
+    g.strokeStyle = c; g.lineWidth = w * U; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+    g.moveTo(pts[0] * U, pts[1] * U);
+    if (curve) g.quadraticCurveTo(pts[2] * U, pts[3] * U, pts[4] * U, pts[5] * U); else g.lineTo(pts[2] * U, pts[3] * U);
+    g.stroke();
+  };
+  g.fillStyle = skin; g.fillRect(0, 0, 16 * U, 16 * U);
+  const hc = hair === 'jilbab' ? (def.scarf || '#7a9cc6') : hairC;
+  g.fillStyle = hc;
+  if (hair === 'jilbab') {
+    // scarf framing the face: an oval opening
+    g.beginPath(); g.rect(0, 0, 16 * U, 16 * U); g.ellipse(8 * U, 9.3 * U, 6.1 * U, 7.2 * U, 0, 0, Math.PI * 2, true); g.fill('evenodd');
+  } else if (hair === 'poni') {
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(16 * U, 0); g.lineTo(16 * U, 4.6 * U);
+    for (let x = 16; x >= 0; x -= 2.67) g.quadraticCurveTo((x - 1.33) * U, 3.2 * U, (x - 2.67) * U, 4.6 * U);
+    g.lineTo(0, 0); g.fill();
+  } else if (hair === 'panjang') {
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(16 * U, 0); g.lineTo(16 * U, 14 * U); g.lineTo(14.2 * U, 14 * U);
+    g.quadraticCurveTo(14.6 * U, 3.4 * U, 8 * U, 3 * U); g.quadraticCurveTo(1.4 * U, 3.4 * U, 1.8 * U, 14 * U); g.lineTo(0, 14 * U); g.fill();
+  } else if (hair !== 'botak') {
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(16 * U, 0); g.lineTo(16 * U, 4.2 * U);
+    g.quadraticCurveTo(15.2 * U, 2.6 * U, 13 * U, 2.8 * U); g.quadraticCurveTo(8 * U, 3.4 * U, 3 * U, 2.8 * U);
+    g.quadraticCurveTo(0.8 * U, 2.6 * U, 0, 4.2 * U); g.fill();
+  }
+  const dark = '#2a1f24';
+  if (mood === 'senang' || mood === 'malu' || mood === 'biasa') {
+    const b = mood === 'malu' ? 'rgba(240,110,130,0.75)' : 'rgba(244,140,140,0.45)';
+    ell(3.2, 10.6, 1.4, 0.8, b); ell(12.8, 10.6, 1.4, 0.8, b);
+  }
+  const bc = shade(hairC, 0.85);
+  if (mood === 'marah') { stroke(bc, 0.45, [3, 5.2, 6.4, 6.4]); stroke(bc, 0.45, [13, 5.2, 9.6, 6.4]); }
+  else if (mood === 'sedih') { stroke(bc, 0.45, [3.2, 6.4, 6.2, 5.2]); stroke(bc, 0.45, [12.8, 6.4, 9.8, 5.2]); }
+  else if (mood === 'kaget') { stroke(bc, 0.4, [3, 4.6, 4.6, 3.9, 6.2, 4.6], true); stroke(bc, 0.4, [9.8, 4.6, 11.4, 3.9, 13, 4.6], true); }
+  else if (hair !== 'poni') { stroke(bc, 0.4, [3.2, 5.6, 4.7, 5.0, 6.2, 5.5], true); stroke(bc, 0.4, [9.8, 5.5, 11.3, 5.0, 12.8, 5.6], true); }
+  if (blink) { stroke(dark, 0.42, [3.6, 8.3, 5, 9.0, 6.4, 8.3], true); stroke(dark, 0.42, [9.6, 8.3, 11, 9.0, 12.4, 8.3], true); }
+  else if (mood === 'senang' && mouth === 0) { stroke(dark, 0.5, [3.6, 8.8, 5, 7.0, 6.4, 8.8], true); stroke(dark, 0.5, [9.6, 8.8, 11, 7.0, 12.4, 8.8], true); }
+  else if (mood === 'kaget') {
+    ell(5, 7.9, 1.5, 1.7, '#ffffff'); ell(11, 7.9, 1.5, 1.7, '#ffffff');
+    ell(5, 8.0, 0.65, 0.75, dark); ell(11, 8.0, 0.65, 0.75, dark);
+  } else {
+    const ry = mood === 'malu' ? 0.95 : 1.25;
+    ell(5, 8.3, 0.85, ry, dark); ell(11, 8.3, 0.85, ry, dark);
+    ell(5.3, 7.75, 0.3, 0.32, '#ffffff'); ell(11.3, 7.75, 0.3, 0.32, '#ffffff');
+  }
+  if (mood === 'sedih' && !blink) ell(4.6, 10.4, 0.35, 0.55, '#7cc4f2');
+  const lip = '#8a3a40', inside = '#5a1f28', tongue = '#e8737f';
+  if (mouth === 2) { ell(8, 12.2, 1.8, 1.35, inside); ell(8, 13.0, 1.1, 0.55, tongue); g.fillStyle = '#fff'; g.fillRect(6.7 * U, 10.9 * U, 2.6 * U, 0.45 * U); }
+  else if (mouth === 1) { ell(8, 12.0, 1.2, 0.75, inside); ell(8, 12.4, 0.7, 0.35, tongue); }
+  else if (mood === 'senang') { g.fillStyle = inside; g.beginPath(); g.moveTo(6 * U, 11.3 * U); g.quadraticCurveTo(8 * U, 14.2 * U, 10 * U, 11.3 * U); g.closePath(); g.fill(); }
+  else if (mood === 'sedih') stroke(lip, 0.4, [6.4, 12.6, 8, 11.4, 9.6, 12.6], true);
+  else if (mood === 'kaget') ell(8, 12.2, 0.75, 0.95, inside);
+  else if (mood === 'marah') stroke(lip, 0.4, [6.4, 12.4, 8, 11.8, 9.6, 12.4], true);
+  else if (mood === 'malu') stroke(lip, 0.35, [6.6, 12, 7.3, 12.6, 8, 12], true), stroke(lip, 0.35, [8, 12, 8.7, 12.6, 9.4, 12], true);
+  else stroke(lip, 0.38, [6.8, 11.9, 8, 12.5, 9.2, 11.9], true);
+  if (extra.includes('kacamata')) {
+    g.strokeStyle = '#2a2a33'; g.lineWidth = 0.42 * U;
+    for (const cx of [5, 11]) { g.beginPath(); g.roundRect((cx - 2.1) * U, 6.4 * U, 4.2 * U, 3.6 * U, 1.1 * U); g.stroke(); }
+    stroke('#2a2a33', 0.4, [7.1, 7.6, 8.9, 7.6]);
+  }
+  if (extra.includes('kumis')) {
+    g.fillStyle = shade(hairC, 0.9); g.beginPath(); g.moveTo(5.4 * U, 10.9 * U);
+    g.quadraticCurveTo(8 * U, 9.6 * U, 10.6 * U, 10.9 * U); g.quadraticCurveTo(8 * U, 10.5 * U, 5.4 * U, 10.9 * U); g.fill();
+  }
+};
 const faceMat = (def, mood, mouth, blink) => {
   const skin = skinOf(def.skin), hairC = def.hairColor || '#2b1d16';
   const hair = def.hair || 'pendek';
   const extra = def.extra || [];
-  const key = [skin, hairC, hair, def.scarf, extra.join(','), mood, mouth, blink].join('|');
+  const look = getLook();
+  const key = [look, skin, hairC, hair, def.scarf, extra.join(','), mood, mouth, blink].join('|');
   if (FACE.has(key)) return FACE.get(key);
+  if (look === 'halus') {
+    const tex = canvasTex(512, 512, (g) => smoothFace(g, def, mood, mouth, blink, skin, hairC, hair, extra), false);
+    tex.anisotropy = 8;
+    const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+    FACE.set(key, m);
+    return m;
+  }
   const tex = canvasTex(16, 16, (g) => {
     const px = (x, y, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     px(0, 0, skin, 16, 16);
@@ -67,11 +144,28 @@ const faceMat = (def, mood, mouth, blink) => {
 const SHIRT = new Map();
 const shirtMat = (def) => {
   const c = def.shirt || '#f2c14e', pat = def.pattern || 'polos';
-  const key = c + '|' + pat;
+  const key = getLook() + '|' + c + '|' + pat;
   if (SHIRT.has(key)) return SHIRT.get(key);
   let m;
   if (pat === 'polos') m = mat(c, 'polos');
-  else {
+  else if (getLook() === 'halus') {
+    const tex = canvasTex(256, 256, (g) => {
+      const U = 16;
+      g.fillStyle = c; g.fillRect(0, 0, 256, 256);
+      if (pat === 'garis') { g.fillStyle = shade(c, 0.72); for (const y of [3, 7, 11]) g.fillRect(0, y * U, 256, 1.6 * U); }
+      if (pat === 'kemeja') {
+        g.fillStyle = shade(c, 0.8); g.fillRect(7.5 * U, 0, 1, 256);
+        g.fillStyle = '#ffffff';
+        for (const sx of [1, -1]) { g.beginPath(); g.moveTo(8 * U, 0); g.lineTo((8 - sx * 4) * U, 0); g.lineTo((8 - sx * 2.6) * U, 2.6 * U); g.closePath(); g.fill(); }
+        g.fillStyle = shade(c, 0.5); for (const y of [4.5, 8.5, 12.5]) { g.beginPath(); g.arc(8.3 * U, y * U, 0.45 * U, 0, Math.PI * 2); g.fill(); }
+      }
+      if (pat === 'hati') {
+        g.fillStyle = '#ff6f91'; g.beginPath(); g.moveTo(8 * U, 11 * U);
+        g.bezierCurveTo(2.5 * U, 7.5 * U, 5 * U, 3.8 * U, 8 * U, 6.6 * U); g.bezierCurveTo(11 * U, 3.8 * U, 13.5 * U, 7.5 * U, 8 * U, 11 * U); g.fill();
+      }
+    }, false);
+    m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 });
+  } else {
     const tex = canvasTex(16, 16, (g) => {
       g.fillStyle = c; g.fillRect(0, 0, 16, 16);
       if (pat === 'garis') { g.fillStyle = shade(c, 0.7); for (const y of [3, 7, 11]) g.fillRect(0, y, 16, 2); }
@@ -153,8 +247,9 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
   const longSleeve = def.sleeve === 'panjang';
   const head = [skinM, skinM, skinM, skinM, faceMat(def, mood, mouth, blink), skinM];
   const hw = 1.08;
+  const R = getLook() === 'halus' ? 0.1 : true; // corner radius of body parts in the smooth look
   const hairBoxes = [];
-  const H = (p, s, m = hairM) => hairBoxes.push(<mesh key={hairBoxes.length} position={p} geometry={geo(...s)} material={m} castShadow />);
+  const H = (p, s, m = hairM) => hairBoxes.push(<mesh key={hairBoxes.length} position={p} geometry={geo(...s, 1, R)} material={m} castShadow />);
   if (hair === 'jilbab') {
     const sm = mat(def.scarf || '#7a9cc6', 'polos');
     H([0, 0.03, -0.05], [1.14, 1.12, 1.04], sm);
@@ -177,24 +272,24 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
   const arm = (side, [ax, az]) => (
     <group position={[side * (DIM.w / 2 + 0.15), hipY + DIM.body - 0.1, 0]} rotation={[ax, 0, side * az]}>
       {longSleeve
-        ? <mesh position={[0, -0.36, 0]} geometry={geo(0.28, 0.72, 0.3)} material={sleeve} castShadow />
-        : <mesh position={[0, -0.17, 0]} geometry={geo(0.29, 0.34, 0.31)} material={sleeve} castShadow />}
-      <mesh position={[0, longSleeve ? -0.8 : -0.58, 0]} geometry={geo(0.25, longSleeve ? 0.18 : 0.5, 0.27)} material={skinM} castShadow />
+        ? <mesh position={[0, -0.36, 0]} geometry={geo(0.28, 0.72, 0.3, 1, R)} material={sleeve} castShadow />
+        : <mesh position={[0, -0.17, 0]} geometry={geo(0.29, 0.34, 0.31, 1, R)} material={sleeve} castShadow />}
+      <mesh position={[0, longSleeve ? -0.8 : -0.58, 0]} geometry={geo(0.25, longSleeve ? 0.18 : 0.5, 0.27, 1, R)} material={skinM} castShadow />
     </group>
   );
   const leg = (side, lx) => (
     <group position={[side * 0.21, hipY, 0]} rotation={[lx, 0, 0]}>
-      <mesh position={[0, -0.33, 0]} geometry={geo(0.38, 0.66, 0.42)} material={def.skirt ? skinM : mat(pants, 'polos')} castShadow />
-      <mesh position={[0, -0.71, 0.04]} geometry={geo(0.4, 0.14, 0.5)} material={mat(shoes, 'polos')} castShadow />
+      <mesh position={[0, -0.33, 0]} geometry={geo(0.38, 0.66, 0.42, 1, R)} material={def.skirt ? skinM : mat(pants, 'polos')} castShadow />
+      <mesh position={[0, -0.71, 0.04]} geometry={geo(0.4, 0.14, 0.5, 1, R)} material={mat(shoes, 'polos')} castShadow />
     </group>
   );
   return (
     <group position={[x, y0 + P.y * k, z]} rotation={[0, rotY, 0]} scale={k}>
       <group rotation={[P.lean, 0, P.tilt]}>
-        <mesh position={[0, hipY + DIM.body / 2, 0]} geometry={geo(DIM.w, DIM.body, DIM.d)} material={[sleeve, sleeve, sleeve, sleeve, shirt, sleeve]} castShadow />
-        {def.skirt && <mesh position={[0, hipY - 0.12, P.sit ? 0.2 : 0]} geometry={geo(0.96, 0.34, P.sit ? 0.9 : 0.62)} material={mat(def.skirt, 'polos')} castShadow />}
+        <mesh position={[0, hipY + DIM.body / 2, 0]} geometry={geo(DIM.w, DIM.body, DIM.d, 1, R)} material={[sleeve, sleeve, sleeve, sleeve, shirt, sleeve]} castShadow />
+        {def.skirt && <mesh position={[0, hipY - 0.12, P.sit ? 0.2 : 0]} geometry={geo(0.96, 0.34, P.sit ? 0.9 : 0.62, 1, R)} material={mat(def.skirt, 'polos')} castShadow />}
         <group position={[0, hipY + DIM.body + DIM.head / 2, 0]} rotation={[P.hx, P.hy, 0]}>
-          <mesh geometry={geo(1, 1, 1)} material={head} castShadow />
+          <mesh geometry={geo(1, 1, 1, 1, R === true ? true : 0.2)} material={head} castShadow />
           {hairBoxes}
         </group>
         {arm(1, P.aR)}

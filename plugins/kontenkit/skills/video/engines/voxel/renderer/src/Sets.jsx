@@ -324,5 +324,128 @@ const kosong = {
   ),
 };
 
-export const SETS = { kamar, kelas, taman, jalan, kota, studio, kosong };
+// ---------- hutan: a road through a dark forest at night (horror) ----------
+// Dense dark trees on both sides, fog (set.fog), one old lamp that flickers, a road sign.
+const DarkTree = ({ x, z, h, w }) => (
+  <group position={[x, 0, z]}>
+    <B p={[0, h / 2, 0]} s={[0.45 + w * 0.15, h, 0.45 + w * 0.15]} c="#2b211c" />
+    <B p={[0, h + 0.6, 0]} s={[w * 1.6, 1.6 + w * 0.4, w * 1.6]} c="#1d2b22" />
+    <B p={[0.2, h + 1.8, -0.1]} s={[w * 1.1, 1.2, w * 1.1]} c="#22322a" />
+  </group>
+);
+const FlickerLamp = ({ x, z }) => {
+  const f = useCurrentFrame();
+  // mostly on, with short irregular drop-outs
+  const on = !(f % 97 < 3 || f % 53 === 0 || (f % 211 > 150 && f % 211 < 154));
+  return (
+    <group position={[x, 0, z]}>
+      <B p={[0, 2.1, 0]} s={[0.2, 4.2, 0.2]} c="#2f3138" k="polos" />
+      <B p={[-0.5, 4.2, 0]} s={[1.1, 0.12, 0.14]} c="#2f3138" k="polos" />
+      <B p={[-0.95, 4.05, 0]} s={[0.4, 0.22, 0.4]} c="#ffe2a0" k="polos" glow={on ? 1.6 : 0.05} />
+      {on && <pointLight position={[-0.95, 3.7, 0.3]} color="#ffcf87" intensity={22} distance={11} decay={1.5} />}
+    </group>
+  );
+};
+const hutan = {
+  outdoor: true,
+  sky: '#0e1426',
+  fog: ['#1a2234', 8, 46],
+  spots: { tengah: [0, -2.4], kiri: [-3, -2.4], kanan: [3, -2.4], pinggir: [3.4, -5.2], dekat: [0, 0.4], jauh: [1.2, -9] },
+  build: ({ time, sign }) => {
+    const r = rng(7);
+    const trees = [];
+    for (let i = 0; i < 46; i++) {
+      const z = -5.8 - r() * 22, x = -26 + r() * 52;
+      if (Math.abs(x - 2.5) < 1.6 && z > -7) continue; // keep the lamp side clear
+      trees.push(<DarkTree key={'t' + i} x={x} z={z} h={3.5 + r() * 4} w={1 + r() * 1.2} />);
+    }
+    for (let i = 0; i < 10; i++) {
+      const side = i % 2 ? 1 : -1;
+      trees.push(<DarkTree key={'f' + i} x={side * (6.5 + r() * 10)} z={1.5 + r() * 5} h={4 + r() * 3} w={1.2 + r()} />);
+    }
+    return (
+      <>
+        {/* cold moonlight so tree silhouettes still read against the fog */}
+        <directionalLight color="#9fb2ff" intensity={0.9} position={[-10, 14, 8]} />
+        <hemisphereLight args={['#5a6a9a', '#1a1a20', 0.6]} />
+        <B p={[0, -0.15, 10]} s={[90, 0.3, 26]} c="#1e2419" k="rumput" />
+        <B p={[0, -0.12, -2.4]} s={[90, 0.3, 4.6]} c="#2a2c32" />
+        <B p={[0, -0.15, -16]} s={[90, 0.3, 22]} c="#1a2018" k="rumput" />
+        {Array.from({ length: 24 }, (_, i) => <B key={'m' + i} p={[-36 + i * 3, 0.04, -2.4]} s={[1.2, 0.02, 0.14]} c="#c9c6b8" k="polos" shadow={false} />)}
+        <B p={[0, 0.03, -0.2]} s={[90, 0.02, 0.1]} c="#a9a69a" k="polos" shadow={false} />
+        <B p={[0, 0.03, -4.6]} s={[90, 0.02, 0.1]} c="#a9a69a" k="polos" shadow={false} />
+        {trees}
+        <FlickerLamp x={2.5} z={-5.0} />
+        <group position={[-4.2, 0, -5.1]}>
+          <B p={[0, 1.2, 0]} s={[0.12, 2.4, 0.12]} c="#8b8f96" k="polos" />
+          <Sign p={[0, 2.6, 0.08]} w={3.2} h={0.8} text={sign || 'ALAS ROBAN'} bg="#1f5a3a" fg="#f2f2f2" size={0.42} glow={0.15} />
+        </group>
+        <B p={[-14, 26, -70]} s={[3.2, 3.2, 1]} c="#d8dcc8" k="polos" glow={0.7} shadow={false} />
+        {Array.from({ length: 24 }, (_, i) => <B key={'s' + i} p={[-60 + r() * 120, 24 + r() * 26, -80]} s={[0.22, 0.22, 0.1]} c="#ffffff" k="polos" glow={0.6} shadow={false} />)}
+      </>
+    );
+  },
+};
+
+// ---------- truk: inside a truck cab at night, seen through the windscreen ----------
+// The camera looks at the driver and passenger seats from the front; behind them the rear
+// window shows the forest road falling away (moving), so the cab feels like it is driving.
+const TrukOutside = ({ moving }) => {
+  const f = useCurrentFrame();
+  const r = rng(11);
+  const off = moving ? (f * 0.35) % 6 : 0;
+  const out = [];
+  for (let i = 0; i < 14; i++) {
+    const side = i % 2 ? 1 : -1, z = -4 - ((i * 3 + off * 2 + r() * 2) % 40);
+    out.push(<DarkTree key={i} x={side * (3.2 + r() * 2.5)} z={z} h={4 + r() * 3} w={1 + r()} />);
+  }
+  for (let i = 0; i < 8; i++) out.push(<B key={'m' + i} p={[0, -0.2, -4 - ((i * 5 + off * 2) % 40)]} s={[0.14, 0.02, 1.4]} c="#d8d4c2" k="polos" shadow={false} />);
+  return <>{out}</>;
+};
+const truk = {
+  outdoor: false,
+  lamp: [0, 3.3, 0.6],
+  spots: { sopir: [-0.85, -0.5, 1.05, 0], penumpang: [0.95, -0.5, 1.05, 0], tengah: [0, -0.5, 1.05, 0] },
+  build: ({ moving = true }) => (
+    <>
+      <B p={[0, -0.25, -30]} s={[8, 0.3, 60]} c="#26282e" />
+      <TrukOutside moving={moving} />
+      {/* cab shell */}
+      <B p={[0, 0.25, 0]} s={[5.0, 0.5, 4.0]} c="#1c1d22" />
+      <B p={[0, 4.05, -0.2]} s={[5.0, 0.3, 3.8]} c="#3a3330" k="polos" />
+      {/* back wall with a big rear window */}
+      <B p={[0, 1.4, -1.85]} s={[5.0, 1.6, 0.2]} c="#4a3f3a" k="polos" />
+      <B p={[0, 3.65, -1.85]} s={[5.0, 0.5, 0.2]} c="#4a3f3a" k="polos" />
+      <B p={[-2.2, 2.9, -1.85]} s={[0.6, 2.0, 0.2]} c="#4a3f3a" k="polos" />
+      <B p={[2.2, 2.9, -1.85]} s={[0.6, 2.0, 0.2]} c="#4a3f3a" k="polos" />
+      {/* side walls with windows */}
+      {[-1, 1].map((sx) => (
+        <group key={sx}>
+          <B p={[sx * 2.45, 1.2, 0]} s={[0.12, 2.0, 4.0]} c="#5a2a24" k="polos" />
+          <B p={[sx * 2.45, 3.6, 0]} s={[0.12, 0.6, 4.0]} c="#5a2a24" k="polos" />
+          <B p={[sx * 2.45, 2.75, -1.6]} s={[0.12, 1.4, 0.6]} c="#5a2a24" k="polos" />
+          <B p={[sx * 2.4, 2.2, 1.9]} s={[0.22, 3.8, 0.22]} c="#5a2a24" k="polos" />
+        </group>
+      ))}
+      {/* bench seat and backrest */}
+      <B p={[0, 0.78, -0.55]} s={[4.4, 0.55, 1.2]} c="#6b3a2e" k="polos" />
+      <B p={[0, 1.75, -1.25]} s={[4.4, 1.5, 0.35]} c="#6b3a2e" k="polos" />
+      {/* dashboard, steering wheel, glowing gauges, a hanging air freshener */}
+      <B p={[0, 1.35, 1.55]} s={[4.8, 0.7, 0.9]} c="#2a2a30" k="polos" />
+      <B p={[-0.85, 1.72, 1.2]} s={[0.9, 0.2, 0.1]} c="#7fe0b0" k="polos" glow={0.9} shadow={false} />
+      <group position={[-0.85, 1.5, 0.75]} rotation={[-1.3, 0, 0]}>
+        <B p={[0, 0, 0]} s={[1.05, 0.12, 0.12]} c="#141417" k="polos" />
+        <B p={[0, 0.47, 0]} s={[1.05, 0.12, 0.12]} c="#141417" k="polos" />
+        <B p={[-0.47, 0.24, 0]} s={[0.12, 0.6, 0.12]} c="#141417" k="polos" />
+        <B p={[0.47, 0.24, 0]} s={[0.12, 0.6, 0.12]} c="#141417" k="polos" />
+        <B p={[0, -0.35, 0]} s={[0.12, 0.6, 0.12]} c="#141417" k="polos" />
+      </group>
+      <B p={[0.3, 3.4, 1.7]} s={[0.04, 0.5, 0.04]} c="#222" k="polos" shadow={false} />
+      <B p={[0.3, 3.05, 1.7]} s={[0.28, 0.32, 0.06]} c="#3fa35a" k="polos" />
+      <pointLight position={[-0.85, 1.9, 1.3]} color="#7fe0b0" intensity={3} distance={3} decay={1.5} />
+    </>
+  ),
+};
+
+export const SETS = { kamar, kelas, taman, jalan, kota, hutan, truk, studio, kosong };
 export { SKY };

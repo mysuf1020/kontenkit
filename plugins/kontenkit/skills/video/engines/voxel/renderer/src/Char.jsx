@@ -1,8 +1,21 @@
 // Blocky characters: a big cube head with a 16x16 pixel face, box body, arms and legs that
 // swing from shoulder and hip pivots. Proportions: total height 2.7 units ≈ 1.7 m, so the
 // sets (doors 3.3 units ≈ 2.1 m) keep people at about 80% of a door.
+import { useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { canvasTex, mat, geo, shade, getLook } from './blocks.jsx';
+
+// Ghost version of a material: see-through, pale and faintly self-lit. Cached per source material.
+const GHOST = new Map();
+const ghostMat = (m) => {
+  if (!GHOST.has(m.uuid)) {
+    const g = m.clone();
+    g.transparent = true; g.opacity = 0.78;
+    g.emissive = new THREE.Color('#7f96c6'); g.emissiveIntensity = 0.16;
+    GHOST.set(m.uuid, g);
+  }
+  return GHOST.get(m.uuid);
+};
 
 export const DIM = { leg: 0.78, body: 0.92, head: 1.0, w: 0.86, d: 0.5 };
 export const HEIGHT = DIM.leg + DIM.body + DIM.head;
@@ -27,6 +40,15 @@ const smoothFace = (g, def, mood, mouth, blink, skin, hairC, hair, extra) => {
   // no hair painted here: in the smooth look the 3D hair cap frames the face, so the face reads as
   // one piece with the head instead of a pasted-on mask
   const dark = '#2a1f24';
+  if (def.hantu) {
+    // ghost: grey-blue skin shading under the eyes, hollow dark eyes with a pale pinpoint, a small open mouth
+    ell(5, 9.4, 2.0, 1.4, 'rgba(40,50,80,0.35)'); ell(11, 9.4, 2.0, 1.4, 'rgba(40,50,80,0.35)');
+    ell(5, 8.4, 1.5, 1.8, '#050508'); ell(11, 8.4, 1.5, 1.8, '#050508');
+    if (!blink) { ell(5, 8.7, 0.22, 0.22, '#e6f0ff'); ell(11, 8.7, 0.22, 0.22, '#e6f0ff'); }
+    ell(8, 12.6, 0.8, mouth ? 1.4 : 1.1, '#060508');
+    stroke('rgba(20,24,40,0.5)', 0.25, [5, 10.4, 5.2, 13.6]); stroke('rgba(20,24,40,0.5)', 0.25, [11, 10.4, 10.8, 13.6]);
+    return;
+  }
   if (mood === 'senang' || mood === 'malu' || mood === 'biasa') {
     const b = mood === 'malu' ? 'rgba(240,110,130,0.75)' : 'rgba(244,140,140,0.45)';
     ell(3.2, 10.6, 1.4, 0.8, b); ell(12.8, 10.6, 1.4, 0.8, b);
@@ -71,7 +93,7 @@ const faceMat = (def, mood, mouth, blink) => {
   const hair = def.hair || 'pendek';
   const extra = def.extra || [];
   const look = getLook();
-  const key = [look, skin, hairC, hair, def.scarf, extra.join(','), mood, mouth, blink].join('|');
+  const key = [look, skin, hairC, hair, def.scarf, extra.join(','), mood, mouth, blink, !!def.hantu].join('|');
   if (FACE.has(key)) return FACE.get(key);
   if (look === 'halus') {
     const tex = canvasTex(512, 512, (g) => smoothFace(g, def, mood, mouth, blink, skin, hairC, hair, extra), false);
@@ -221,6 +243,14 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
       P.hy = Math.sin(t * 9) * 0.4; break;
     case 'facepalm':
       P.aR = [-2.3, -0.6]; P.hx = 0.15; break; // hand across the eyes, in front of the face
+    case 'drive': // seated, both hands on a steering wheel in front, small steering corrections
+      P.sit = true; P.lL = -1.57; P.lR = -1.57; P.aL = [-1.2, -0.2 + Math.sin(t * 0.9) * 0.05]; P.aR = [-1.2, -0.2 - Math.sin(t * 0.9) * 0.05]; P.hy = Math.sin(t * 0.5 + seed) * 0.05; break;
+    case 'tremble': // frightened: hands pulled in, body shaking
+      P.aL = [-0.7, -0.3]; P.aR = [-0.7, -0.3]; P.tilt = Math.sin(t * 38) * 0.025; P.hx = 0.08 + Math.sin(t * 31) * 0.02; P.y = 0; break;
+    case 'diam': // dead still (ghosts): no breathing, arms hanging, head slightly down
+      P.y = 0; P.aL = [0, -0.03]; P.aR = [0, 0.03]; P.hy = 0; P.hx = 0.12; break;
+    case 'lambai': // slow wave, arm out to the side of the road
+      P.y = 0; P.hy = 0; P.hx = 0.08; P.aL = [0, -0.03]; P.aR = [-0.35, 1.9 + Math.sin(t * 2.4) * 0.35]; break;
     case 'sit':
       P.sit = true; P.lL = -1.57; P.lR = -1.57; P.aL = [-0.5, -0.05]; P.aR = [-0.5, 0.05]; break;
     case 'sit-talk':
@@ -262,6 +292,19 @@ export const Prop = ({ type, color }) => {
       <mesh position={[0, 1.2, 0]} geometry={geo(1.9, 0.14, 1.9, 1, 0.07)} material={mat(c || '#e8506a', 'polos')} castShadow />
       <mesh position={[0, 1.32, 0]} geometry={geo(1.2, 0.12, 1.2, 1, 0.06)} material={mat(c || '#e8506a', 'polos')} castShadow />
     </group>);
+    case 'truk': { // full-size truck in the world (use in scene `benda`), facing +x, headlights on
+      const M = (p, s, col, glow = 0) => <mesh position={p} geometry={geo(...s, 1, 0.08)} material={mat(col, 'polos', glow)} castShadow />;
+      return (<group>
+        {M([0, 0.75, 0], [6.4, 0.4, 2.0], '#2a2a2e')}
+        {M([-0.9, 2.3, 0], [4.2, 2.8, 2.4], c || '#d8d2c4')}
+        {M([2.3, 1.95, 0], [1.8, 2.4, 2.3], '#c44a3a')}
+        {M([3.2, 2.45, 0], [0.06, 1.0, 2.0], '#16202e', 0.08)}
+        {M([3.25, 0.95, 0], [0.2, 0.35, 2.3], '#3a3a40')}
+        {[0.75, -0.75].map((z) => <group key={z}>{M([3.26, 1.35, z], [0.1, 0.3, 0.4], '#fff3c4', 2)}</group>)}
+        {[[2.3, 1.1], [2.3, -1.1], [-2.0, 1.1], [-2.0, -1.1]].map(([x, z]) => <group key={x + '' + z}>{M([x, 0.5, z], [1.0, 1.0, 0.4], '#151518')}</group>)}
+        <pointLight position={[4.4, 1.3, 0]} color="#fff0c8" intensity={22} distance={14} decay={1.5} />
+      </group>);
+    }
     case 'tas': return <mesh geometry={geo(0.66, 0.74, 0.3, 1, 0.08)} material={mat(c || '#3d5a99', 'polos')} castShadow />;
     default: return null;
   }
@@ -319,8 +362,9 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
   if (extra.includes('peci')) H([0, 0.66, 0], [0.92, 0.3, 0.92], mat('#1c1c22', 'polos'));
   if (extra.includes('topi')) {
     const tm = mat(def.hat || '#d9463b', 'polos');
-    H([0, 0.62, 0], [1.1, 0.24, 1.1], tm);
-    H([0, 0.54, 0.66], [0.92, 0.06, 0.42], tm);
+    // sits down on the head (its rounded edges would otherwise leave a visible gap)
+    H([0, 0.52, 0], [1.1, 0.36, 1.1], tm);
+    H([0, 0.5, 0.66], [0.92, 0.06, 0.42], tm);
   }
   const arm = (side, [ax, az]) => (
     <group position={[side * (DIM.w / 2 + 0.15), hipY + DIM.body - 0.1, 0]} rotation={[ax, 0, side * az]}>
@@ -339,8 +383,18 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
       <mesh position={[0, -0.71, 0.04]} geometry={geo(0.4, 0.14, 0.5, 1, R)} material={mat(shoes, 'polos')} castShadow />
     </group>
   );
+  const root = useRef();
+  useLayoutEffect(() => {
+    if (!def.hantu || !root.current) return;
+    root.current.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = false; // a ghost throws no shadow
+      const swap = (m) => (m.transparent ? m : ghostMat(m)); // ghost clones are transparent already
+      o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    });
+  });
   return (
-    <group position={[x, y0 + P.y * k, z]} rotation={[0, rotY, 0]} scale={k}>
+    <group ref={root} position={[x, y0 + P.y * k, z]} rotation={[0, rotY, 0]} scale={k}>
       <group rotation={[P.lean, 0, P.tilt]}>
         <mesh position={[0, hipY + DIM.body / 2, 0]} geometry={geo(DIM.w, DIM.body, DIM.d, 1, R)} material={[sleeve, sleeve, sleeve, sleeve, shirt, sleeve]} castShadow />
         {(prop === 'tas' || def.bag) && <group position={[0, hipY + DIM.body / 2 + 0.05, -DIM.d / 2 - 0.15]}><Prop type="tas" color={def.bag || propColor} /></group>}

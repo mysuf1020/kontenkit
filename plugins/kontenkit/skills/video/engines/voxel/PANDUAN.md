@@ -1,0 +1,45 @@
+# Mesin voxel / 3D kotak-kotak (skill video)
+
+Panduan mesin ini dibaca lewat skill `video` (kontenkit). Di sini `<skill-dir>` berarti folder mesin ini, `video/engines/voxel`. Pilihan yang ditanyakan ke user (format, subtitle, musik, watermark) ada di `../../SKILL.md`.
+
+Mesin ini membuat video 3D bergaya kotak-kotak (voxel): tokoh berkepala kubus dengan wajah piksel, set (kamar, kelas, taman, jalan, studio podcast) yang semuanya tersusun dari balok, kamera yang bergerak pelan, dan subtitle besar yang muncul per kata. **Tidak butuh aset gambar sama sekali**: tokoh dan set dibangun dari kode, jadi tahap `gambar` dilewati. Cocok untuk komedi, storytime, edukasi/fakta, slice of life, dan konten anak.
+
+Isi folder:
+- `renderer/render.mjs` — renderer Remotion + three.js (9:16 atau 16:9). Butuh `npm install` sekali di `renderer/`.
+- `references/story-voxel.md` — semua field story: tokoh (`cast`), set dan titik (`spots`), aksi, ekspresi, kamera, efek, subtitle, CLI. **Baca sebelum menulis story.**
+- `examples/contoh-voxel.js` — contoh story lengkap (8 scene, 6 set).
+
+## Prasyarat (cek sekali per sesi)
+
+```bash
+node -v          # >= 18
+ffmpeg -version
+cd <skill-dir>/renderer && npm install   # kalau node_modules belum ada
+```
+Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengunduh headless shell sendiri. WebGL jalan lewat ANGLE, tidak perlu GPU NVIDIA.
+
+## Alur kerja
+
+1. **Pahami permintaan.** Cerita/tema, format (`short` 9:16 default, `yt` 16:9), durasi, tokoh.
+2. **Naskah + VO.** Skill `script`, lalu skill `voice` untuk audio + `.srt`. Tanpa VO juga bisa: tulis `caption` per scene.
+3. **Tokoh (`cast`).** Satu entri per tokoh: kulit, rambut/jilbab, warna baju, motif, celana, aksesori (lihat `story-voxel.md`). Tanyakan ke user ciri tokoh kalau penting (mis. pakai jilbab, berkacamata); selebihnya pilih warna yang kontras antar tokoh supaya mudah dibedakan.
+4. **Story** `<slug>.js`: satu scene per potongan VO. `dur` mengikuti waktu `.srt`, total ≥ akhir baris terakhir + ±1,5 dtk. Pilih set dan titik (`at: 'kursi'`, `'pintu'`, ...) yang sesuai kalimat VO; tokoh yang sedang bicara diberi `talk` (mulut ikut keras-pelan suara VO) dan biasanya di-`close`.
+5. **Cek stills** di tengah tiap scene:
+   ```bash
+   node <skill-dir>/renderer/render.mjs <slug>.js --stills 1.5,5,9,14
+   ```
+   Periksa: tokoh kelihatan dan tidak terpotong, ekspresi sesuai, subtitle tidak menutupi wajah, tidak ada area hitam kosong di tepi. Hapus folder stills setelah selesai.
+6. **Render:**
+   ```bash
+   node <skill-dir>/renderer/render.mjs <slug>.js --voice <slug>.wav --music bgm.mp3 --out <slug>.mp4
+   ```
+   `--draft` = setengah resolusi untuk cek alur.
+7. **Verifikasi** sesuai bagian 4 di `../../SKILL.md` (ffprobe, 2–3 frame termasuk satu di tengah subtitle, volume).
+
+## Aturan penting
+
+- Skala sudah benar dari kode: tokoh 2,7 unit (±1,7 m), daun pintu 3,3 unit (±2,1 m), meja ±1,1 unit, dudukan ±0,7 unit. **Jangan memperbesar/memperkecil tokoh** (`scale`) kecuali memang anak kecil (0,8) atau tokoh raksasa yang disengaja.
+- Dua tokoh yang ngobrol otomatis saling hadap (tiga perempat ke kamera). Pakai `face` hanya untuk pengecualian.
+- Jangan lebih dari 2 scene berturut-turut dengan `shot` yang sama.
+- Gaya kotak-kotak ini umum (voxel); jangan meniru karakter, skin, atau logo game/franchise tertentu.
+- Kalau renderer error (`unknown character`, `unknown spot`, `unknown set`), perbaiki story-nya. Ubah renderer hanya kalau user minta set/aksi baru, lalu uji dengan stills.

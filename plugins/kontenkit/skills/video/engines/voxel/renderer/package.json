@@ -1,0 +1,20 @@
+{
+  "name": "kontenkit-voxel",
+  "private": true,
+  "type": "module",
+  "description": "Renders a blocky 3D (voxel) story file to MP4 with Remotion and three.js",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.542",
+    "@remotion/cli": "4.0.542",
+    "@remotion/renderer": "4.0.542",
+    "@remotion/three": "4.0.542",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.542",
+    "three": "0.180.0"
+  }
+}

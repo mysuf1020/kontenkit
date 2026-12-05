@@ -93,6 +93,8 @@ const findChrome = () => {
 const browserExecutable = findChrome();
 const chromiumOptions = { gl: 'angle' }; // WebGL through ANGLE; software GL is very slow for three.js
 const scale = flag('--draft') ? 0.5 : 1;
+// page errors (a WebGL or shader failure shows up as a black frame otherwise)
+const onBrowserLog = ({ type, text }) => { if (type === 'error' || type === 'warning') console.warn('[browser]', text.slice(0, 400)); };
 
 try {
   const serveUrl = await bundle({ entryPoint: path.join(HERE, 'src/index.jsx'), publicDir: pub });
@@ -104,14 +106,14 @@ try {
     fs.mkdirSync(dir, { recursive: true });
     for (const s of stills.split(',').map(Number)) {
       const f = path.join(dir, `t${s}.png`);
-      await renderStill({ serveUrl, composition, inputProps: props, frame: Math.min(composition.durationInFrames - 1, Math.round(s * composition.fps)), output: f, browserExecutable, chromiumOptions, scale });
+      await renderStill({ serveUrl, composition, inputProps: props, frame: Math.min(composition.durationInFrames - 1, Math.round(s * composition.fps)), output: f, browserExecutable, chromiumOptions, scale, onBrowserLog });
       console.log('still', f);
     }
   } else {
     let last = -1;
     await renderMedia({
       serveUrl, composition, inputProps: props, codec: 'h264', crf: 18, audioCodec: 'aac', outputLocation: out,
-      browserExecutable, chromiumOptions, scale,
+      browserExecutable, chromiumOptions, scale, onBrowserLog,
       onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p !== last) { last = p; process.stdout.write(`${p * 10}% `); } },
     });
     console.log('\ndone', out);

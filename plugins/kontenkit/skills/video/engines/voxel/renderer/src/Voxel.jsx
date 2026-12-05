@@ -6,7 +6,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Char, DIM, HEIGHT, pose } from './Char.jsx';
 import { SETS, SKY } from './Sets.jsx';
-import { B, hash, rng } from './blocks.jsx';
+import { B, hash, rng, setLook } from './blocks.jsx';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -134,13 +134,14 @@ const Stage = ({ sc, story, env, fromFrame }) => {
   const chars = resolveChars(sc, set, story.cast || {}, t);
   const gf = fromFrame + frame;
   const sky = SKY[time];
+  const halus = (story.look || 'halus') !== 'piksel';
   return (
     <>
       <color attach="background" args={[set.outdoor ? sky : '#111216']} />
       {set.outdoor && <fog attach="fog" args={[sky, 45, 120]} />}
-      <hemisphereLight args={[L.hemi[0], L.hemi[1], L.hemi[2]]} />
+      <hemisphereLight args={[L.hemi[0], L.hemi[1], L.hemi[2] * (halus ? 1.25 : 1)]} />
       <directionalLight color={L.sun[0]} intensity={L.sun[1]} position={L.sun[2]} castShadow
-        shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-bias={-0.0004}
+        shadow-mapSize-width={halus ? 4096 : 2048} shadow-mapSize-height={halus ? 4096 : 2048} shadow-bias={-0.0004} shadow-normalBias={halus ? 0.02 : 0} shadow-radius={halus ? 6 : 1}
         shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
       <directionalLight color="#ffffff" intensity={L.fill} position={[0, 4, 12]} />
       {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
@@ -243,12 +244,13 @@ const SceneView = ({ sc, story, env, from, hideCaption }) => {
   const { fps, width: W, height: H } = useVideoConfig();
   const t = frame / fps;
   const accent = story.accent || '#ffd84a';
+  const halus = (story.look || 'halus') !== 'piksel';
   const fin = sc.cut ? 1 : clamp(t / (sc.fadeIn ?? 0.25));
   const fout = sc.nextCut ? 1 : clamp((sc.dur - t) / (sc.fadeOut ?? 0.2));
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ opacity: Math.min(fin, fout) }}>
-        <ThreeCanvas width={W} height={H} shadows flat gl={{ antialias: true, toneMapping: THREE.NoToneMapping }} camera={{ fov: 40, position: [0, 3, 14] }}>
+        <ThreeCanvas width={W} height={H} shadows={halus ? 'soft' : true} flat={!halus} gl={{ antialias: true, toneMapping: halus ? THREE.AgXToneMapping : THREE.NoToneMapping, toneMappingExposure: halus ? 1.35 : 1 }} camera={{ fov: 40, position: [0, 3, 14] }}>
           <Stage sc={sc} story={story} env={env} fromFrame={from} />
         </ThreeCanvas>
         {sc.title && <Title sc={sc} accent={accent} W={W} H={H} t={t} />}
@@ -259,6 +261,7 @@ const SceneView = ({ sc, story, env, from, hideCaption }) => {
 };
 
 export const Voxel = ({ story, audio }) => {
+  setLook(story.look); // module-level switch read by the material/geometry caches below
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const t = frame / fps;

@@ -2,7 +2,11 @@
 
 Panduan mesin ini dibaca lewat skill `video` (kontenkit). Di sini `<skill-dir>` berarti folder mesin ini, `video/engines/voxel`. Pilihan yang ditanyakan ke user (format, subtitle, musik, watermark) ada di `../../SKILL.md`.
 
-Mesin ini membuat video 3D bergaya kotak-kotak (voxel): tokoh berkepala kubus dengan wajah piksel, set (kamar, kelas, taman, jalan, studio podcast) yang semuanya tersusun dari balok, kamera yang bergerak pelan, dan subtitle besar yang muncul per kata. **Tidak butuh aset gambar sama sekali**: tokoh dan set dibangun dari kode, jadi tahap `gambar` dilewati. Cocok untuk komedi, storytime, edukasi/fakta, slice of life, dan konten anak.
+Mesin ini membuat video 3D bergaya kotak-kotak (voxel): tokoh berkepala kubus, set (kamar, kelas, taman, jalan, studio podcast) yang semuanya tersusun dari balok, kamera yang bergerak pelan, dan subtitle besar yang muncul per kata. **Tidak butuh aset gambar sama sekali**: tokoh dan set dibangun dari kode, jadi tahap `gambar` dilewati. Cocok untuk komedi, storytime, edukasi/fakta, slice of life, dan konten anak.
+
+Ada dua tampilan (field `look` di story):
+- `halus` (default): balok bersudut bulat seperti mainan, wajah kartun digambar halus (mata oval berkilau, alis tipis, pipi merona), permukaan resolusi tinggi, pewarnaan film (AgX), dan bayangan lembut. Pakai ini kalau user minta "HD", "nggak kayak Minecraft", atau gaya animasi kotak-kotak yang rapi.
+- `piksel`: kubus tajam dengan tekstur 16×16 piksel dan wajah piksel, mirip game balok.
 
 Isi folder:
 - `renderer/render.mjs` — renderer Remotion + three.js (9:16 atau 16:9). Butuh `npm install` sekali di `renderer/`.
@@ -41,5 +45,5 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
 - Skala sudah benar dari kode: tokoh 2,7 unit (±1,7 m), daun pintu 3,3 unit (±2,1 m), meja ±1,1 unit, dudukan ±0,7 unit. **Jangan memperbesar/memperkecil tokoh** (`scale`) kecuali memang anak kecil (0,8) atau tokoh raksasa yang disengaja.
 - Dua tokoh yang ngobrol otomatis saling hadap (tiga perempat ke kamera). Pakai `face` hanya untuk pengecualian.
 - Jangan lebih dari 2 scene berturut-turut dengan `shot` yang sama.
-- Gaya kotak-kotak ini umum (voxel); jangan meniru karakter, skin, atau logo game/franchise tertentu.
+- Gaya kotak-kotak ini umum (voxel); jangan meniru karakter, skin, atau logo game/franchise tertentu, maupun tokoh milik kreator lain. Kalau user memberi video referensi, ambil gaya umumnya (sudut bulat, cahaya lembut, label nama), tokohnya tetap dibuat baru.
 - Kalau renderer error (`unknown character`, `unknown spot`, `unknown set`), perbaiki story-nya. Ubah renderer hanya kalau user minta set/aksi baru, lalu uji dengan stills.

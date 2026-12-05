@@ -95,13 +95,39 @@ const Camera = ({ sc, chars, t, aspect }) => {
 // ---------- particles ----------
 const Fx = ({ type, t }) => {
   const r = rng(hash(type));
-  const n = type === 'hujan' ? 140 : 46;
+  const n = type === 'hujan' ? 140 : type === 'burung' ? 7 : type === 'kupu' ? 9 : 46;
   const out = [];
   for (let i = 0; i < n; i++) {
     const x0 = (r() - 0.5) * 16, z0 = -4 + r() * 6, sp = 0.6 + r() * 0.8, ph = r() * 10;
     if (type === 'hujan') {
       const y = 9 - ((t * 14 * sp + ph * 3) % 10);
       out.push(<B key={i} p={[x0, y, z0]} s={[0.04, 0.5, 0.04]} c="#bcd8ff" k="polos" shadow={false} />);
+    } else if (type === 'burung') {
+      // small flock crossing the sky left to right, wings flapping
+      const span = 34, x = ((t * 2.4 * sp + ph * 3.4) % span) - span / 2;
+      const y = 4.6 + r() * 2.4 + Math.sin(t * 1.3 + ph) * 0.3, z = -4.5 - r() * 4;
+      const flap = Math.sin(t * 14 * sp + ph) * 0.9, c = ['#3d3a4a', '#f4f1ea', '#5b6f9a'][i % 3];
+      out.push(
+        <group key={i} position={[x, y, z]} rotation={[0, Math.PI / 2, 0]} scale={1.5}>
+          <B p={[0, 0, 0]} s={[0.22, 0.2, 0.5]} c={c} k="polos" shadow={false} />
+          <B p={[0, 0.08, 0.3]} s={[0.17, 0.17, 0.17]} c={c} k="polos" shadow={false} />
+          <B p={[0, 0.06, 0.43]} s={[0.06, 0.05, 0.1]} c="#f2a33a" k="polos" shadow={false} />
+          <group position={[0.11, 0.05, 0]} rotation={[0, 0, flap]}><B p={[0.22, 0, 0]} s={[0.44, 0.03, 0.26]} c={c} k="polos" shadow={false} /></group>
+          <group position={[-0.11, 0.05, 0]} rotation={[0, 0, -flap]}><B p={[-0.22, 0, 0]} s={[0.44, 0.03, 0.26]} c={c} k="polos" shadow={false} /></group>
+        </group>,
+      );
+    } else if (type === 'kupu') {
+      // butterflies drifting around the characters at chest/head height
+      const x = x0 * 0.45 + Math.sin(t * 0.7 * sp + ph) * 1.6, y = 1.6 + r() * 1.8 + Math.sin(t * 1.9 + ph) * 0.35;
+      const z = -0.2 + r() * 1.6 + Math.cos(t * 0.6 + ph) * 0.8, flap = 0.25 + Math.abs(Math.sin(t * 16 + ph)) * 1.1;
+      const c = ['#ffb3d1', '#ffd84a', '#9fd8ff', '#c8a8ff'][i % 4];
+      out.push(
+        <group key={i} position={[x, y, z]} rotation={[0, Math.sin(t + ph) * 1.2, 0]} scale={0.8}>
+          <B p={[0, 0, 0]} s={[0.04, 0.04, 0.2]} c="#3a2e3a" k="polos" shadow={false} />
+          <group rotation={[0, 0, flap]}><B p={[0.11, 0, 0]} s={[0.2, 0.02, 0.24]} c={c} k="polos" glow={0.25} shadow={false} /></group>
+          <group rotation={[0, 0, -flap]}><B p={[-0.11, 0, 0]} s={[0.2, 0.02, 0.24]} c={c} k="polos" glow={0.25} shadow={false} /></group>
+        </group>,
+      );
     } else if (type === 'confetti') {
       const y = 8 - ((t * 2.2 * sp + ph) % 9);
       out.push(<B key={i} p={[x0 + Math.sin(t * 2 + ph) * 0.4, y, z0]} r={[t * 3 + ph, t * 2, 0]} s={[0.14, 0.14, 0.03]} c={['#ff6f91', '#ffd84a', '#5ad1ff', '#8ee07a'][i % 4]} k="polos" shadow={false} />);

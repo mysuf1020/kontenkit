@@ -69,7 +69,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `angle` | Sudut kamera dalam derajat (0 = depan, 30 = dari kanan, -30 = dari kiri). |
 | `high` | Ketinggian kamera dalam derajat (default 9 untuk wide, 4 lainnya). |
 | `chars` | Tokoh di scene ini (lihat bawah). |
-| `fx` | `confetti`, `hati`, `bintang`, `hujan`, atau array. |
+| `fx` | `confetti`, `hati`, `bintang`, `hujan`, `burung` (kawanan burung terbang melintas di langit), `kupu` (kupu-kupu beterbangan di sekitar tokoh), atau array. |
 | `title`, `subtitle` | Kartu judul (teks besar meletup + label warna aksen). |
 | `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
 | `cut` | `true` = masuk tanpa fade (potongan keras). |

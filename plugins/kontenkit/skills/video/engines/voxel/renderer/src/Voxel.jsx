@@ -118,7 +118,8 @@ const Fx = ({ type, t }) => {
       );
     } else if (type === 'kupu') {
       // butterflies drifting around the characters at chest/head height
-      const x = x0 * 0.45 + Math.sin(t * 0.7 * sp + ph) * 1.6, y = 1.6 + r() * 1.8 + Math.sin(t * 1.9 + ph) * 0.35;
+      // they stay beside the characters (|x| > 1.5), never flying through a face
+      const x = (i % 2 ? 1 : -1) * (1.7 + r() * 1.8 + Math.sin(t * 0.7 * sp + ph) * 0.4), y = 1.6 + r() * 1.8 + Math.sin(t * 1.9 + ph) * 0.35;
       const z = -0.2 + r() * 1.6 + Math.cos(t * 0.6 + ph) * 0.8, flap = 0.25 + Math.abs(Math.sin(t * 16 + ph)) * 1.1;
       const c = ['#ffb3d1', '#ffd84a', '#9fd8ff', '#c8a8ff'][i % 4];
       out.push(
@@ -167,7 +168,7 @@ const Stage = ({ sc, story, env, fromFrame }) => {
       {set.outdoor && <fog attach="fog" args={[sky, 45, 120]} />}
       <hemisphereLight args={[L.hemi[0], L.hemi[1], L.hemi[2] * (halus ? 1.25 : 1)]} />
       <directionalLight color={L.sun[0]} intensity={L.sun[1]} position={L.sun[2]} castShadow
-        shadow-mapSize-width={halus ? 4096 : 2048} shadow-mapSize-height={halus ? 4096 : 2048} shadow-bias={-0.0004} shadow-normalBias={halus ? 0.02 : 0} shadow-radius={halus ? 6 : 1}
+        shadow-mapSize-width={halus ? 4096 : 2048} shadow-mapSize-height={halus ? 4096 : 2048} shadow-bias={halus ? -0.0008 : -0.0004} shadow-normalBias={halus ? 0.06 : 0} shadow-radius={halus ? 6 : 1}
         shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
       <directionalLight color="#ffffff" intensity={L.fill} position={[0, 4, 12]} />
       {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
@@ -277,9 +278,10 @@ const Film = ({ sc, story, t, W, H }) => {
   const r = rng(hash((sc.set || '') + time + sc.dur));
   const layers = [];
   // focus: top and bottom of the frame softly blurred (shallow depth of field on a toy scene)
-  if (sc.fokus !== false && (sc.shot || 'medium') !== 'wide') {
-    const blur = (sc.shot === 'close' ? 14 : 9) * u;
-    layers.push(<AbsoluteFill key="fokus" style={{ backdropFilter: `blur(${blur}px)`, WebkitMaskImage: 'linear-gradient(180deg, #000 0%, transparent 34%, transparent 70%, #000 100%)', maskImage: 'linear-gradient(180deg, #000 0%, transparent 34%, transparent 70%, #000 100%)' }} />);
+  // (never on close-ups: there the character fills the frame and would get blurred too)
+  if (sc.fokus === true || (sc.fokus !== false && (sc.shot || 'medium') === 'medium')) {
+    const mask = 'linear-gradient(180deg, #000 0%, transparent 20%, transparent 86%, #000 100%)';
+    layers.push(<AbsoluteFill key="fokus" style={{ backdropFilter: `blur(${6 * u}px)`, WebkitMaskImage: mask, maskImage: mask }} />);
   }
   // glow: a blurred, brightened copy of the frame screened on top (bloom on bright areas)
   layers.push(<AbsoluteFill key="glow" style={{ backdropFilter: `blur(${22 * u}px) brightness(1.15) saturate(1.2)`, mixBlendMode: 'screen', opacity: 0.22 }} />);
@@ -297,7 +299,8 @@ const Film = ({ sc, story, t, W, H }) => {
     const dots = [];
     for (let i = 0; i < 16; i++) {
       const sz = (40 + r() * 110) * u, sp = 0.15 + r() * 0.35, ph = r() * 10;
-      const x = (r() * 110 - 5) + Math.sin(t * sp + ph) * 3, y = ((r() * 100 - t * sp * 6) % 110 + 110) % 110 - 5;
+      const side = r() < 0.5 ? r() * 28 - 5 : 77 + r() * 28; // left or right band, faces stay clear
+      const x = side + Math.sin(t * sp + ph) * 3, y = ((r() * 100 - t * sp * 6) % 110 + 110) % 110 - 5;
       const c = r() > 0.5 ? warm : cool;
       dots.push(<div key={i} style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: sz, height: sz, marginLeft: -sz / 2, marginTop: -sz / 2, borderRadius: '50%', background: `radial-gradient(circle, rgba(${c},0.55) 0%, rgba(${c},0.25) 55%, rgba(${c},0) 72%)`, opacity: 0.5 + Math.sin(t * 1.7 + ph) * 0.3 }} />);
     }

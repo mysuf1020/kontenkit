@@ -246,7 +246,8 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
     } else if (hair !== 'botak') {
       const fringe = hair === 'poni' ? 0.5 : 0.4;
       HR([0, 0.56 - fringe / 2, -0.02], [1.1, fringe, 1.1], 0.18);
-      HR([0, hair === 'panjang' ? -0.33 : 0.12, -0.3], [1.1, hair === 'panjang' ? 1.75 : 0.76, 0.56], 0.18);
+      // back piece stays behind the ears so it never shows as a slab beside the face
+      HR([0, hair === 'panjang' ? -0.33 : 0.22, -0.33], [1.1, hair === 'panjang' ? 1.75 : 0.66, 0.5], 0.18);
       if (hair === 'panjang') for (const sx of [1, -1]) HR([sx * 0.55, -0.15, -0.08], [0.16, 1.3, 0.74], 0.07);
       if (hair === 'kuncir') HR([0, 0, -0.72], [0.34, 0.8, 0.34], 0.15);
       if (hair === 'jabrik') for (let i = -2; i <= 2; i++) HR([i * 0.2, 0.62 + (i % 2 ? 0.05 : 0), 0.04 - Math.abs(i) * 0.08], [0.22, 0.3, 0.62], 0.09);
@@ -289,7 +290,7 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
       <group rotation={[P.lean, 0, P.tilt]}>
         <mesh position={[0, hipY + DIM.body / 2, 0]} geometry={geo(DIM.w, DIM.body, DIM.d, 1, R)} material={[sleeve, sleeve, sleeve, sleeve, shirt, sleeve]} castShadow />
         {def.skirt && <mesh position={[0, hipY - 0.12, P.sit ? 0.2 : 0]} geometry={geo(0.96, 0.34, P.sit ? 0.9 : 0.62, 1, R)} material={mat(def.skirt, 'polos')} castShadow />}
-        <group position={[0, hipY + DIM.body + DIM.head / 2, 0]} rotation={[P.hx, P.hy, 0]}>
+        <group position={[0, hipY + DIM.body + DIM.head / 2 - (R === true ? 0 : 0.05), 0]} rotation={[P.hx, P.hy, 0]}>
           <mesh geometry={geo(1, 1, 1, 1, R === true ? true : 0.2)} material={head} castShadow />
           {hairBoxes}
         </group>

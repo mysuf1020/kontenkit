@@ -265,6 +265,51 @@ const WordSubs = ({ line, t, W, H, accent, mode }) => {
   );
 };
 
+// ---------- light and film effects (2D layers over the 3D canvas) ----------
+// three.js post-processing renders black frames under Remotion, so glow, focus and light leaks
+// are done here with CSS: backdrop blur + screen blending, gradients, and soft particles.
+const FILM_TINT = { siang: ['255,236,200', '160,210,255'], sore: ['255,170,110', '255,120,160'], malam: ['120,140,255', '255,200,140'] };
+const Film = ({ sc, story, t, W, H }) => {
+  const u = Math.min(W, H) / 1080;
+  const time = sc.time || story.time || 'siang';
+  const [warm, cool] = FILM_TINT[time] || FILM_TINT.siang;
+  const fx = Array.isArray(sc.cahaya) ? sc.cahaya : sc.cahaya ? [sc.cahaya] : [];
+  const r = rng(hash((sc.set || '') + time + sc.dur));
+  const layers = [];
+  // focus: top and bottom of the frame softly blurred (shallow depth of field on a toy scene)
+  if (sc.fokus !== false && (sc.shot || 'medium') !== 'wide') {
+    const blur = (sc.shot === 'close' ? 14 : 9) * u;
+    layers.push(<AbsoluteFill key="fokus" style={{ backdropFilter: `blur(${blur}px)`, WebkitMaskImage: 'linear-gradient(180deg, #000 0%, transparent 34%, transparent 70%, #000 100%)', maskImage: 'linear-gradient(180deg, #000 0%, transparent 34%, transparent 70%, #000 100%)' }} />);
+  }
+  // glow: a blurred, brightened copy of the frame screened on top (bloom on bright areas)
+  layers.push(<AbsoluteFill key="glow" style={{ backdropFilter: `blur(${22 * u}px) brightness(1.15) saturate(1.2)`, mixBlendMode: 'screen', opacity: 0.22 }} />);
+  if (fx.includes('bocor')) {
+    // light leak drifting across a corner
+    const x = 15 + Math.sin(t * 0.5) * 25, y = 10 + Math.cos(t * 0.4) * 10, o = 0.45 + Math.sin(t * 1.3) * 0.12;
+    layers.push(<AbsoluteFill key="bocor" style={{ mixBlendMode: 'screen', opacity: o, background: `radial-gradient(ellipse 70% 45% at ${x}% ${y}%, rgba(${warm},0.95), rgba(${warm},0) 70%), radial-gradient(ellipse 50% 40% at ${100 - x}% ${95 - y}%, rgba(${cool},0.6), rgba(${cool},0) 70%)` }} />);
+  }
+  if (fx.includes('sinar')) {
+    // god rays from the top corner, slowly turning
+    const rot = -28 + Math.sin(t * 0.35) * 5;
+    layers.push(<AbsoluteFill key="sinar" style={{ mixBlendMode: 'screen', opacity: 0.38, filter: `blur(${10 * u}px)`, background: `repeating-conic-gradient(from ${rot}deg at 88% -8%, rgba(${warm},0.55) 0deg 3deg, rgba(${warm},0) 3deg 9deg)`, WebkitMaskImage: 'radial-gradient(circle at 88% 0%, #000 0%, transparent 75%)', maskImage: 'radial-gradient(circle at 88% 0%, #000 0%, transparent 75%)' }} />);
+  }
+  if (fx.includes('bokeh')) {
+    const dots = [];
+    for (let i = 0; i < 16; i++) {
+      const sz = (40 + r() * 110) * u, sp = 0.15 + r() * 0.35, ph = r() * 10;
+      const x = (r() * 110 - 5) + Math.sin(t * sp + ph) * 3, y = ((r() * 100 - t * sp * 6) % 110 + 110) % 110 - 5;
+      const c = r() > 0.5 ? warm : cool;
+      dots.push(<div key={i} style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: sz, height: sz, marginLeft: -sz / 2, marginTop: -sz / 2, borderRadius: '50%', background: `radial-gradient(circle, rgba(${c},0.55) 0%, rgba(${c},0.25) 55%, rgba(${c},0) 72%)`, opacity: 0.5 + Math.sin(t * 1.7 + ph) * 0.3 }} />);
+    }
+    layers.push(<AbsoluteFill key="bokeh" style={{ mixBlendMode: 'screen', filter: `blur(${3 * u}px)` }}>{dots}</AbsoluteFill>);
+  }
+  // vignette
+  layers.push(<AbsoluteFill key="vig" style={{ background: 'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,20,0.42) 100%)' }} />);
+  // flash on the cut (land a scene change on the beat)
+  if (fx.includes('kilat') && t < 0.3) layers.push(<AbsoluteFill key="kilat" style={{ background: '#fff', opacity: (1 - t / 0.3) * 0.75 }} />);
+  return <>{layers}</>;
+};
+
 const SceneView = ({ sc, story, env, from, hideCaption }) => {
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
@@ -275,10 +320,11 @@ const SceneView = ({ sc, story, env, from, hideCaption }) => {
   const fout = sc.nextCut ? 1 : clamp((sc.dur - t) / (sc.fadeOut ?? 0.2));
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ opacity: Math.min(fin, fout) }}>
+      <AbsoluteFill style={{ opacity: Math.min(fin, fout), filter: halus && story.film !== false ? 'saturate(1.22) contrast(1.06)' : undefined }}>
         <ThreeCanvas width={W} height={H} shadows={halus ? 'soft' : true} flat={!halus} gl={{ antialias: true, toneMapping: halus ? THREE.AgXToneMapping : THREE.NoToneMapping, toneMappingExposure: halus ? 1.35 : 1 }} camera={{ fov: 40, position: [0, 3, 14] }}>
           <Stage sc={sc} story={story} env={env} fromFrame={from} />
         </ThreeCanvas>
+        {halus && story.film !== false && <Film sc={sc} story={story} t={t} W={W} H={H} />}
         {sc.title && <Title sc={sc} accent={accent} W={W} H={H} t={t} />}
         {sc.caption && !hideCaption && <WordSubs line={{ s: 0, e: Math.max(0.6, sc.dur - 0.3), text: sc.caption }} t={t} W={W} H={H} accent={accent} mode={story.subs} />}
       </AbsoluteFill>
@@ -313,7 +359,7 @@ export const Voxel = ({ story, audio }) => {
         <div style={{ position: 'absolute', right: 34 * u, top: (W < H ? 120 : 28) * u, fontFamily: FONT, fontSize: 28 * u, color: 'rgba(255,255,255,0.75)', WebkitTextStroke: `${4 * u}px rgba(0,0,0,0.45)`, paintOrder: 'stroke fill' }}>{story.handle}</div>
       )}
       {audio.voice && <Audio src={staticFile(audio.voice)} />}
-      {audio.music && <Audio src={staticFile(audio.music)} loop volume={audio.voice ? 0.2 : 0.6} />}
+      {audio.music && <Audio src={staticFile(audio.music)} loop volume={story.musicVolume ?? (audio.voice ? 0.2 : 0.6)} />}
     </AbsoluteFill>
   );
 };

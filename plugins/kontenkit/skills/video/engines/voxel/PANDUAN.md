@@ -8,6 +8,10 @@ Ada dua tampilan (field `look` di story):
 - `halus` (default): balok bersudut bulat seperti mainan, wajah kartun digambar halus (mata oval berkilau, alis tipis, pipi merona), permukaan resolusi tinggi, pewarnaan film (AgX), dan bayangan lembut. Pakai ini kalau user minta "HD", "nggak kayak Minecraft", atau gaya animasi kotak-kotak yang rapi.
 - `piksel`: kubus tajam dengan tekstur 16×16 piksel dan wajah piksel, mirip game balok.
 
+Di look `halus`, efek cahaya dibuat di lapisan Remotion di atas 3D (post-processing three.js menghasilkan frame hitam di Remotion, jadi jangan dipakai): glow, warna, vignette, dan blur fokus menyala otomatis; per scene bisa ditambah `cahaya: ['bocor', 'sinar', 'bokeh', 'kilat']`.
+
+**Video gaya MV dengan lagu:** potong bagian lagu yang dipakai dengan ffmpeg, ukur tempo (BPM), lalu buat `dur` tiap scene kelipatan bar (1 bar = 4 × 60/BPM detik) supaya potongan jatuh di ketukan, dan pasang `music` + `musicVolume: 1`. Lirik lagu jangan ditulis di layar. Ingatkan user bahwa lagu berhak cipta yang ditempel sendiri bisa di-mute TikTok; cara amannya video diupload tanpa suara lalu lagunya dipasang lewat **Add sound**.
+
 Isi folder:
 - `renderer/render.mjs` — renderer Remotion + three.js (9:16 atau 16:9). Butuh `npm install` sekali di `renderer/`.
 - `references/story-voxel.md` — semua field story: tokoh (`cast`), set dan titik (`spots`), aksi, ekspresi, kamera, efek, subtitle, CLI. **Baca sebelum menulis story.**

@@ -182,7 +182,8 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
       P.lL = s * 1.0; P.lR = -s * 1.0; P.aL = [-s * 0.9, -0.1]; P.aR = [s * 0.9, 0.1];
       P.y = Math.abs(Math.cos(walkPhase)) * 0.14; P.lean = 0.18; break;
     case 'wave':
-      P.aR = [0, 2.6 + Math.sin(t * 9) * 0.35]; break;
+      // arm a little forward so the hand clears long hair at the side of the head
+      P.aR = [-0.45, 2.3 + Math.sin(t * 9) * 0.3]; break;
     case 'point':
       P.aR = [-1.5, 0.15]; break;
     case 'cheer':
@@ -193,7 +194,20 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
       P.y = k * 0.6; P.aL = [0, -0.4 - k * 2]; P.aR = [0, 0.4 + k * 2]; P.lL = -k * 0.3; P.lR = -k * 0.3; break;
     }
     case 'think':
-      P.aR = [-2.3, -0.5]; P.hx = -0.12; P.hy = 0.15; break;
+      // hand in front of the chin (not inside the head)
+      P.aR = [-1.95, -0.32]; P.hx = -0.12; P.hy = 0.15; break;
+    case 'hold': // looking at something held in the right hand
+      P.aR = [-1.15, -0.12]; P.hx = 0.22; break;
+    case 'give': // holding it out toward someone
+      P.aR = [-1.45, 0.02]; P.lean = 0.05; break;
+    case 'fold': // both hands working on something in front
+      P.aL = [-1.05, -0.32 + Math.sin(t * 8) * 0.08]; P.aR = [-1.05 - Math.sin(t * 8) * 0.12, -0.32]; P.hx = 0.28; break;
+    case 'shy': // hands together in front, head down, small sway
+      P.aL = [-0.55, -0.34]; P.aR = [-0.55, -0.34]; P.hx = 0.18; P.tilt = Math.sin(t * 2.2) * 0.05; P.hy = -0.15; break;
+    case 'peek': // leaning out sideways to look
+      P.tilt = 0.22; P.hy = -0.25; P.aR = [-0.3, 0.2]; break;
+    case 'look': // looking around
+      P.hy = Math.sin(t * 1.6) * 0.55; break;
     case 'shock':
       P.aL = [-0.3, -1.3]; P.aR = [-0.3, 1.3]; P.y = Math.max(0, 0.18 - t * 0.6); P.lean = -0.08; break;
     case 'sad':
@@ -206,7 +220,7 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
     case 'shake':
       P.hy = Math.sin(t * 9) * 0.4; break;
     case 'facepalm':
-      P.aR = [-2.6, -0.3]; P.hx = 0.25; break;
+      P.aR = [-2.3, -0.6]; P.hx = 0.15; break; // hand across the eyes, in front of the face
     case 'sit':
       P.sit = true; P.lL = -1.57; P.lR = -1.57; P.aL = [-0.5, -0.05]; P.aR = [-0.5, 0.05]; break;
     case 'sit-talk':
@@ -216,8 +230,45 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
   return P;
 };
 
+// ---------- props ----------
+// Small objects a character holds (right hand) or that stand in the set (scene `benda`).
+// All built from rounded blocks so they match the characters.
+export const Prop = ({ type, color }) => {
+  const c = color;
+  switch (type) {
+    case 'hp': return (<group>
+      <mesh geometry={geo(0.2, 0.36, 0.04, 1, 0.03)} material={mat(c || '#22252e', 'polos')} castShadow />
+      <mesh position={[0, 0.01, 0.022]} geometry={geo(0.17, 0.3, 0.01, 1, false)} material={mat('#8fd0ff', 'polos', 0.8)} />
+    </group>);
+    case 'kertas': return <mesh geometry={geo(0.34, 0.44, 0.015, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />;
+    case 'surat': return (<group>
+      <mesh geometry={geo(0.42, 0.28, 0.03, 1, 0.01)} material={mat(c || '#fff4e6', 'polos')} castShadow />
+      <mesh position={[0, 0, 0.02]} rotation={[0, 0, Math.PI / 4]} geometry={geo(0.08, 0.08, 0.01, 1, false)} material={mat('#ff6f91', 'polos', 0.3)} />
+    </group>);
+    case 'burung': // paper bird: body + two folded wings
+      return (<group>
+        <mesh geometry={geo(0.1, 0.1, 0.36, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />
+        <mesh position={[0.11, 0.06, 0]} rotation={[0, 0, 0.5]} geometry={geo(0.22, 0.02, 0.26, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />
+        <mesh position={[-0.11, 0.06, 0]} rotation={[0, 0, -0.5]} geometry={geo(0.22, 0.02, 0.26, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />
+        <mesh position={[0, 0.07, 0.2]} rotation={[0.6, 0, 0]} geometry={geo(0.05, 0.14, 0.05, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />
+      </group>);
+    case 'bunga': return (<group>
+      <mesh position={[0, -0.2, 0]} geometry={geo(0.04, 0.5, 0.04, 1, false)} material={mat('#4f9a4a', 'polos')} />
+      {[[0.08, 0], [-0.08, 0], [0, 0.08], [0, -0.08]].map(([x, z], i) => <mesh key={i} position={[x, 0.08, z]} geometry={geo(0.12, 0.08, 0.12, 1, 0.03)} material={mat(c || '#ff7aa2', 'polos')} />)}
+      <mesh position={[0, 0.1, 0]} geometry={geo(0.08, 0.08, 0.08, 1, 0.03)} material={mat('#ffd84a', 'polos')} />
+    </group>);
+    case 'payung': return (<group>
+      <mesh position={[0, 0.5, 0]} geometry={geo(0.04, 1.4, 0.04, 1, false)} material={mat('#3a3a40', 'polos')} />
+      <mesh position={[0, 1.2, 0]} geometry={geo(1.9, 0.14, 1.9, 1, 0.07)} material={mat(c || '#e8506a', 'polos')} castShadow />
+      <mesh position={[0, 1.32, 0]} geometry={geo(1.2, 0.12, 1.2, 1, 0.06)} material={mat(c || '#e8506a', 'polos')} castShadow />
+    </group>);
+    case 'tas': return <mesh geometry={geo(0.66, 0.74, 0.3, 1, 0.08)} material={mat(c || '#3d5a99', 'polos')} castShadow />;
+    default: return null;
+  }
+};
+
 // ---------- body ----------
-export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, blink = false, seat = 0.7 }) => {
+export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, blink = false, seat = 0.7, prop = null, propColor }) => {
   const skin = skinOf(def.skin);
   const hairC = def.hairColor || '#2b1d16';
   const hair = def.hair || 'pendek';
@@ -248,7 +299,7 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
       HR([0, 0.56 - fringe / 2, -0.02], [1.1, fringe, 1.1], 0.18);
       // back piece stays behind the ears so it never shows as a slab beside the face
       HR([0, hair === 'panjang' ? -0.33 : 0.22, -0.33], [1.1, hair === 'panjang' ? 1.75 : 0.66, 0.5], 0.18);
-      if (hair === 'panjang') for (const sx of [1, -1]) HR([sx * 0.55, -0.15, -0.08], [0.16, 1.3, 0.74], 0.07);
+      if (hair === 'panjang') for (const sx of [1, -1]) HR([sx * 0.54, -0.04, -0.2], [0.14, 0.94, 0.5], 0.06);
       if (hair === 'kuncir') HR([0, 0, -0.72], [0.34, 0.8, 0.34], 0.15);
       if (hair === 'jabrik') for (let i = -2; i <= 2; i++) HR([i * 0.2, 0.62 + (i % 2 ? 0.05 : 0), 0.04 - Math.abs(i) * 0.08], [0.22, 0.3, 0.62], 0.09);
     }
@@ -277,6 +328,9 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
         ? <mesh position={[0, -0.36, 0]} geometry={geo(0.28, 0.72, 0.3, 1, R)} material={sleeve} castShadow />
         : <mesh position={[0, -0.17, 0]} geometry={geo(0.29, 0.34, 0.31, 1, R)} material={sleeve} castShadow />}
       <mesh position={[0, longSleeve ? -0.79 : -0.55, 0]} geometry={geo(0.25, longSleeve ? 0.22 : 0.56, 0.27, 1, R)} material={skinM} castShadow />
+      {side === 1 && prop && prop !== 'tas' && (
+        <group position={[0, -0.86, 0.12]} rotation={[Math.PI / 2, 0, 0]}><Prop type={prop} color={propColor} /></group>
+      )}
     </group>
   );
   const leg = (side, lx) => (
@@ -289,6 +343,7 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
     <group position={[x, y0 + P.y * k, z]} rotation={[0, rotY, 0]} scale={k}>
       <group rotation={[P.lean, 0, P.tilt]}>
         <mesh position={[0, hipY + DIM.body / 2, 0]} geometry={geo(DIM.w, DIM.body, DIM.d, 1, R)} material={[sleeve, sleeve, sleeve, sleeve, shirt, sleeve]} castShadow />
+        {(prop === 'tas' || def.bag) && <group position={[0, hipY + DIM.body / 2 + 0.05, -DIM.d / 2 - 0.15]}><Prop type="tas" color={def.bag || propColor} /></group>}
         {def.skirt && <mesh position={[0, hipY - 0.12, P.sit ? 0.2 : 0]} geometry={geo(0.96, 0.34, P.sit ? 0.9 : 0.62, 1, R)} material={mat(def.skirt, 'polos')} castShadow />}
         <group position={[0, hipY + DIM.body + DIM.head / 2 - (R === true ? 0 : 0.05), 0]} rotation={[P.hx, P.hy, 0]}>
           <mesh geometry={geo(1, 1, 1, 1, R === true ? true : 0.2)} material={head} castShadow />

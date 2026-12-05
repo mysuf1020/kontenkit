@@ -4,7 +4,7 @@ import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Char, DIM, HEIGHT, pose } from './Char.jsx';
+import { Char, DIM, HEIGHT, Prop, pose } from './Char.jsx';
 import { SETS, SKY } from './Sets.jsx';
 import { B, hash, rng, setLook } from './blocks.jsx';
 
@@ -45,8 +45,34 @@ export const resolveChars = (sc, set, cast, t) => {
     let action = c.action || (seat != null ? 'sit' : 'idle');
     if (c.to != null) action = moving ? (c.action === 'run' ? 'run' : 'walk') : (c.then || (seat != null ? 'sit' : 'idle'));
     if (seat != null && action === 'idle') action = 'sit';
-    return { c, def, x, z, seat, moving, walked, dir, action, faceDeg: a[3] };
+    // acting timeline: do: [[time, action, mood?, look?], ...] or [{ t, aksi, mood, lihat, pegang }]
+    // changes what the character does inside one shot; poses blend over BLEND seconds
+    let mood = c.mood || 'biasa', look = c.lihat, prop = c.pegang || null, prev = null, blendK = 1;
+    if (Array.isArray(c.do) && c.do.length && !moving) {
+      const steps = c.do.map((d) => (Array.isArray(d) ? { t: d[0], aksi: d[1], mood: d[2], lihat: d[3] } : d)).sort((p, q) => p.t - q.t);
+      let k = -1;
+      steps.forEach((st, i) => { if (t >= st.t) k = i; });
+      // every field carries over from earlier steps; a step only changes what it names
+      let since = 0;
+      for (let i = 0; i <= k; i++) {
+        const st = steps[i];
+        if (st.aksi && st.aksi !== action) { prev = action; action = st.aksi; since = st.t; }
+        if (st.mood) mood = st.mood;
+        if (st.lihat !== undefined) look = st.lihat;
+        if (st.pegang !== undefined) prop = st.pegang;
+      }
+      if (prev) blendK = clamp((t - since) / BLEND);
+    }
+    return { c, def, x, z, seat, moving, walked, dir, action, prev, blendK, mood, look, prop, faceDeg: a[3] };
   });
+};
+
+const BLEND = 0.3;
+// blend two poses (joint angles) with an eased factor, so action changes never snap
+const mixPose = (A, Bp, k) => {
+  const e = ease(k), m = (a, b) => a + (b - a) * e;
+  return { y: m(A.y, Bp.y), tilt: m(A.tilt, Bp.tilt), lean: m(A.lean, Bp.lean), hx: m(A.hx, Bp.hx), hy: m(A.hy, Bp.hy),
+    lL: m(A.lL, Bp.lL), lR: m(A.lR, Bp.lR), aL: [m(A.aL[0], Bp.aL[0]), m(A.aL[1], Bp.aL[1])], aR: [m(A.aR[0], Bp.aR[0]), m(A.aR[1], Bp.aR[1])], sit: e > 0.5 ? Bp.sit : A.sit };
 };
 
 const talking = (c, t) => {
@@ -56,9 +82,50 @@ const talking = (c, t) => {
 };
 
 // ---------- camera ----------
+// deterministic "handheld" sway: sum of slow sines, a few centimetres
+const sway = (t, s) => Math.sin(t * 1.3 + s) * 0.6 + Math.sin(t * 2.9 + s * 2) * 0.3 + Math.sin(t * 5.3 + s * 3) * 0.1;
 const Camera = ({ sc, chars, t, aspect }) => {
   const { camera } = useThree();
   const shot = sc.shot || (chars.length ? 'medium' : 'wide');
+  const hand = sc.goyang ?? shot !== 'wide';
+  const amp = hand ? (sc.goyang === 'kuat' ? 0.06 : 0.025) : 0;
+  const finish = (px, py, pz, lx, ly, lz) => {
+    camera.fov = 40; camera.near = 0.05; camera.far = 260;
+    camera.position.set(px + sway(t, 1) * amp, py + sway(t, 2) * amp, pz);
+    camera.lookAt(lx + sway(t, 3) * amp * 0.5, ly + sway(t, 4) * amp * 0.5, lz);
+    camera.updateProjectionMatrix();
+    return null;
+  };
+  const byName = (n) => chars.find((ch) => ch.c.name === n);
+  const headOf = (ch) => [ch.x, HEIGHT - DIM.head / 2 - (ch.action.startsWith('sit') ? DIM.leg - (ch.seat ?? 0.75) : 0), ch.z];
+  const kk = ease(clamp(t / Math.max(0.1, sc.dur)));
+  const tgt = byName(Array.isArray(sc.on) ? sc.on[0] : sc.on) || chars[0];
+  if (shot === 'ots' && tgt) {
+    // over the shoulder of `dari`, looking at the target's face
+    const from = byName(sc.dari) || chars.find((ch) => ch !== tgt);
+    const [hx, hy, hz] = headOf(tgt);
+    if (from) {
+      const [fx, fy, fz] = headOf(from);
+      const dx = hx - fx, dz = hz - fz, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+      // shoulder and back of the head sit at the frame edge, the target's face in the middle
+      // (the head is between camera and target, so it needs a wide sideways offset to clear the middle)
+      const side = sc.sisi === 'kiri' ? -1 : 1, back = 1.5 - kk * 0.1, off = 1.25;
+      return finish(fx - ux * back + uz * off * side, fy + 0.35, fz - uz * back - ux * off * side, hx, hy - 0.1, hz);
+    }
+  }
+  if (shot === 'insert' && tgt) {
+    // close-up of what the character holds (right hand, in front of the body)
+    const ry = tgt.rotY || 0, side = 0.45, fwd = 0.6;
+    const px = tgt.x + Math.cos(ry) * side + Math.sin(ry) * fwd, pz = tgt.z - Math.sin(ry) * side + Math.cos(ry) * fwd;
+    const py = tgt.action.startsWith('sit') ? 1.3 : 1.6;
+    const d = lerp(1.6, 1.35, kk), az = ry + (sc.angle || 0) * RAD;
+    return finish(px + Math.sin(az) * d, py + 0.7, pz + Math.cos(az) * d, px, py, pz);
+  }
+  if (shot === 'titik' && sc.titik) {
+    // close-up of any point in the set (an object on a bench, a door...)
+    const [px, py, pz] = sc.titik, d = lerp(1.9, 1.6, kk), az = (sc.angle || 0) * RAD;
+    return finish(px + Math.sin(az) * d, py + 0.5, pz + Math.cos(az) * d, px, py, pz);
+  }
   const on = sc.on ? (Array.isArray(sc.on) ? sc.on : [sc.on]) : null;
   const pick = on ? chars.filter((ch) => on.includes(ch.c.name)) : chars;
   const xs = pick.map((p) => p.x), zs = pick.map((p) => p.z);
@@ -83,13 +150,9 @@ const Camera = ({ sc, chars, t, aspect }) => {
   if (move === 'pull') dist *= lerp(0.95, 1.06, k);
   if (move === 'orbit') az += lerp(-6, 6, k) * RAD;
   if (move === 'pan') tx += lerp(-1, 1, k) * visW * 0.08;
+  if (move === 'zoom') dist *= lerp(1.12, 0.86, ease(clamp(t / 0.5))); // quick punch-in on the cut
   const el = (sc.high ?? (shot === 'wide' ? 9 : 4)) * RAD;
-  camera.fov = vfov;
-  camera.near = 0.1; camera.far = 260;
-  camera.position.set(tx + dist * Math.sin(az) * Math.cos(el), ty + dist * Math.sin(el), cz + dist * Math.cos(az) * Math.cos(el));
-  camera.lookAt(tx, ty, cz);
-  camera.updateProjectionMatrix();
-  return null;
+  return finish(tx + dist * Math.sin(az) * Math.cos(el), ty + dist * Math.sin(el), cz + dist * Math.cos(az) * Math.cos(el), tx, ty, cz);
 };
 
 // ---------- particles ----------
@@ -190,8 +253,19 @@ const Stage = ({ sc, story, env, fromFrame }) => {
           const near = others.reduce((a, b) => (Math.hypot(b.x - ch.x, b.z - ch.z) < Math.hypot(a.x - ch.x, a.z - ch.z) ? b : a));
           rotY = look(near) * 0.6; // three-quarter view: toward the partner, still showing the face
         }
+        ch.rotY = rotY; // the camera's insert/ots shots need the facing
         const seed = (hash(ch.c.name) % 100) / 10;
-        const P = pose(ch.action, t + seed, ch.walked / 0.5 * Math.PI, seed);
+        const P1 = pose(ch.action, t + seed, ch.walked / 0.5 * Math.PI, seed);
+        const P = ch.prev && ch.blendK < 1 ? mixPose(pose(ch.prev, t + seed, 0, seed), P1, ch.blendK) : P1;
+        // head turns toward what the character looks at (a name, 'kamera', or degrees)
+        if (ch.look != null) {
+          const o = typeof ch.look === 'string' ? others.find((q) => q.c.name === ch.look) : null;
+          const want = ch.look === 'kamera' ? 0 : typeof ch.look === 'number' ? ch.look * RAD : o ? look(o) : rotY;
+          let d = want - rotY; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+          P.hy += clamp(d, -0.9, 0.9);
+        }
+        // small weight shift so a standing character is never frozen
+        if (!ch.moving) P.tilt += Math.sin(t * 1.1 + seed) * 0.015;
         // any action on a seat keeps the legs seated (nod, think, point... while sitting)
         if (ch.seat != null && !ch.moving && !P.sit) { P.sit = true; P.lL = P.lR = -1.57; P.y = 0; P.lean = 0; }
         let mouth = 0;
@@ -200,8 +274,11 @@ const Stage = ({ sc, story, env, fromFrame }) => {
           else { const g = gf - (gf % 2); const v = Math.abs(Math.sin(g * 0.9 + seed) * Math.sin(g * 0.37 + 1)); mouth = v > 0.55 ? 2 : v > 0.2 ? 1 : 0; }
         }
         const blink = (gf + Math.floor(seed * 13)) % 107 < 4;
-        return <Char key={ch.c.name + i} def={ch.def} x={ch.x} z={ch.z} rotY={rotY} P={P} mood={ch.c.mood || 'biasa'} mouth={mouth} blink={blink} seat={ch.seat ?? 0.7} />;
+        return <Char key={ch.c.name + i} def={ch.def} x={ch.x} z={ch.z} rotY={rotY} P={P} mood={ch.mood} mouth={mouth} blink={blink} seat={ch.seat ?? 0.7} prop={ch.prop} propColor={ch.c.warnaBenda ?? ch.def.warnaBenda} />;
       })}
+      {(sc.benda || []).filter((b) => t >= (b.in || 0) && t < (b.out ?? Infinity)).map((b, i) => (
+        <group key={'bd' + i} position={b.p} rotation={(b.r || [0, 0, 0]).map((v) => v * RAD)}><Prop type={b.jenis} color={b.warna} /></group>
+      ))}
       {(Array.isArray(sc.fx) ? sc.fx : sc.fx ? [sc.fx] : []).map((type) => <Fx key={type} type={type} t={t} />)}
       <Camera sc={sc} chars={chars} t={t} aspect={width / height} />
     </>
@@ -221,6 +298,21 @@ const Title = ({ sc, accent, W, H, t }) => {
         {sc.subtitle && <div style={{ marginTop: 26 * u, display: 'inline-block', padding: `${10 * u}px ${28 * u}px`, background: accent, color: '#1a1420', fontFamily: FONT, fontSize: 44 * u, borderRadius: 4 * u }}>{sc.subtitle}</div>}
       </div>
     </AbsoluteFill>
+  );
+};
+
+// Speaker / character name tag: a small label that pops in just above the subtitle area.
+// sc.nama: 'Yusuf' or { teks: 'Yusuf', ket: 'anak kos', warna: '#7fb3e8' }
+const NameTag = ({ nama, accent, W, H, t }) => {
+  const u = Math.min(W, H) / 1080;
+  const n = typeof nama === 'string' ? { teks: nama } : nama;
+  const k = ease(clamp((t - 0.1) / 0.3));
+  const bg = n.warna || accent;
+  return (
+    <div style={{ position: 'absolute', left: W * 0.07, top: H * (W < H ? 0.58 : 0.7), opacity: k, transform: `translateX(${(1 - k) * -40 * u}px) rotate(-2deg)`, fontFamily: FONT }}>
+      <div style={{ display: 'inline-block', padding: `${8 * u}px ${26 * u}px`, background: bg, color: '#1a1420', fontSize: 50 * u, borderRadius: 10 * u, border: `${5 * u}px solid #1a1420`, boxShadow: `0 ${7 * u}px 0 #1a1420` }}>{n.teks}</div>
+      {n.ket && <div style={{ marginTop: 10 * u, marginLeft: 14 * u, fontSize: 30 * u, color: '#fff', WebkitTextStroke: `${6 * u}px #1a1420`, paintOrder: 'stroke fill' }}>{n.ket}</div>}
+    </div>
   );
 };
 
@@ -329,6 +421,7 @@ const SceneView = ({ sc, story, env, from, hideCaption }) => {
         </ThreeCanvas>
         {halus && story.film !== false && <Film sc={sc} story={story} t={t} W={W} H={H} />}
         {sc.title && <Title sc={sc} accent={accent} W={W} H={H} t={t} />}
+        {sc.nama && <NameTag nama={sc.nama} accent={accent} W={W} H={H} t={t} />}
         {sc.caption && !hideCaption && <WordSubs line={{ s: 0, e: Math.max(0.6, sc.dur - 0.3), text: sc.caption }} t={t} W={W} H={H} accent={accent} mode={story.subs} />}
       </AbsoluteFill>
     </AbsoluteFill>

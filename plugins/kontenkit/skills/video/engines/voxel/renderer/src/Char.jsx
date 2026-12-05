@@ -24,23 +24,8 @@ const smoothFace = (g, def, mood, mouth, blink, skin, hairC, hair, extra) => {
     g.stroke();
   };
   g.fillStyle = skin; g.fillRect(0, 0, 16 * U, 16 * U);
-  const hc = hair === 'jilbab' ? (def.scarf || '#7a9cc6') : hairC;
-  g.fillStyle = hc;
-  if (hair === 'jilbab') {
-    // scarf framing the face: an oval opening
-    g.beginPath(); g.rect(0, 0, 16 * U, 16 * U); g.ellipse(8 * U, 9.3 * U, 6.1 * U, 7.2 * U, 0, 0, Math.PI * 2, true); g.fill('evenodd');
-  } else if (hair === 'poni') {
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(16 * U, 0); g.lineTo(16 * U, 4.6 * U);
-    for (let x = 16; x >= 0; x -= 2.67) g.quadraticCurveTo((x - 1.33) * U, 3.2 * U, (x - 2.67) * U, 4.6 * U);
-    g.lineTo(0, 0); g.fill();
-  } else if (hair === 'panjang') {
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(16 * U, 0); g.lineTo(16 * U, 14 * U); g.lineTo(14.2 * U, 14 * U);
-    g.quadraticCurveTo(14.6 * U, 3.4 * U, 8 * U, 3 * U); g.quadraticCurveTo(1.4 * U, 3.4 * U, 1.8 * U, 14 * U); g.lineTo(0, 14 * U); g.fill();
-  } else if (hair !== 'botak') {
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(16 * U, 0); g.lineTo(16 * U, 4.2 * U);
-    g.quadraticCurveTo(15.2 * U, 2.6 * U, 13 * U, 2.8 * U); g.quadraticCurveTo(8 * U, 3.4 * U, 3 * U, 2.8 * U);
-    g.quadraticCurveTo(0.8 * U, 2.6 * U, 0, 4.2 * U); g.fill();
-  }
+  // no hair painted here: in the smooth look the 3D hair cap frames the face, so the face reads as
+  // one piece with the head instead of a pasted-on mask
   const dark = '#2a1f24';
   if (mood === 'senang' || mood === 'malu' || mood === 'biasa') {
     const b = mood === 'malu' ? 'rgba(240,110,130,0.75)' : 'rgba(244,140,140,0.45)';
@@ -250,7 +235,23 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
   const R = getLook() === 'halus' ? 0.1 : true; // corner radius of body parts in the smooth look
   const hairBoxes = [];
   const H = (p, s, m = hairM) => hairBoxes.push(<mesh key={hairBoxes.length} position={p} geometry={geo(...s, 1, R)} material={m} castShadow />);
-  if (hair === 'jilbab') {
+  const HR = (p, s, r, m = hairM) => hairBoxes.push(<mesh key={hairBoxes.length} position={p} geometry={geo(...s, 1, r)} material={m} castShadow />);
+  if (R !== true) {
+    // smooth look: hair is a rounded cap over the top/front edge plus a back piece, no thin slabs
+    if (hair === 'jilbab') {
+      const sm = mat(def.scarf || '#7a9cc6', 'polos');
+      HR([0, 0.05, -0.1], [1.18, 1.2, 1.0], 0.24, sm);
+      HR([0, 0.45, 0.4], [1.18, 0.32, 0.26], 0.12, sm);
+      HR([0, -0.6, 0.02], [1.24, 0.36, 0.86], 0.16, sm);
+    } else if (hair !== 'botak') {
+      const fringe = hair === 'poni' ? 0.5 : 0.4;
+      HR([0, 0.56 - fringe / 2, -0.02], [1.1, fringe, 1.1], 0.18);
+      HR([0, hair === 'panjang' ? -0.33 : 0.12, -0.3], [1.1, hair === 'panjang' ? 1.75 : 0.76, 0.56], 0.18);
+      if (hair === 'panjang') for (const sx of [1, -1]) HR([sx * 0.55, -0.15, -0.08], [0.16, 1.3, 0.74], 0.07);
+      if (hair === 'kuncir') HR([0, 0, -0.72], [0.34, 0.8, 0.34], 0.15);
+      if (hair === 'jabrik') for (let i = -2; i <= 2; i++) HR([i * 0.2, 0.62 + (i % 2 ? 0.05 : 0), 0.04 - Math.abs(i) * 0.08], [0.22, 0.3, 0.62], 0.09);
+    }
+  } else if (hair === 'jilbab') {
     const sm = mat(def.scarf || '#7a9cc6', 'polos');
     H([0, 0.03, -0.05], [1.14, 1.12, 1.04], sm);
     H([0, -0.6, 0], [1.2, 0.3, 0.78], sm);
@@ -274,7 +275,7 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
       {longSleeve
         ? <mesh position={[0, -0.36, 0]} geometry={geo(0.28, 0.72, 0.3, 1, R)} material={sleeve} castShadow />
         : <mesh position={[0, -0.17, 0]} geometry={geo(0.29, 0.34, 0.31, 1, R)} material={sleeve} castShadow />}
-      <mesh position={[0, longSleeve ? -0.8 : -0.58, 0]} geometry={geo(0.25, longSleeve ? 0.18 : 0.5, 0.27, 1, R)} material={skinM} castShadow />
+      <mesh position={[0, longSleeve ? -0.79 : -0.55, 0]} geometry={geo(0.25, longSleeve ? 0.22 : 0.56, 0.27, 1, R)} material={skinM} castShadow />
     </group>
   );
   const leg = (side, lx) => (

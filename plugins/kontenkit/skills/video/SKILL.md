@@ -1,6 +1,6 @@
 ---
 name: video
-description: Merakit video pendek atau episode berbahasa Indonesia jadi MP4 siap upload (TikTok, Reels, Shorts 9:16 atau YouTube 16:9) untuk genre dan gaya apa pun (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah & legenda, fantasi; ilustrasi sinematik, anime, kartun 2D, 3D lucu, claymation) dari naskah, voice-over, dan aset gambar — user memilih mesinnya (puppet 2D yang digerakkan kode, parallax/anime dengan kamera bergerak, 3D kotak-kotak/voxel tanpa aset gambar, atau klip AI image-to-video Wan 2.2 lokal / Veo / Kling) dan pilihan editnya (subtitle dari VO, musik, SFX, watermark, intro/outro 3D, versi HP), termasuk seri bersambung dengan tokoh yang sama tiap episode. Use when the user wants a video, animation, short, reel, TikTok, anime-style video, AI video, "jadiin video", "render", "rakit videonya", "bikin animasinya", "animasi 3D kotak-kotak", "voxel", "episode berikutnya", or wants to turn a script/VO into an MP4.
+description: Merakit video pendek atau episode berbahasa Indonesia jadi MP4 siap upload (TikTok, Reels, Shorts 9:16 atau YouTube 16:9) untuk genre dan gaya apa pun (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah & legenda, fantasi; ilustrasi sinematik, anime, kartun 2D, 3D lucu, claymation) dari naskah, voice-over, dan aset gambar — user memilih mesinnya (puppet 2D yang digerakkan kode, parallax/anime dengan kamera bergerak, 3D kotak-kotak/voxel tanpa aset gambar, atau klip AI image-to-video Wan 2.2 lokal / Veo / Kling) dan pilihan editnya (subtitle dari VO, musik, SFX, watermark, intro/outro 3D, versi HP), termasuk seri bersambung dengan tokoh yang sama tiap episode. Use when the user wants a video, animation, short, reel, TikTok, anime-style video, AI video, "jadiin video", "render", "rakit videonya", "bikin animasinya", "animasi 3D kotak-kotak", "voxel", "kayak MV", "pakai lagu ini", "storyboard", "episode berikutnya", or wants to turn a script/VO into an MP4.
 ---
 
 # video (kontenkit)
@@ -60,6 +60,7 @@ Gaya horor (grade horror, hantu, jumpscare, dengung) hanya untuk cerita yang mem
 Baca `PANDUAN.md` mesin yang dipilih **sebelum** menulis file story/cerita, lalu ikuti alurnya (prasyarat, story, cek stills, render). Di panduan mesin, `<skill-dir>` berarti folder mesin itu. Folder skrip yang butuh `npm install`: `engines/puppet/scripts`, `engines/puppet/remotion`, `engines/parallax/renderer`, `engines/voxel/renderer`.
 
 Aturan yang berlaku di semua mesin:
+- **Storyboard dulu** sebelum menulis story: daftar shot 1–3 dtk dengan ukuran shot selang-seling dan satu perubahan akting/benda per shot, disimpan di `script/<slug>-storyboard.md`. Format, aturan, dan resep video gaya MV dengan lagu (potongan di ketukan) ada di `references/storyboard.md`.
 - Isi tiap adegan harus menunjukkan apa yang sedang diucapkan VO saat itu (siapa yang bicara, benda atau sosok yang disebut).
 - Durasi scene mengikuti waktu `.srt`; total video ≥ akhir baris terakhir + ±1,5 dtk.
 - Maksimal satu kejutan besar (jumpscare, impact, punchline zoom, twist) per video, di puncak.

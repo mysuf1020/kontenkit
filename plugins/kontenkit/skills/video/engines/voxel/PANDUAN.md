@@ -5,7 +5,7 @@ Panduan mesin ini dibaca lewat skill `video` (kontenkit). Di sini `<skill-dir>` 
 Mesin ini membuat video 3D bergaya kotak-kotak (voxel): tokoh berkepala kubus, set (kamar, kelas, taman, jalan, kota, hutan malam, kabin truk, studio podcast) yang semuanya tersusun dari balok, kamera yang bergerak pelan, dan subtitle besar yang muncul per kata. **Tidak butuh aset gambar sama sekali**: tokoh dan set dibangun dari kode, jadi tahap `gambar` dilewati. Cocok untuk komedi, storytime, edukasi/fakta, slice of life, konten anak, video gaya MV, dan horor (`grade: 'horor'`).
 
 Ada dua tampilan (field `look` di story):
-- `halus` (default): balok bersudut bulat seperti mainan, wajah kartun digambar halus (mata oval berkilau, alis tipis, pipi merona), permukaan resolusi tinggi, pewarnaan film (AgX), dan bayangan lembut. Pakai ini kalau user minta "HD", "nggak kayak Minecraft", atau gaya animasi kotak-kotak yang rapi.
+- `halus` (default): balok bersudut bulat seperti mainan (sekilas lebih mirip "karakter mainan blok" daripada voxel kubus, tapi user menyebutnya voxel; contoh hasilnya: mv-burung, alas-roban-3d), wajah kartun digambar halus (mata oval berkilau, alis tipis, pipi merona), permukaan resolusi tinggi, pewarnaan film (AgX), dan bayangan lembut. Pakai ini kalau user minta "HD", "nggak kayak Minecraft", atau gaya animasi kotak-kotak yang rapi.
 - `piksel`: kubus tajam dengan tekstur 16×16 piksel dan wajah piksel, mirip game balok.
 
 Di look `halus`, efek cahaya dibuat di lapisan Remotion di atas 3D (post-processing three.js menghasilkan frame hitam di Remotion, jadi jangan dipakai): glow, warna, vignette, dan blur fokus menyala otomatis; per scene bisa ditambah `cahaya: ['bocor', 'sinar', 'bokeh', 'kilat']`.

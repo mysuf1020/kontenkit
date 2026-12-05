@@ -44,6 +44,21 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
    `--draft` = setengah resolusi untuk cek alur.
 7. **Verifikasi** sesuai bagian 4 di `../../SKILL.md` (ffprobe, 2–3 frame termasuk satu di tengah subtitle, volume).
 
+## Wajib: cek close-up resolusi penuh sebelum render final
+
+Tokoh harus kelihatan satu kesatuan, tanpa "pecah". Sebelum render final, **selalu**:
+
+1. Render still **tanpa `--draft`** di detik shot `close` dan `medium` (minimal satu per tokoh): `--stills 11,25`.
+2. Potong area wajah dan badan lalu lihat dalam ukuran asli (mis. `ffmpeg -i t25.png -vf crop=900:1100:90:350 zoom.png`). Contact sheet yang diperkecil menyembunyikan cacat kecil.
+3. Periksa, dan perbaiki di mesin (bukan ditutupi di story) kalau ada:
+   - garis tipis atau tekstur ketarik di lengkungan sudut kepala/badan;
+   - garis gelap atau celah antara kepala dan badan, atau di siku;
+   - rambut yang terlihat seperti lempeng terpisah, atau wajah seperti topeng tempel;
+   - bayangan bergaris (shadow acne) di permukaan tokoh;
+   - blur fokus, bokeh, atau efek (kupu, hati, confetti) yang menutupi wajah;
+   - tokoh terpotong frame, kaki tidak napak, atau ukuran tidak wajar terhadap pintu/meja.
+4. Baru render final setelah semua lolos, lalu lihat lagi satu frame dari MP4 jadinya.
+
 ## Aturan penting
 
 - Skala sudah benar dari kode: tokoh 2,7 unit (±1,7 m), daun pintu 3,3 unit (±2,1 m), meja ±1,1 unit, dudukan ±0,7 unit. **Jangan memperbesar/memperkecil tokoh** (`scale`) kecuali memang anak kecil (0,8) atau tokoh raksasa yang disengaja.

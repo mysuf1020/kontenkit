@@ -120,13 +120,20 @@ export const geo = (w, h, d, tile = 1, round = true) => {
   if (halus) {
     const rad = typeof round === 'number' ? Math.min(round, Math.min(w, h, d) * 0.45) : Math.min(0.07, Math.min(w, h, d) * 0.22);
     g = rad < 0.012 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, typeof round === 'number' ? 4 : 2, rad);
-    const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i) + w / 2, y = pos.getY(i) + h / 2, z = pos.getZ(i) + d / 2;
-      const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i)), az = Math.abs(nor.getZ(i));
-      if (ax >= ay && ax >= az) uv.setXY(i, z / tile, y / tile);
-      else if (ay >= az) uv.setXY(i, x / tile, z / tile);
-      else uv.setXY(i, x / tile, y / tile);
+    // Project by the face each vertex belongs to (its material group: px nx py ny pz nz), not by
+    // its own normal: on the rounded bevel the normal turns sideways, and projecting those
+    // vertices along another axis smeared the face/shirt texture into thin stripes.
+    const pos = g.attributes.position, uv = g.attributes.uv, idx = g.index;
+    const groups = g.groups.length ? g.groups : [{ start: 0, count: idx ? idx.count : pos.count, materialIndex: 4 }];
+    for (const grp of groups) {
+      const axis = Math.floor(grp.materialIndex / 2); // 0 = x faces, 1 = y faces, 2 = z faces
+      for (let k = grp.start; k < grp.start + grp.count; k++) {
+        const i = idx ? idx.getX(k) : k;
+        const x = pos.getX(i) + w / 2, y = pos.getY(i) + h / 2, z = pos.getZ(i) + d / 2;
+        if (axis === 0) uv.setXY(i, z / tile, y / tile);
+        else if (axis === 1) uv.setXY(i, x / tile, z / tile);
+        else uv.setXY(i, x / tile, y / tile);
+      }
     }
   } else {
     g = new THREE.BoxGeometry(w, h, d);

@@ -38,6 +38,30 @@ Tulis jawabannya di bagian **Catatan sutradara** di file naskah (lihat format di
 
 Pilih **1–3 alat** yang cocok per video dan sebutkan di Catatan sutradara. Jangan dipakai semua sekaligus, karena video jadi berantakan.
 
+## 3b. Meja penulis naskah: menulis seperti para penulis besar
+
+Sutradara di atas memutuskan apa yang dilihat. Penulis di bawah ini memutuskan **apa yang dikatakan, kapan, dan kenapa itu kena**. Pakai tabel ini waktu menulis setiap baris VO dan dialog.
+
+| Penulis | Pelajaran | Cara memakainya di naskah pendek |
+|---|---|---|
+| Billy Wilder | **Biarkan penonton menjumlahkan 2 + 2 sendiri.** Setup yang ditanam diam-diam lalu dibayar di akhir, nada sinis tapi hangat, dan kalimat penutup yang menempel. | Tanam satu benda atau kalimat di awal yang baru bermakna di puncak. Jangan jelaskan lelucon atau twist-nya; penonton yang menyadarinya sendiri akan berkomentar. |
+| Charlie Kaufman | **Masuk ke kepala tokoh.** Premis aneh yang berakar di perasaan yang sangat manusiawi (kesepian, takut dilupakan, benci diri sendiri). | Satu ide ganjil ("gimana kalau chat mantan bisa dihapus dari ingatan") yang ujungnya soal rasa yang semua orang punya. Narator boleh ragu pada dirinya sendiri. |
+| Aaron Sorkin | **Niat dan rintangan.** Setiap adegan, seseorang menginginkan sesuatu dan ada yang menghalangi. Dialog cepat, tokoh cerdas, dan ritme kalimat seperti musik. | Sebelum menulis beat, tulis: tokoh mau apa, dan apa yang menghalangi. Dialog dua tokoh dibuat saling memotong, pendek-pendek, dan tiap balasan menaikkan taruhan. |
+| William Goldman | **Struktur adalah segalanya; masuk telat, keluar cepat.** | Mulai adegan di tengah aksi (bukan "jadi waktu itu gua..."), dan potong begitu poinnya mendarat. Jangan menulis jalan masuk atau basa-basi penutup. |
+| Paddy Chayefsky | **Teriakan yang mewakili semua orang.** Satire sosial dan orang biasa yang akhirnya mengatakan hal yang penonton pendam. | Satu kalimat puncak yang menyuarakan frustrasi bersama (harga, kerja, sistem), cukup tajam untuk dikutip dan di-stitch orang. Tetap tanpa menyerang orang nyata. |
+| Quentin Tarantino | **Obrolan remeh yang menyimpan bahaya, dan suara tokoh yang khas.** Urutan tidak linear dan bab-bab. | Tokoh punya cara bicara sendiri (logat, kata favorit). Obrolan soal hal sepele sementara penonton tahu ada yang mau pecah. |
+| Francis Ford Coppola | **Tema dalam satu kata.** Setiap adegan diuji: apakah ini melayani tema itu? | Tulis tema satu kata di Catatan sutradara (mis. "gengsi", "pulang"). Kalimat yang tidak melayani tema dibuang. |
+| Nora Ephron | **Kebenaran kecil sehari-hari adalah lelucon terbaik.** Pengamatan tajam, detail makanan dan kebiasaan, narator yang jujur dan hangat. | Isi naskah dengan pengamatan spesifik yang bikin orang bilang "anjir bener" (cara orang membalas chat, ritual pesan makanan). Romansa terasa nyata karena detailnya. |
+| Joel & Ethan Coen | **Orang biasa, rencana kecil, akibat besar.** Keserakahan kecil yang berantakan, logat daerah yang spesifik, ironi gelap. | Tokoh punya rencana sederhana yang licik, lalu semuanya salah dengan cara yang lucu dan getir. Logat atau kebiasaan daerah jadi warna, bukan bahan ejekan. |
+| Paul Schrader | **Lelaki sendirian di kamarnya.** Tokoh dibentuk oleh masalah batin, obsesi, dan suara batin seperti buku harian. | Narator orang pertama yang menulis "catatan harian" tentang obsesinya. Mulai dari masalah batin tokoh, baru cari situasi yang memaksanya menghadapi masalah itu. |
+
+Aturan dialog dan VO yang lahir dari meja ini:
+- **Subteks dulu.** Orang jarang mengatakan perasaannya secara langsung. "Udah makan?" dari ibu bisa berarti "aku kangen". Tulis kalimat yang di permukaan biasa tapi di bawahnya berat.
+- **Setiap baris adalah aksi:** menyerang, menghindar, merayu, menutupi, atau mengaku. Kalau baris hanya memberi informasi, ubah jadi aksi atau buang.
+- **Tanam lalu bayar:** setiap setup harus dibayar, dan setiap bayaran harus sudah ditanam.
+- **Kalimat yang bisa dikutip:** satu baris per naskah yang cukup pendek dan tajam untuk jadi caption atau komentar orang.
+- **Suara tokoh khas:** tutup nama tokohnya, dan penonton tetap tahu siapa yang bicara.
+
 ## 4. Arsitektur viral (ditumpuk di atas kerangka beat)
 
 - **Detik 0–2: pola terputus.** Hook-nya berupa kalimat atau gambar yang tidak lazim: pernyataan berani, angka mengejutkan, akibat dulu baru sebab, atau pertanyaan yang langsung kena ke penonton. Teks layar di frame pertama juga harus bisa berdiri sendiri, karena banyak orang menonton tanpa suara.
@@ -50,6 +74,8 @@ Pilih **1–3 alat** yang cocok per video dan sebutkan di Catatan sutradara. Jan
 - **Seri:** kalau premisnya kuat, akhiri dengan benang yang membuat orang menunggu bagian 2, lalu catat idenya untuk user.
 
 ## 5. Standar profesional
+
+- Pilih 1–2 penulis dari meja naskah per video sesuai genre (komedi: Wilder, Ephron, Coen; drama: Chayefsky, Coppola, Sorkin; misteri/horor: Goldman, Kaufman, Schrader; obrolan dua tokoh: Sorkin, Tarantino), lalu sebutkan di Catatan sutradara.
 
 - Satu premis, satu tokoh yang kita pedulikan, satu puncak. Profesional berarti berani memotong.
 - Setiap kalimat dan shot harus kerja. Kalau dihapus dan videonya tetap utuh, hapus.

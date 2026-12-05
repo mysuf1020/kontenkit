@@ -37,7 +37,7 @@ Tanyakan yang belum jelas dari permintaan dalam **satu** pertanyaan pilihan (pak
 |---|---|
 | Puppet | `grade` + `vignette` + `accent` per genre (`engines/puppet/references/genre-visual.md`); preset horor = latar malam bawaan, hantu, dengung, jumpscare |
 | Parallax | grade `day` / `dusk` / `night` / `horror` per scene, setelan per genre (`engines/parallax/references/gaya-anime.md`) |
-| Voxel | tampilan `look`: `halus` (default, mainan 3D bersudut bulat) / `piksel`; warna tokoh (kulit, rambut/jilbab, baju, aksesori), set, waktu `siang` / `sore` / `malam`, efek `confetti` / `hati` / `bintang` / `hujan` / `burung` / `kupu`, cahaya `bocor` / `sinar` / `bokeh` / `kilat` (`engines/voxel/references/story-voxel.md`) |
+| Voxel | tampilan `look`: `halus` (default, mainan 3D bersudut bulat) / `piksel`; warna tokoh (kulit, rambut/jilbab, baju, aksesori), set, waktu `siang` / `sore` / `malam`, efek `confetti` / `hati` / `bintang` / `hujan` / `burung` / `kupu`, cahaya `bocor` / `sinar` / `bokeh` / `kilat`, akting berganti di dalam shot (`do`), benda di tangan/set, shot OTS / insert, label nama; storyboard wajib sebelum story (`engines/voxel/references/story-voxel.md`) |
 | Klip | `style`: `tinta` (kartun cel hangat), `lembut` (cerah, kotak musik), `horor` (dingin, kedip, jumpscare); gaya gambar awal `3d` / `2d` / `clay` / bebas |
 
 Gaya horor (grade horror, hantu, jumpscare, dengung) hanya untuk cerita yang memang horor; genre lain jangan diberi grade gelap.

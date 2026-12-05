@@ -31,18 +31,24 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
 1. **Pahami permintaan.** Cerita/tema, format (`short` 9:16 default, `yt` 16:9), durasi, tokoh.
 2. **Naskah + VO.** Skill `script`, lalu skill `voice` untuk audio + `.srt`. Tanpa VO juga bisa: tulis `caption` per scene.
 3. **Tokoh (`cast`).** Satu entri per tokoh: kulit, rambut/jilbab, warna baju, motif, celana, aksesori (lihat `story-voxel.md`). Tanyakan ke user ciri tokoh kalau penting (mis. pakai jilbab, berkacamata); selebihnya pilih warna yang kontras antar tokoh supaya mudah dibedakan.
-4. **Story** `<slug>.js`: satu scene per potongan VO. `dur` mengikuti waktu `.srt`, total ≥ akhir baris terakhir + ±1,5 dtk. Pilih set dan titik (`at: 'kursi'`, `'pintu'`, ...) yang sesuai kalimat VO; tokoh yang sedang bicara diberi `talk` (mulut ikut keras-pelan suara VO) dan biasanya di-`close`.
-5. **Cek stills** di tengah tiap scene:
+4. **Storyboard dulu (wajib).** Sebelum menulis story, tulis daftar shot di `script/<slug>-storyboard.md`: nomor, durasi, set, jenis shot, akting di dalam shot, benda. Aturannya:
+   - satu shot 1–3 dtk (MV: ½ atau 1 bar lagu, potongan jatuh di ketukan); jarang yang lebih dari 4 dtk kecuali shot pembuka/penutup wide;
+   - selang-seling ukuran shot: wide → close → OTS → insert benda → medium, jangan 3 shot sama berturut-turut;
+   - tiap shot punya satu perubahan kecil (aksi atau ekspresi berganti lewat `do`, kepala nengok lewat `lihat`, benda dipindah) supaya tokoh tidak terlihat beku;
+   - cerita digerakkan benda dan reaksi (insert benda → close reaksi), bukan tokoh berdiri diam;
+   - label `nama` di shot pertama tiap tokoh.
+5. **Story** `<slug>.js`: satu scene per potongan VO. `dur` mengikuti waktu `.srt`, total ≥ akhir baris terakhir + ±1,5 dtk. Pilih set dan titik (`at: 'kursi'`, `'pintu'`, ...) yang sesuai kalimat VO; tokoh yang sedang bicara diberi `talk` (mulut ikut keras-pelan suara VO) dan biasanya di-`close`.
+6. **Cek stills** di tengah tiap scene:
    ```bash
    node <skill-dir>/renderer/render.mjs <slug>.js --stills 1.5,5,9,14
    ```
    Periksa: tokoh kelihatan dan tidak terpotong, ekspresi sesuai, subtitle tidak menutupi wajah, tidak ada area hitam kosong di tepi. Hapus folder stills setelah selesai.
-6. **Render:**
+7. **Render:**
    ```bash
    node <skill-dir>/renderer/render.mjs <slug>.js --voice <slug>.wav --music bgm.mp3 --out <slug>.mp4
    ```
    `--draft` = setengah resolusi untuk cek alur.
-7. **Verifikasi** sesuai bagian 4 di `../../SKILL.md` (ffprobe, 2–3 frame termasuk satu di tengah subtitle, volume).
+8. **Verifikasi** sesuai bagian 4 di `../../SKILL.md` (ffprobe, 2–3 frame termasuk satu di tengah subtitle, volume).
 
 ## Wajib: cek close-up resolusi penuh sebelum render final
 
@@ -56,6 +62,8 @@ Tokoh harus kelihatan satu kesatuan, tanpa "pecah". Sebelum render final, **sela
    - rambut yang terlihat seperti lempeng terpisah, atau wajah seperti topeng tempel;
    - bayangan bergaris (shadow acne) di permukaan tokoh;
    - blur fokus, bokeh, atau efek (kupu, hati, confetti) yang menutupi wajah;
+   - tangan menembus kepala, rambut, atau badan (lambai, mikir, tepok jidat), dan benda yang dipegang menembus tubuh;
+   - shot `ots`: kepala tokoh depan cuma di pinggir frame, wajah target kelihatan;
    - tokoh terpotong frame, kaki tidak napak, atau ukuran tidak wajar terhadap pintu/meja.
 4. Baru render final setelah semua lolos, lalu lihat lagi satu frame dari MP4 jadinya.
 

@@ -66,13 +66,16 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `set` | Nama set (default `kosong`). |
 | `time` | `siang` / `sore` / `malam` (menimpa story). |
 | `sign`, `color` | Teks papan/poster/neon scene ini; warna set `kosong`. |
-| `shot` | `wide` (seluruh adegan), `medium` (tokoh dari lutut/badan ke atas, default kalau ada tokoh), `close` (wajah). |
+| `shot` | `wide` (seluruh adegan), `medium` (tokoh dari lutut/badan ke atas, default kalau ada tokoh), `close` (wajah), `ots` (dari balik bahu tokoh `dari`, membidik wajah tokoh `on`; `sisi: 'kiri'` pindah ke bahu satunya), `insert` (close-up benda yang dipegang tokoh `on`), `titik` (close-up titik mana pun di set: `titik: [x, y, z]`, mis. benda di bangku). |
 | `on` | Nama tokoh (atau array) yang dibidik. Default semua tokoh di scene. |
-| `move` | `push` (maju pelan, default medium/close), `pull`, `orbit` (memutar sedikit, default wide), `pan`, `static`. |
+| `move` | `push` (maju pelan, default medium/close), `pull`, `orbit` (memutar sedikit, default wide), `pan`, `zoom` (punch-in cepat di awal shot), `static`. |
+| `goyang` | Kamera tangan (goyang halus). Default menyala di shot selain `wide`; `false` mematikan, `'kuat'` lebih goyang (kejar-kejaran, kaget). |
 | `angle` | Sudut kamera dalam derajat (0 = depan, 30 = dari kanan, -30 = dari kiri). |
-| `high` | Ketinggian kamera dalam derajat (default 9 untuk wide, 4 lainnya). |
+| `high` | Ketinggian kamera dalam derajat (default 9 untuk wide, 4 lainnya). Angka kecil (0–2) = low angle, tokoh terlihat lebih "megah". |
 | `chars` | Tokoh di scene ini (lihat bawah). |
 | `fx` | `confetti`, `hati`, `bintang`, `hujan`, `burung` (kawanan burung terbang melintas di langit), `kupu` (kupu-kupu beterbangan di sekitar tokoh), atau array. |
+| `benda` | Benda di set: `[{ jenis, p: [x, y, z], r: [derajat x, y, z], warna, in, out }]`. `jenis` sama dengan `pegang`. `in`/`out` = kapan muncul/hilang (mis. benda diletakkan di detik 1,2). |
+| `nama` | Label nama tokoh (kotak kecil di kiri, di atas area subtitle): `'Yusuf'` atau `{ teks, ket, warna }`. Pakai di shot pertama tiap tokoh muncul. |
 | `title`, `subtitle` | Kartu judul (teks besar meletup + label warna aksen). |
 | `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
 | `cahaya` | Efek cahaya (look `halus`, satu atau array): `bocor` (light leak hangat bergerak di sudut), `sinar` (sinar matahari dari pojok atas), `bokeh` (bulatan cahaya melayang), `kilat` (kilatan putih di awal scene, untuk potongan yang jatuh di ketukan). |
@@ -89,7 +92,10 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `to`, `go` | Jalan ke titik/`[x, z]` lain; `go: [mulai, selesai]` detik (default sepanjang tampil). Langkah kaki ikut jarak. |
 | `then` | Aksi setelah sampai (default `idle`). |
 | `in`, `out` | Kapan muncul/hilang (detik dalam scene). |
-| `action` | `idle` (napas), `walk`, `run`, `wave`, `point`, `cheer`, `jump`, `think`, `shock`, `sad`, `dance`, `nod`, `shake` (geleng), `facepalm`, `sit`, `sit-talk` (duduk sambil gerak tangan). Aksi apa pun di titik duduk tetap duduk. |
+| `action` | `idle` (napas), `walk`, `run`, `wave`, `point`, `cheer`, `jump`, `think`, `shock`, `sad`, `dance`, `nod`, `shake` (geleng), `facepalm`, `hold` (lihat benda di tangan), `give` (menyodorkan benda), `fold` (dua tangan mengerjakan sesuatu di depan), `shy` (malu, tangan di depan), `peek` (ngintip, badan miring), `look` (celingak-celinguk), `sit`, `sit-talk` (duduk sambil gerak tangan). Aksi apa pun di titik duduk tetap duduk. |
+| `do` | Akting di dalam satu shot: `[[detik, aksi, mood?, lihat?], ...]` atau `[{ t, aksi, mood, lihat, pegang }, ...]`. Tiap langkah hanya mengubah yang ditulis; pose berganti halus (0,3 dtk). Contoh: `do: [[0.6, 'shy', 'malu'], [1.4, 'wave', 'senang']]`. |
+| `lihat` | Arah kepala (tanpa memutar badan): nama tokoh, `'kamera'`, atau derajat. |
+| `pegang` | Benda di tangan kanan: `hp`, `kertas`, `surat`, `burung` (burung kertas), `bunga`, `payung`, `tas` (ransel di punggung). `warnaBenda` di `cast` mengganti warnanya. |
 | `talk` | `true` atau `[[mulai, selesai], ...]`: mulut bergerak. Dengan VO, besar-kecil mulut mengikuti keras-pelan suara. **Kalau dua tokoh ngobrol di satu scene, beri rentang waktu masing-masing** supaya tidak bicara bersamaan. |
 | `mood` | Ekspresi: `biasa`, `senang`, `sedih`, `marah`, `kaget`, `malu`. |
 | `face` | `kamera`, `kiri`, `kanan`, `belakang`, derajat, atau nama tokoh lain. Default: arah jalan, lawan bicara terdekat (tiga perempat), atau kamera. |

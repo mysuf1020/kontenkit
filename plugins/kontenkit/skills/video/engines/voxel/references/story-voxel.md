@@ -16,6 +16,8 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render 
 | `sign` | Teks default di papan/poster set (papan tulis kelas, poster kamar, neon studio). |
 | `cast` | Tokoh (lihat bawah). |
 | `voice`, `music` | Path audio (atau lewat `--voice` / `--music`). |
+| `musicVolume` | Volume musik 0–1 (default 0,2 kalau ada VO, 0,6 tanpa VO; pakai 1 untuk video gaya MV). |
+| `film` | `false` mematikan lapisan film (look `halus`): glow lembut, warna lebih hidup, vignette, dan blur atas-bawah di shot medium/close. Default menyala. |
 | `scenes` | Daftar scene, diputar berurutan. |
 
 ## Tokoh (`cast`)
@@ -72,6 +74,8 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `fx` | `confetti`, `hati`, `bintang`, `hujan`, `burung` (kawanan burung terbang melintas di langit), `kupu` (kupu-kupu beterbangan di sekitar tokoh), atau array. |
 | `title`, `subtitle` | Kartu judul (teks besar meletup + label warna aksen). |
 | `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
+| `cahaya` | Efek cahaya (look `halus`, satu atau array): `bocor` (light leak hangat bergerak di sudut), `sinar` (sinar matahari dari pojok atas), `bokeh` (bulatan cahaya melayang), `kilat` (kilatan putih di awal scene, untuk potongan yang jatuh di ketukan). |
+| `fokus` | `false` mematikan blur atas-bawah di scene ini. |
 | `cut` | `true` = masuk tanpa fade (potongan keras). |
 | `fadeIn`, `fadeOut` | Default 0,25 / 0,2 dtk. |
 

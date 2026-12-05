@@ -1,11 +1,11 @@
 ---
 name: voice
-description: Mengubah naskah voice-over (VO) berbahasa Indonesia (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah, fantasi — genre apa pun) jadi file audio narasi (.wav/.mp3) — user cukup menempel Script Voice Over bertag ekspresi (<calm>, <whispering>, <gasp>, <short pause>, dst.) atau memberi file .md hasil skill script. User memilih caranya: rekam suara sendiri (HP/mic), Google AI Studio Generate Speech (gratis, satu take atau per potongan), Gemini API otomatis, atau ElevenLabs. Apa pun sumbernya, audionya dirapikan (volume seragam, hening dipotong) dan diberi subtitle .srt yang sinkron lewat whisper, siap dipasang ke skill video. Bisa memakai 30 suara bawaan Gemini, suara user sendiri (voice replication, Gemini API paid tier), atau suara ElevenLabs (`--engine elevenlabs`, termasuk file banyak karakter lewat `cast`). Gunakan setiap kali user minta voice over, VO, narasi suara, TTS, "suarain naskah ini", "bikin audionya", "jadiin mp3", atau ingin memakai suaranya sendiri untuk narasi konten.
+description: Mengubah naskah voice-over (VO) berbahasa Indonesia (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah, fantasi — genre apa pun) jadi file audio narasi (.wav/.mp3) — user cukup menempel Script Voice Over bertag ekspresi (<calm>, <whispering>, <gasp>, <short pause>, dst.) atau memberi file .md hasil skill script. User memilih caranya: rekam suara sendiri (HP/mic), Google AI Studio Generate Speech (gratis, satu take atau per potongan), Gemini API otomatis, atau ElevenLabs, lalu (opsional) diubah ke suara model RVC yang user latih sendiri di Applio lokal (tanpa API key, tanpa kuota). Apa pun sumbernya, audionya dirapikan (volume seragam, hening dipotong) dan diberi subtitle .srt yang sinkron lewat whisper, siap dipasang ke skill video. Bisa memakai 30 suara bawaan Gemini, suara user sendiri (voice replication, Gemini API paid tier), atau suara ElevenLabs (`--engine elevenlabs`, termasuk file banyak karakter lewat `cast`). Gunakan setiap kali user minta voice over, VO, narasi suara, TTS, "suarain naskah ini", "bikin audionya", "jadiin mp3", atau ingin memakai suaranya sendiri untuk narasi konten, termasuk "pakai Applio", "pakai model RVC gua", "ubah ke suara yusuf/amel".
 ---
 
 # voice (kontenkit)
 
-Naskah VO masuk, file audio narasi keluar. Skrip `scripts/tts.mjs` membaca tag ekspresi, memecah naskah per emosi, menyisipkan jeda dengan durasi pasti, dan menggabungkan semuanya jadi satu file plus subtitle `.srt`. Ada tiga mode:
+Naskah VO masuk, file audio narasi keluar. Skrip `scripts/tts.mjs` membaca tag ekspresi, memecah naskah per emosi, menyisipkan jeda dengan durasi pasti, dan menggabungkan semuanya jadi satu file plus subtitle `.srt`. Ada beberapa mode:
 
 | Mode | Kapan | Butuh |
 |---|---|---|
@@ -14,8 +14,9 @@ Naskah VO masuk, file audio narasi keluar. Skrip `scripts/tts.mjs` membaca tag e
 | **Potongan** | User mau mengulang bagian tertentu saja, atau satu take terlalu panjang untuk AI Studio. | Node 18+, ffmpeg |
 | **Otomatis (API)** | User minta langsung jadi tanpa copy-paste, atau sudah punya `GEMINI_API_KEY` dan memintanya. | Node 18+, `GEMINI_API_KEY`, ffmpeg untuk mp3 |
 | **ElevenLabs** | User langganan ElevenLabs dan minta VO dari sana (suara lebih banyak, bisa clone suara sendiri). | Node 18+, `ELEVENLABS_API_KEY` |
+| **+ Applio lokal (RVC)** | Lapisan tambahan di atas mode mana pun: take dari AI Studio, rekaman, atau API diubah ke suara model yang user latih di Applio (mis. `yusuf`, `amel`). Gratis, jalan di GPU PC user. | Applio terpasang (default `D:Applio`), model jadi (`.pth` + `.index`), Node 18+ |
 
-Tidak ada mode bawaan: kalau user belum menyebut caranya, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia) berisi keempat cara di atas plus satu kalimat untung-ruginya (gratis/berbayar, berapa langkah manual). Kalau user bilang terserah, pakai satu take. Baca `references/suara-gemini.md` kalau user bertanya soal pilihan suara, kuota/biaya, atau ingin memakai suaranya sendiri.
+Tidak ada mode bawaan: kalau user belum menyebut caranya, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia) berisi cara-cara di atas plus satu kalimat untung-ruginya (gratis/berbayar, berapa langkah manual). Kalau user bilang terserah, pakai satu take. Baca `references/suara-gemini.md` kalau user bertanya soal pilihan suara, kuota/biaya, atau ingin memakai suaranya sendiri.
 
 ## Mode rekam sendiri
 
@@ -132,6 +133,30 @@ Format tag mengikuti skill `script`, jadi naskah dari sana bisa langsung dipakai
 | Tag lain di tengah kalimat | Dibuang dengan peringatan, supaya tidak terbaca sebagai kata. |
 
 Baris berurutan dengan emosi yang sama digabung jadi satu request supaya intonasinya menyambung dan kuota hemat. Tiap pergantian emosi = request baru, sesuai saran dokumentasi Gemini ("split the script into separate turns with distinct style values").
+
+## Applio lokal (RVC): ubah ke suara model sendiri
+
+Applio mengubah warna suara sebuah take jadi suara model RVC, tapi intonasi, tempo, dan emosinya tetap dari take aslinya. Jadi alurnya: buat take dulu (mode satu take / rekam sendiri / API), ubah suaranya, baru rapikan + subtitle.
+
+1. **Lihat model yang ada:**
+   ```bash
+   node "<skill>/scripts/applio.mjs" list
+   ```
+   Folder Applio dicari dari `--applio`, env `APPLIO_DIR`, lalu `D:Applio`, `C:Applio`, `~/Applio`. Model = `logs/<nama>/` berisi `<nama>_<epoch>e_<step>s.pth` + `.index`. Checkpoint `D_*.pth` / `G_*.pth` belum bisa dipakai; kalau model yang diminta belum jadi (masih training), bilang ke user dan tawarkan pakai model lain atau tunggu.
+2. **Ubah suara take:**
+   ```bash
+   node "<skill>/scripts/applio.mjs" convert voice/<slug>.wav --model yusuf --pitch 1 --out voice/<slug>-yusuf.wav
+   ```
+   - `--pitch` (semitone): suara sumber sejenis kelamin dengan model 0 sampai +2; sumber cowok → model cewek ±+12; sumber cewek → model cowok ±-12. Untuk take Gemini `Enceladus`: `yusuf` +1, `amel` +12.
+   - `--epoch` memilih bobot tertentu (default epoch terbesar). Kalau suara terdengar aneh/serak, coba epoch lebih kecil (mis. 100–150) atau `--index-rate 0.3`.
+   - `--protect` (default 0,33) menjaga konsonan dan napas; turunkan kalau ada desis.
+   - Applio selalu memakai GPU. Kalau Applio sedang training model lain, konversi tetap bisa jalan tapi lebih lambat; kalau error kehabisan memori GPU, tunggu training selesai.
+3. **Rapikan + subtitle** dari hasil konversi, sama seperti mode satu take: `node "<skill>/scripts/tts.mjs" align naskah.md voice/<slug>-yusuf.wav --out voice/<slug>.vo.wav`.
+4. **Cek dengar** 2–3 bagian (awal, tengah, puncak) sebelum lanjut ke video: kalau ada bagian robot/serak, ulangi dengan epoch atau pitch lain.
+
+Dialog dua tokoh (mis. Yusuf dan Amel): buat take per tokoh (mode `cast` atau dua take AI Studio), ubah masing-masing dengan modelnya, lalu gabungkan.
+
+Hanya pakai model dari suara user sendiri atau orang yang sudah setuju suaranya dipakai. Jangan melatih atau memakai model suara artis, YouTuber, atau orang lain tanpa izin pemiliknya.
 
 ## Suara sendiri (voice replication)
 

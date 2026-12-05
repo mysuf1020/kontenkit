@@ -31,7 +31,7 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
 1. **Pahami permintaan.** Cerita/tema, format (`short` 9:16 default, `yt` 16:9), durasi, tokoh.
 2. **Naskah + VO.** Skill `script`, lalu skill `voice` untuk audio + `.srt`. Tanpa VO juga bisa: tulis `caption` per scene.
 3. **Tokoh (`cast`).** Satu entri per tokoh: kulit, rambut/jilbab, warna baju, motif, celana, aksesori (lihat `story-voxel.md`). Tanyakan ke user ciri tokoh kalau penting (mis. pakai jilbab, berkacamata); selebihnya pilih warna yang kontras antar tokoh supaya mudah dibedakan.
-4. **Storyboard dulu (wajib).** Sebelum menulis story, tulis daftar shot di `script/<slug>-storyboard.md`: nomor, durasi, set, jenis shot, akting di dalam shot, benda. Aturannya:
+4. **Storyboard dulu (wajib).** Sebelum menulis story, tulis daftar shot di `script/<slug>-storyboard.md`: nomor, durasi, set, jenis shot, akting di dalam shot, benda (format dan resep MV dengan lagu: `../../references/storyboard.md`). Aturannya:
    - satu shot 1–3 dtk (MV: ½ atau 1 bar lagu, potongan jatuh di ketukan); jarang yang lebih dari 4 dtk kecuali shot pembuka/penutup wide;
    - selang-seling ukuran shot: wide → close → OTS → insert benda → medium, jangan 3 shot sama berturut-turut;
    - tiap shot punya satu perubahan kecil (aksi atau ekspresi berganti lewat `do`, kepala nengok lewat `lihat`, benda dipindah) supaya tokoh tidak terlihat beku;

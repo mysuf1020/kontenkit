@@ -5,6 +5,8 @@ description: Menyiapkan aset gambar untuk video kontenkit — latar 9:16 / 16:9,
 
 # gambar (kontenkit)
 
+> **Folder skill ini hanya untuk dibaca.** Jangan mengubah, menambah, atau menghapus file di dalam folder skill/plugin kontenkit (kode mesin, renderer, referensi, SKILL.md), dan jangan commit ke repo kontenkit, kecuali user **secara eksplisit** meminta mengubah kontenkit itu sendiri ("tambahin fitur X ke kontenkit", "update skill-nya"). Permintaan konten (video, maskot, logo, branding, banner, foto profil) **bukan** izin mengubah skill, walaupun hasilnya butuh tampilan yang belum ada. Kalau fitur yang ada tidak cukup: kerjakan dengan pilihan yang ada, atau salin bagian yang perlu ke folder kerja proyek user lalu ubah salinannya, dan tawarkan fiturnya ke user sebagai usulan untuk kontenkit.
+
 Tahap aset dalam alur kontenkit (**script → voice → gambar → video**). Skill ini mengubah daftar aset yang dibutuhkan cerita (latar, karakter, props, momen) jadi file yang siap dipakai skill `video`.
 
 ## Pilih sumber aset

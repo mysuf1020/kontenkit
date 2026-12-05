@@ -5,6 +5,8 @@ description: Merakit video pendek atau episode berbahasa Indonesia jadi MP4 siap
 
 # video (kontenkit)
 
+> **Folder skill ini hanya untuk dibaca.** Jangan mengubah, menambah, atau menghapus file di dalam folder skill/plugin kontenkit (kode mesin, renderer, referensi, SKILL.md), dan jangan commit ke repo kontenkit, kecuali user **secara eksplisit** meminta mengubah kontenkit itu sendiri ("tambahin fitur X ke kontenkit", "update skill-nya"). Permintaan konten (video, maskot, logo, branding, banner, foto profil) **bukan** izin mengubah skill, walaupun hasilnya butuh tampilan yang belum ada. Kalau fitur yang ada tidak cukup: kerjakan dengan pilihan yang ada, atau salin bagian yang perlu ke folder kerja proyek user lalu ubah salinannya, dan tawarkan fiturnya ke user sebagai usulan untuk kontenkit.
+
 Tahap terakhir alur kontenkit (**script → voice → gambar → video**): naskah, audio VO + `.srt`, dan aset gambar dirakit jadi MP4. Skill ini tidak punya gaya bawaan: mesin, gaya, dan pilihan edit **dipilih user**.
 
 ## 1. Kumpulkan bahan
@@ -67,7 +69,7 @@ Aturan yang berlaku di semua mesin:
 - Maksimal satu kejutan besar (jumpscare, impact, punchline zoom, twist) per video, di puncak.
 - Sebelum render final, cek still close-up **resolusi penuh** (bukan `--draft`, bukan contact sheet kecil) dan perbaiki di mesin kalau tokoh terlihat "pecah": garis di sudut, celah sambungan, wajah seperti tempelan, atau efek yang menutupi wajah. Langkahnya ada di `PANDUAN.md` tiap mesin.
 - Ukuran karakter wajar terhadap latar (mesin voxel sudah berskala benar dari kode) (orang ±80% tinggi pintu, lebih tinggi dari motor dan meja di dekatnya), kaki napak lantai, dua orang yang ngobrol saling hadap. Skala datang dari `bg.json` per latar, yang dibaca mesin puppet dan parallax: kalibrasi sekali dengan `engines/puppet/scripts/bg-calib.mjs`, **jangan menebak angka**, dan jangan render final selama renderer masih memberi peringatan "no bg.json scale".
-- Kalau mesin error karena story salah (`unknown bg`, `unknown puppet`), perbaiki story-nya. Ubah kode mesin hanya kalau user minta fitur baru, lalu uji dengan stills.
+- Kalau mesin error karena story salah (`unknown bg`, `unknown puppet`), perbaiki story-nya. Ubah kode mesin hanya kalau user secara eksplisit minta fitur baru untuk kontenkit (lihat aturan folder skill di atas), lalu uji dengan stills.
 - Konten: tanpa gore eksplisit, tanpa bunuh diri, tanpa nama orang nyata sebagai korban, tanpa meniru karakter/franchise yang ada, jangan klaim fiksi sebagai berita nyata.
 
 ## 4. Cek sebelum bilang selesai

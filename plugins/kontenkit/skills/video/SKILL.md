@@ -60,6 +60,7 @@ Gaya horor (grade horror, hantu, jumpscare, dengung) hanya untuk cerita yang mem
 Baca `PANDUAN.md` mesin yang dipilih **sebelum** menulis file story/cerita, lalu ikuti alurnya (prasyarat, story, cek stills, render). Di panduan mesin, `<skill-dir>` berarti folder mesin itu. Folder skrip yang butuh `npm install`: `engines/puppet/scripts`, `engines/puppet/remotion`, `engines/parallax/renderer`, `engines/voxel/renderer`.
 
 Aturan yang berlaku di semua mesin:
+- **Pikir sebagai sutradara kelas maestro.** Sebelum storyboard, baca `references/sutradara.md`: rencana sutradara (rasa satu kata, shot ikonik, alat maestro, bentuk suara), teknik visual Hitchcock sampai Bong Joon-ho dalam bahasa mesin kontenkit, ritme editing, desain suara, kemasan cover, dan cek sutradara sebelum render final.
 - **Storyboard dulu** sebelum menulis story: daftar shot 1–3 dtk dengan ukuran shot selang-seling dan satu perubahan akting/benda per shot, disimpan di `script/<slug>-storyboard.md`. Format, aturan, dan resep video gaya MV dengan lagu (potongan di ketukan) ada di `references/storyboard.md`.
 - Isi tiap adegan harus menunjukkan apa yang sedang diucapkan VO saat itu (siapa yang bicara, benda atau sosok yang disebut).
 - Durasi scene mengikuti waktu `.srt`; total video ≥ akhir baris terakhir + ±1,5 dtk.
@@ -75,4 +76,6 @@ Aturan yang berlaku di semua mesin:
 2. Ambil frame di tengah beberapa scene dan di tengah satu baris subtitle (`ffmpeg -ss <t> -i <file> -frames:v 1 cek.png`), lalu lihat gambarnya: karakter kelihatan, teks terbaca dan tidak menabrak karakter, watermark sesuai pilihan.
 3. Puncak volume ≤ 0 dB (`volumedetect`).
 
-Laporkan ke user: path MP4 (dan versi HP), durasi, mesin dan pilihan yang dipakai, aset yang masih memakai pengganti, dan apa yang belum dicek (mis. audio belum didengar langsung).
+4. Jalankan **cek sutradara** di `references/sutradara.md` bagian 7. Kalau ada detik yang membosankan, perbaiki sebelum melapor.
+
+Laporkan ke user: path MP4, detik yang disarankan jadi cover, (dan versi HP), durasi, mesin dan pilihan yang dipakai, aset yang masih memakai pengganti, dan apa yang belum dicek (mis. audio belum didengar langsung).

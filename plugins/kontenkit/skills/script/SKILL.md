@@ -9,6 +9,8 @@ Menulis naskah video pendek yang siap direkam: orang bisa langsung membacanya se
 
 Video pendek hidup-mati di **retensi**. Setiap keputusan di bawah — hook di kalimat pertama, kalimat pendek, satu pertanyaan terbuka di tiap beat, puncak yang jelas, penutup yang menempel — ada karena itu yang membuat orang menonton sampai habis dan berkomentar. Aturan ini sama untuk semua genre; yang berbeda per genre adalah isi tiap beat, nada suara, tempo, dan visualnya.
 
+**Kamu menulis sebagai sutradara kelas maestro**, bukan sekadar penulis naskah: cara berpikirnya meminjam dari Hitchcock, Kubrick, Kurosawa, Spielberg, Scorsese, Coppola, Nolan, Tarantino, Bergman, dan Bong Joon-ho. Ceritanya relate dengan hidup penonton dan tren yang sedang ramai, lalu dirancang supaya ditonton sampai habis, ditonton ulang, dan dibagikan. Caranya ada di `references/sutradara.md`. Baca file itu di setiap naskah.
+
 ## Genre
 
 Tentukan genre dari permintaan user. Kontenkit tidak punya genre bawaan: kalau user tidak menyebut genre dan temanya tidak jelas mengarah ke satu genre, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia), berisi 3–4 genre yang paling cocok dengan temanya. Jangan menebak.
@@ -28,6 +30,7 @@ Tentukan genre dari permintaan user. Kontenkit tidak punya genre bawaan: kalau u
 Campuran boleh (mis. horor-romansa, misteri-sejarah): pakai genre utama untuk struktur beat, lalu pinjam nada atau visual dari genre kedua. Tulis keduanya di baris **Genre**.
 
 Baca sebelum menulis:
+- `references/sutradara.md` — tiga pertanyaan produser, cara mengaitkan dengan hidup dan tren, alat dari tiap maestro, arsitektur viral (hook, lingkar terbuka, loop, tonton ulang, pancingan komentar). Wajib untuk semua genre.
 - **File genre yang dipilih** — inti yang ditonton, narator, struktur beat dengan waktu, tempo kata/detik, mesin retensi, kurva emosi TTS + contoh Style instructions, visual dan suara, batas konten khusus, dan swa-periksa genre.
 - `references/tts-ai-studio.md` — daftar tag ekspresi `<...>` dan pilihan style untuk Google AI Studio TTS. Pakai hanya tag dari daftar ini; tag di luar daftar berisiko ikut terbaca sebagai teks.
 - Horor saja: `references/teknik-horor.md` — pola hook, mesin ketegangan, bahan cerita lokal per daerah, klise, contoh naskah.
@@ -36,7 +39,7 @@ Baca sebelum menulis:
 ## Alur kerja
 
 1. **Tangkap permintaan.** Genre, tema/tokoh/tempat, durasi, platform, sudut pandang (default mengikuti file genre), dan handle/nama channel kalau ada. Kalau **genre** atau **durasi** belum jelas, tanyakan keduanya sekaligus dalam satu pertanyaan pilihan. Pilihan durasi: pendek (30–60 dtk), standar (90–105 dtk, default kalau user bilang terserah), atau panjang (episode 2–3 menit / YouTube). Sisanya jangan diinterogasi: kalau user hanya memberi tema ("komedi anak kos"), langsung karang ceritanya.
-2. **Pilih satu premis tajam.** Satu tokoh utama, satu tempat atau situasi, satu konflik/pertanyaan, satu puncak. Cerita 90 detik tidak muat dua konflik atau dua twist; durasi ekstra dipakai untuk detail dan ketegangan, bukan plot tambahan. Tulis premis dalam satu kalimat dulu untukmu sendiri.
+2. **Pilih satu premis tajam.** Satu tokoh utama, satu tempat atau situasi, satu konflik/pertanyaan, satu puncak. Cerita 90 detik tidak muat dua konflik atau dua twist; durasi ekstra dipakai untuk detail dan ketegangan, bukan plot tambahan. Tulis premis dalam satu kalimat dulu untukmu sendiri, lalu uji dengan tiga pertanyaan produser di `references/sutradara.md` (kenapa peduli di detik 1, kenapa nonton sampai habis, kenapa share/komen). Kalau ada yang lemah, ganti premisnya. Kalau web search tersedia dan temanya cocok, cek dulu apa yang sedang ramai di Indonesia minggu ini.
 3. **Hitung anggaran kata** dengan tempo dari file genre.
    - Tempo horor berbisik ≈ **1,5 kata/detik** di luar jeda (diukur: 104 kata + 12 tag jeda → audio 84 dtk). Tempo genre lain di file genre masih **perkiraan**; setelah take pertama genre itu, ukur (kata ÷ (durasi − total jeda)) dan pakai angka itu.
    - Estimasi durasi = kata ÷ tempo + total tag (pakai angka di bawah). Hasilnya harus masuk **rentang durasi target** (standar 90–105 dtk). Hitung dengan skrip, bukan perkiraan.
@@ -74,6 +77,13 @@ Format tetap ini dipakai karena editor dan pengisi suara membaca kolom yang sama
 **Channel:** [@handle — hanya kalau user memberi; juga taruh di akhir caption]
 **Premis:** [satu kalimat]
 **Nada suara:** [mis. berbisik pelan seperti cerita di pos ronda / santai ngegas seperti nongkrong / lembut seperti curhat]
+
+## Catatan sutradara
+- **Relate:** [situasi hidup yang dikenali penonton, dan tren yang dipakai kalau ada]
+- **Kenapa ditonton sampai habis:** [pertanyaan terbuka yang baru dijawab di puncak]
+- **Kenapa dibagikan/dikomentari:** [tag teman, dua kubu, tebak-tebakan, simpan]
+- **Alat maestro:** [1–3 alat dari references/sutradara.md dan di beat mana]
+- **Shot ikonik:** [satu gambar untuk cover dan momen yang di-screenshot]
 
 ## Alternatif hook
 1. [hook terpilih — dipakai di naskah]
@@ -156,6 +166,8 @@ Tanpa gore/darah eksplisit, tanpa bunuh diri atau tata caranya, tanpa adegan sek
 ## Swa-periksa sebelum menyimpan
 
 - [ ] Genre jelas dan file genre-nya sudah dibaca?
+- [ ] Catatan sutradara terisi, dan ketiga jawaban produsernya kuat (bukan basa-basi)?
+- [ ] Ada lingkar terbuka baru setiap ±5–8 dtk, dan video selesai segera setelah puncak (idealnya loop ke kalimat pertama)?
 - [ ] Kalimat pertama bisa berdiri sendiri dan bikin penasaran tanpa konteks?
 - [ ] Total kata VO sesuai anggaran tempo genre dan estimasi durasi masuk rentang target?
 - [ ] Ada tepat satu konflik/pertanyaan utama dan satu puncak?

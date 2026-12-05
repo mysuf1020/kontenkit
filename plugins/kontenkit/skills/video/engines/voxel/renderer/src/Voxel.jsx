@@ -123,8 +123,8 @@ const Camera = ({ sc, chars, t, aspect }) => {
   }
   if (shot === 'titik' && sc.titik) {
     // close-up of any point in the set (an object on a bench, a door...)
-    const [px, py, pz] = sc.titik, d = lerp(1.9, 1.6, kk), az = (sc.angle || 0) * RAD;
-    return finish(px + Math.sin(az) * d, py + 0.5, pz + Math.cos(az) * d, px, py, pz);
+    const [px, py, pz] = sc.titik, j = sc.jarak || 1, d = lerp(1.9, 1.6, kk) * j, az = (sc.angle || 0) * RAD;
+    return finish(px + Math.sin(az) * d, py + 0.5 * j, pz + Math.cos(az) * d, px, py, pz);
   }
   const on = sc.on ? (Array.isArray(sc.on) ? sc.on : [sc.on]) : null;
   const pick = on ? chars.filter((ch) => on.includes(ch.c.name)) : chars;
@@ -223,19 +223,22 @@ const Stage = ({ sc, story, env, fromFrame }) => {
   const L = LIGHT[time] || LIGHT.siang;
   const chars = resolveChars(sc, set, story.cast || {}, t);
   const gf = fromFrame + frame;
-  const sky = SKY[time];
+  const sky = set.sky || SKY[time];
+  // fog: per set (hutan is thick), `kabut` 0..1 on a scene pulls it closer
+  const [fogC, fogN, fogF] = set.fog || [sky, 45, 120];
+  const kab = clamp(sc.kabut ?? 0);
   const halus = (story.look || 'halus') !== 'piksel';
   return (
     <>
       <color attach="background" args={[set.outdoor ? sky : '#111216']} />
-      {set.outdoor && <fog attach="fog" args={[sky, 45, 120]} />}
+      {set.outdoor && <fog attach="fog" args={[fogC, fogN * (1 - kab * 0.7), fogF * (1 - kab * 0.6)]} />}
       <hemisphereLight args={[L.hemi[0], L.hemi[1], L.hemi[2] * (halus ? 1.25 : 1)]} />
       <directionalLight color={L.sun[0]} intensity={L.sun[1]} position={L.sun[2]} castShadow
         shadow-mapSize-width={halus ? 4096 : 2048} shadow-mapSize-height={halus ? 4096 : 2048} shadow-bias={halus ? -0.0008 : -0.0004} shadow-normalBias={halus ? 0.06 : 0} shadow-radius={halus ? 6 : 1}
         shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
       <directionalLight color="#ffffff" intensity={L.fill} position={[0, 4, 12]} />
       {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
-      {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color })}
+      {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color, moving: sc.jalan !== false })}
       {chars.map((ch, i) => {
         const others = chars.filter((o) => o !== ch);
         let rotY = 0;
@@ -276,9 +279,12 @@ const Stage = ({ sc, story, env, fromFrame }) => {
         const blink = (gf + Math.floor(seed * 13)) % 107 < 4;
         return <Char key={ch.c.name + i} def={ch.def} x={ch.x} z={ch.z} rotY={rotY} P={P} mood={ch.mood} mouth={mouth} blink={blink} seat={ch.seat ?? 0.7} prop={ch.prop} propColor={ch.c.warnaBenda ?? ch.def.warnaBenda} />;
       })}
-      {(sc.benda || []).filter((b) => t >= (b.in || 0) && t < (b.out ?? Infinity)).map((b, i) => (
-        <group key={'bd' + i} position={b.p} rotation={(b.r || [0, 0, 0]).map((v) => v * RAD)}><Prop type={b.jenis} color={b.warna} /></group>
-      ))}
+      {(sc.benda || []).filter((b) => t >= (b.in || 0) && t < (b.out ?? Infinity)).map((b, i) => {
+        // `ke` + `go: [mulai, selesai]`: the object moves (a truck driving past)
+        const [s0, s1] = b.go || [0, sc.dur], k = b.ke ? clamp((t - s0) / Math.max(0.01, s1 - s0)) : 0;
+        const p = b.ke ? b.p.map((v, j) => lerp(v, b.ke[j], k)) : b.p;
+        return <group key={'bd' + i} position={p} rotation={(b.r || [0, 0, 0]).map((v) => v * RAD)}><Prop type={b.jenis} color={b.warna} /></group>;
+      })}
       {(Array.isArray(sc.fx) ? sc.fx : sc.fx ? [sc.fx] : []).map((type) => <Fx key={type} type={type} t={t} />)}
       <Camera sc={sc} chars={chars} t={t} aspect={width / height} />
     </>
@@ -398,13 +404,16 @@ const Film = ({ sc, story, t, W, H }) => {
     }
     layers.push(<AbsoluteFill key="bokeh" style={{ mixBlendMode: 'screen', filter: `blur(${3 * u}px)` }}>{dots}</AbsoluteFill>);
   }
-  // vignette
-  layers.push(<AbsoluteFill key="vig" style={{ background: 'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,20,0.42) 100%)' }} />);
+  // vignette (much heavier in the horror grade)
+  const horor = (sc.grade || story.grade) === 'horor';
+  layers.push(<AbsoluteFill key="vig" style={{ background: horor ? 'radial-gradient(ellipse 75% 65% at 50% 46%, rgba(0,0,0,0) 40%, rgba(2,4,10,0.85) 100%)' : 'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,20,0.42) 100%)' }} />);
   // flash on the cut (land a scene change on the beat)
   if (fx.includes('kilat') && t < 0.3) layers.push(<AbsoluteFill key="kilat" style={{ background: '#fff', opacity: (1 - t / 0.3) * 0.75 }} />);
   return <>{layers}</>;
 };
 
+// colour grade of the 3D layer: cerah (default, toy colours) or horor (cold, desaturated, darker)
+const GRADE = { cerah: 'saturate(1.22) contrast(1.06)', horor: 'saturate(0.62) contrast(1.14) brightness(0.97) hue-rotate(-10deg)' };
 const SceneView = ({ sc, story, env, from, hideCaption }) => {
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
@@ -415,7 +424,7 @@ const SceneView = ({ sc, story, env, from, hideCaption }) => {
   const fout = sc.nextCut ? 1 : clamp((sc.dur - t) / (sc.fadeOut ?? 0.2));
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ opacity: Math.min(fin, fout), filter: halus && story.film !== false ? 'saturate(1.22) contrast(1.06)' : undefined }}>
+      <AbsoluteFill style={{ opacity: Math.min(fin, fout), filter: halus && story.film !== false ? (GRADE[sc.grade || story.grade] || GRADE.cerah) : undefined }}>
         <ThreeCanvas width={W} height={H} shadows={halus ? 'soft' : true} flat={!halus} gl={{ antialias: true, toneMapping: halus ? THREE.AgXToneMapping : THREE.NoToneMapping, toneMappingExposure: halus ? 1.35 : 1 }} camera={{ fov: 40, position: [0, 3, 14] }}>
           <Stage sc={sc} story={story} env={env} fromFrame={from} />
         </ThreeCanvas>

@@ -17,6 +17,7 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render 
 | `cast` | Tokoh (lihat bawah). |
 | `voice`, `music` | Path audio (atau lewat `--voice` / `--music`). |
 | `musicVolume` | Volume musik 0–1 (default 0,2 kalau ada VO, 0,6 tanpa VO; pakai 1 untuk video gaya MV). |
+| `grade` | Warna film: `'cerah'` (default, warna mainan) atau `'horor'` (dingin, pudar, lebih gelap, vignette pekat). Bisa juga per scene. |
 | `film` | `false` mematikan lapisan film (look `halus`): glow lembut, warna lebih hidup, vignette, dan blur atas-bawah di shot medium/close. Default menyala. |
 | `scenes` | Daftar scene, diputar berurutan. |
 
@@ -40,6 +41,7 @@ cast: {
 | `sleeve` | `pendek` (default) atau `panjang`. |
 | `pants`, `skirt`, `shoes` | Warna celana; `skirt` = rok dengan warna itu (kaki jadi warna kulit); warna sepatu. |
 | `extra` | Daftar: `kacamata`, `kumis`, `peci`, `topi` (warna lewat `hat`). |
+| `hantu` | `true` = sosok hantu: tembus pandang, pucat kebiruan, mata cekung gelap dengan titik putih, mulut terbuka, tanpa bayangan. Pakai kulit pucat (mis. `'#b8c0c6'`) dan baju kusam. |
 | `scale` | Default 1. 0,8 untuk anak kecil. Jangan diubah untuk orang dewasa. |
 
 ## Set dan titik
@@ -54,6 +56,8 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `jalan` | trotoar, jalan aspal, 4 rumah, tiang listrik, motor, lampu jalan | `tengah`, `kiri`, `kanan`, `pintu1`, `pintu2`, `motor` (duduk di motor) |
 | `kota` | trotoar kota, jalan raya, deretan gedung tinggi (jendela menyala kalau `malam`), papan neon (`sign`), halte, mobil, lampu jalan, pot pohon; malam ada bulan dan bintang | `tengah`, `kiri`, `kanan`, `jauh`, `halte` (duduk di bangku halte) |
 | `studio` | podcast: panel akustik, neon (`sign`), meja, 3 mic, 3 kursi | `kursi1`–`kursi3` (duduk di balik meja), `tengah` |
+| `hutan` | jalan aspal menembus hutan gelap berkabut (horor), satu lampu jalan tua yang berkedip, papan jalan hijau (`sign`, default `ALAS ROBAN`), bulan pucat | `tengah`, `kiri`, `kanan` (di aspal), `pinggir` (bawah lampu, di seberang jalan), `dekat`, `jauh` (di antara pohon) |
+| `truk` | kabin truk malam dilihat dari depan: bangku sopir + penumpang, dasbor menyala hijau, setir, pengharum gantung; di jendela belakang hutan dan marka jalan bergerak menjauh (`jalan: false` = truk berhenti) | `sopir`, `penumpang`, `tengah` (semua duduk) |
 | `kosong` | lantai + dinding polos warna `color` | `tengah`, `kiri`, `kanan` |
 
 `time: 'malam'` menyalakan lampu kamar/jalan dan membuat jendela gelap; `sore` memberi cahaya jingga dari samping.
@@ -74,7 +78,10 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `high` | Ketinggian kamera dalam derajat (default 9 untuk wide, 4 lainnya). Angka kecil (0–2) = low angle, tokoh terlihat lebih "megah". |
 | `chars` | Tokoh di scene ini (lihat bawah). |
 | `fx` | `confetti`, `hati`, `bintang`, `hujan`, `burung` (kawanan burung terbang melintas di langit), `kupu` (kupu-kupu beterbangan di sekitar tokoh), atau array. |
-| `benda` | Benda di set: `[{ jenis, p: [x, y, z], r: [derajat x, y, z], warna, in, out }]`. `jenis` sama dengan `pegang`. `in`/`out` = kapan muncul/hilang (mis. benda diletakkan di detik 1,2). |
+| `benda` | Benda di set: `[{ jenis, p: [x, y, z], r: [derajat x, y, z], warna, in, out, ke, go }]`. `jenis` sama dengan `pegang`, plus `truk` (truk ukuran asli, menghadap +x, lampu depan menyala). `in`/`out` = kapan muncul/hilang; `ke: [x, y, z]` + `go: [mulai, selesai]` = benda bergerak (mis. truk lewat: `p: [-16, 0, -1.6], ke: [12, 0, -1.6]`). |
+| `kabut` | 0–1: kabut makin tebal (set luar ruang). |
+| `jarak` | Pengali jarak kamera shot `titik` (default 1; 3–4 untuk papan/benda besar). |
+| `jalan` | Set `truk`: `false` = pemandangan di jendela berhenti. |
 | `nama` | Label nama tokoh (kotak kecil di kiri, di atas area subtitle): `'Yusuf'` atau `{ teks, ket, warna }`. Pakai di shot pertama tiap tokoh muncul. |
 | `title`, `subtitle` | Kartu judul (teks besar meletup + label warna aksen). |
 | `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
@@ -92,7 +99,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `to`, `go` | Jalan ke titik/`[x, z]` lain; `go: [mulai, selesai]` detik (default sepanjang tampil). Langkah kaki ikut jarak. |
 | `then` | Aksi setelah sampai (default `idle`). |
 | `in`, `out` | Kapan muncul/hilang (detik dalam scene). |
-| `action` | `idle` (napas), `walk`, `run`, `wave`, `point`, `cheer`, `jump`, `think`, `shock`, `sad`, `dance`, `nod`, `shake` (geleng), `facepalm`, `hold` (lihat benda di tangan), `give` (menyodorkan benda), `fold` (dua tangan mengerjakan sesuatu di depan), `shy` (malu, tangan di depan), `peek` (ngintip, badan miring), `look` (celingak-celinguk), `sit`, `sit-talk` (duduk sambil gerak tangan). Aksi apa pun di titik duduk tetap duduk. |
+| `action` | `idle` (napas), `walk`, `run`, `wave`, `point`, `cheer`, `jump`, `think`, `shock`, `sad`, `dance`, `nod`, `shake` (geleng), `facepalm`, `hold` (lihat benda di tangan), `give` (menyodorkan benda), `fold` (dua tangan mengerjakan sesuatu di depan), `shy` (malu, tangan di depan), `peek` (ngintip, badan miring), `look` (celingak-celinguk), `drive` (duduk menyetir, pakai di set `truk`), `tremble` (gemetar ketakutan), `diam` (diam total tanpa napas, kepala sedikit menunduk — untuk hantu), `lambai` (melambai pelan ke samping — hantu di pinggir jalan), `sit`, `sit-talk` (duduk sambil gerak tangan). Aksi apa pun di titik duduk tetap duduk. |
 | `do` | Akting di dalam satu shot: `[[detik, aksi, mood?, lihat?], ...]` atau `[{ t, aksi, mood, lihat, pegang }, ...]`. Tiap langkah hanya mengubah yang ditulis; pose berganti halus (0,3 dtk). Contoh: `do: [[0.6, 'shy', 'malu'], [1.4, 'wave', 'senang']]`. |
 | `lihat` | Arah kepala (tanpa memutar badan): nama tokoh, `'kamera'`, atau derajat. |
 | `pegang` | Benda di tangan kanan: `hp`, `kertas`, `surat`, `burung` (burung kertas), `bunga`, `payung`, `tas` (ransel di punggung). `warnaBenda` di `cast` mengganti warnanya. |

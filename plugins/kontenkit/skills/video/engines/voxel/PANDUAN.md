@@ -2,7 +2,7 @@
 
 Panduan mesin ini dibaca lewat skill `video` (kontenkit). Di sini `<skill-dir>` berarti folder mesin ini, `video/engines/voxel`. Pilihan yang ditanyakan ke user (format, subtitle, musik, watermark) ada di `../../SKILL.md`.
 
-Mesin ini membuat video 3D bergaya kotak-kotak (voxel): tokoh berkepala kubus, set (kamar, kelas, taman, jalan, studio podcast) yang semuanya tersusun dari balok, kamera yang bergerak pelan, dan subtitle besar yang muncul per kata. **Tidak butuh aset gambar sama sekali**: tokoh dan set dibangun dari kode, jadi tahap `gambar` dilewati. Cocok untuk komedi, storytime, edukasi/fakta, slice of life, dan konten anak.
+Mesin ini membuat video 3D bergaya kotak-kotak (voxel): tokoh berkepala kubus, set (kamar, kelas, taman, jalan, kota, hutan malam, kabin truk, studio podcast) yang semuanya tersusun dari balok, kamera yang bergerak pelan, dan subtitle besar yang muncul per kata. **Tidak butuh aset gambar sama sekali**: tokoh dan set dibangun dari kode, jadi tahap `gambar` dilewati. Cocok untuk komedi, storytime, edukasi/fakta, slice of life, konten anak, video gaya MV, dan horor (`grade: 'horor'`).
 
 Ada dua tampilan (field `look` di story):
 - `halus` (default): balok bersudut bulat seperti mainan, wajah kartun digambar halus (mata oval berkilau, alis tipis, pipi merona), permukaan resolusi tinggi, pewarnaan film (AgX), dan bayangan lembut. Pakai ini kalau user minta "HD", "nggak kayak Minecraft", atau gaya animasi kotak-kotak yang rapi.
@@ -49,6 +49,12 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
    ```
    `--draft` = setengah resolusi untuk cek alur.
 8. **Verifikasi** sesuai bagian 4 di `../../SKILL.md` (ffprobe, 2–3 frame termasuk satu di tengah subtitle, volume).
+
+**Video horor:** `grade: 'horor'`, set `hutan` / `truk` (atau set lain di `time: 'malam'`), tokoh `hantu: true` dengan aksi `diam` / `lambai`, `kabut`, dan jumpscare sekali di puncak (`shot: 'close'` ke hantu + `move: 'zoom'` + `goyang: 'kuat'` + `cahaya: ['kilat']`). Tampilkan hantu samar dan jauh dulu, makin dekat tiap shot. Mesin ini tidak punya efek suara bawaan, jadi buat backsound dengung + dentuman di detik jumpscare dengan ffmpeg lalu pasang sebagai `music` (`musicVolume` ±0,7):
+```bash
+ffmpeg -f lavfi -i "anoisesrc=color=brown:amplitude=0.5:duration=<DUR>" -f lavfi -i "aevalsrc='0.10*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.13*t))+if(between(t,<JS>,<JS>+2),0.9*sin(2*PI*48*t)*exp(-(t-<JS>)*2.5),0):s=48000:d=<DUR>'" -filter_complex "[0]lowpass=f=180,volume=0.6[n];[n][1]amix=inputs=2:normalize=0,loudnorm=I=-26:TP=-2[a]" -map "[a]" -ac 2 <slug>-bed.wav
+```
+(`<DUR>` = durasi video, `<JS>` = detik jumpscare.)
 
 ## Wajib: cek close-up resolusi penuh sebelum render final
 

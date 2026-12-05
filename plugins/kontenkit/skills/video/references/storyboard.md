@@ -2,6 +2,8 @@
 
 Video terasa "hidup" kalau tiap beberapa detik ada yang berubah: ukuran shot, arah kamera, aksi tokoh, atau benda yang dipindah. Storyboard memaksa itu dirancang dulu, bukan ditebak saat menulis story. **Tulis storyboard sebelum file story**, simpan di `script/<slug>-storyboard.md`, dan tunjukkan ringkasannya ke user kalau ceritanya baru.
 
+Storyboard ditulis oleh sutradara, bukan juru catat shot: tulis **rencana sutradara** di atas tabel (rasa satu kata, shot ikonik, alat maestro, bentuk suara) dan rancang shot ikoniknya lebih dulu. Lihat `sutradara.md` di folder ini.
+
 ## Format
 
 ```markdown
@@ -9,6 +11,7 @@ Video terasa "hidup" kalau tiap beberapa detik ada yang berubah: ukuran shot, ar
 
 <sumber waktu: baris .srt VO, atau tempo lagu: BPM, 1 bar = 4 × 60/BPM dtk>
 <premis satu kalimat>
+Rasa: <satu kata> · Shot ikonik: #<n> · Alat maestro: <1–3 + shot> · Suara: <hening di #.., hentakan di #..>
 
 | # | Durasi | Set | Shot | Isi / akting | Benda |
 |---|---|---|---|---|---|

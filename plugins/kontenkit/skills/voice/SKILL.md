@@ -18,6 +18,15 @@ Naskah VO masuk, file audio narasi keluar. Skrip `scripts/tts.mjs` membaca tag e
 
 Tidak ada mode bawaan: kalau user belum menyebut caranya, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia) berisi cara-cara di atas plus satu kalimat untung-ruginya (gratis/berbayar, berapa langkah manual). Kalau user bilang terserah, pakai satu take. Baca `references/suara-gemini.md` kalau user bertanya soal pilihan suara, kuota/biaya, atau ingin memakai suaranya sendiri.
 
+## Arahan sutradara untuk suara
+
+VO adalah separuh film. Sebelum membuat audio, dengarkan naskahnya seperti sutradara yang mengarahkan aktor:
+- **Satu persona yang dipercaya:** suaranya harus terdengar seperti orang sungguhan yang ada di cerita itu (sopir di warung kopi, anak kos yang curhat), bukan penyiar. Pilih suara dan logat yang cocok dengan persona itu.
+- **Kurva, bukan datar:** mulai tenang, naik di eskalasi, dan paling pelan atau paling tajam di puncak. Kalau take terdengar sama dari awal sampai akhir, ubah tag atau Style instructions lalu ulangi.
+- **Hening yang disengaja:** jeda sebelum puncak dibiarkan benar-benar kosong. Jangan dipotong oleh perapian hening otomatis.
+- **Kata kunci terdengar jelas:** angka, nama tempat, dan punchline harus terdengar bersih. Cek dengan whisper, dan dengarkan sendiri bagian yang meragukan.
+- **Dengar sebagai penonton:** di detik berapa suaranya membosankan atau terdengar seperti robot? Perbaiki baris itu saja (cache membuat pengulangan murah).
+
 ## Mode rekam sendiri
 
 1. **Siapkan teks baca.** Ambil kolom Voice-over dari tabel naskah (tanpa tag), satu kalimat per baris, dan tunjukkan ke user di chat atau simpan sebagai `<slug>-baca.md`. Sarankan: rekam satu take di ruangan sepi, HP 15–20 cm dari mulut; kalau salah baca, diam 2 detik lalu ulang kalimat itu.

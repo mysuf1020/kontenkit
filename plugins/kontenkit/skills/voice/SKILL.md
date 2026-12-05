@@ -1,6 +1,6 @@
 ---
 name: voice
-description: Mengubah naskah voice-over (VO) berbahasa Indonesia (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah, fantasi — genre apa pun) jadi file audio narasi (.wav/.mp3) — user cukup menempel Script Voice Over bertag ekspresi (<calm>, <whispering>, <gasp>, <short pause>, dst.) atau memberi file .md hasil skill script. Mode satu take (default, gratis tanpa API key): user menempel seluruh naskah ke Google AI Studio Generate Speech, lalu satu file audionya dirapikan (volume seragam, hening dipotong) dan diberi subtitle .srt yang sinkron lewat whisper; mode potongan memecah naskah jadi bagian siap tempel lalu menggabungkannya; mode otomatis me-render langsung lewat Gemini API. Hasilnya siap dipasang ke video lewat `anim --voice`. Bisa memakai 30 suara bawaan Gemini, suara user sendiri (voice replication, Gemini API paid tier), atau suara ElevenLabs (`--engine elevenlabs`, termasuk file banyak karakter lewat `cast`). Gunakan setiap kali user minta voice over, VO, narasi suara, TTS, "suarain naskah ini", "bikin audionya", "jadiin mp3", atau ingin memakai suaranya sendiri untuk narasi konten.
+description: Mengubah naskah voice-over (VO) berbahasa Indonesia (horor, misteri, komedi, romansa, drama, motivasi, fakta, sejarah, fantasi — genre apa pun) jadi file audio narasi (.wav/.mp3) — user cukup menempel Script Voice Over bertag ekspresi (<calm>, <whispering>, <gasp>, <short pause>, dst.) atau memberi file .md hasil skill script. User memilih caranya: rekam suara sendiri (HP/mic), Google AI Studio Generate Speech (gratis, satu take atau per potongan), Gemini API otomatis, atau ElevenLabs. Apa pun sumbernya, audionya dirapikan (volume seragam, hening dipotong) dan diberi subtitle .srt yang sinkron lewat whisper, siap dipasang ke skill video. Bisa memakai 30 suara bawaan Gemini, suara user sendiri (voice replication, Gemini API paid tier), atau suara ElevenLabs (`--engine elevenlabs`, termasuk file banyak karakter lewat `cast`). Gunakan setiap kali user minta voice over, VO, narasi suara, TTS, "suarain naskah ini", "bikin audionya", "jadiin mp3", atau ingin memakai suaranya sendiri untuk narasi konten.
 ---
 
 # voice (kontenkit)
@@ -9,12 +9,20 @@ Naskah VO masuk, file audio narasi keluar. Skrip `scripts/tts.mjs` membaca tag e
 
 | Mode | Kapan | Butuh |
 |---|---|---|
-| **Satu take** (default) | User menempel seluruh Script Voice Over + Style instructions dari naskah ke Google AI Studio sekaligus, lalu memberi satu file audio. Paling sedikit langkah untuk user. | Node 18+, ffmpeg; model whisper untuk subtitle presisi |
+| **Rekam sendiri** | User membaca naskahnya sendiri pakai HP atau mic. Paling natural, tanpa kuota. | Node 18+, ffmpeg; model whisper untuk subtitle presisi |
+| **Satu take** | User menempel seluruh Script Voice Over + Style instructions dari naskah ke Google AI Studio sekaligus, lalu memberi satu file audio. Paling sedikit langkah untuk user. | Node 18+, ffmpeg; model whisper untuk subtitle presisi |
 | **Potongan** | User mau mengulang bagian tertentu saja, atau satu take terlalu panjang untuk AI Studio. | Node 18+, ffmpeg |
 | **Otomatis (API)** | User minta langsung jadi tanpa copy-paste, atau sudah punya `GEMINI_API_KEY` dan memintanya. | Node 18+, `GEMINI_API_KEY`, ffmpeg untuk mp3 |
 | **ElevenLabs** | User langganan ElevenLabs dan minta VO dari sana (suara lebih banyak, bisa clone suara sendiri). | Node 18+, `ELEVENLABS_API_KEY` |
 
-Pakai mode satu take kecuali user meminta potongan, API, atau ElevenLabs. Baca `references/suara-gemini.md` kalau user bertanya soal pilihan suara, kuota/biaya, atau ingin memakai suaranya sendiri.
+Tidak ada mode bawaan: kalau user belum menyebut caranya, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia) berisi keempat cara di atas plus satu kalimat untung-ruginya (gratis/berbayar, berapa langkah manual). Kalau user bilang terserah, pakai satu take. Baca `references/suara-gemini.md` kalau user bertanya soal pilihan suara, kuota/biaya, atau ingin memakai suaranya sendiri.
+
+## Mode rekam sendiri
+
+1. **Siapkan teks baca.** Ambil kolom Voice-over dari tabel naskah (tanpa tag), satu kalimat per baris, dan tunjukkan ke user di chat atau simpan sebagai `<slug>-baca.md`. Sarankan: rekam satu take di ruangan sepi, HP 15–20 cm dari mulut; kalau salah baca, diam 2 detik lalu ulang kalimat itu.
+2. **User simpan rekamannya** (m4a/mp3/wav, apa pun yang dibaca ffmpeg) dan memberi path-nya.
+3. **Buang retake dulu** kalau user bilang ada kalimat yang diulang: cari detik mulai-selesainya (tanya user, atau transkrip dengan filter whisper ffmpeg), lalu potong take yang salah dengan ffmpeg sebelum dirapikan. Take asli jangan ditimpa.
+4. **Rapikan + subtitle**, sama dengan mode satu take: `node "<skill>/scripts/tts.mjs" align naskah.md rekaman.m4a`. Kalau user berimprovisasi, teks subtitle tetap dari naskah; ubah naskahnya dulu supaya subtitle cocok dengan yang diucapkan.
 
 ## Mode satu take (Google AI Studio, gratis)
 
@@ -76,7 +84,7 @@ Batas: whisper base sering salah dengar suara berbisik, jadi kata yang sangat pe
      Speak like ...
      ```
    - Jangan menulis ulang kata-kata naskah user. Yang boleh kamu lakukan hanya memperbaiki tag yang salah ketik dan memindahkan jeda ke baris sendiri.
-2. **Pilih suara.** Default `Enceladus` (berdesah/breathy, cocok untuk cerita horor yang dibisikkan). Untuk genre lain (lihat baris **Genre** di file naskah), pakai "Saran suara per genre" di `references/suara-gemini.md`. Kalau user menyebut gender/karakter narator, pilih dari tabel di file itu dan sebutkan pilihanmu. Kalau user sudah punya ID suara sendiri (`voice_...`), pakai itu.
+2. **Pilih suara.** Lihat baris **Genre** di file naskah dan "Saran suara per genre" di `references/suara-gemini.md`, lalu tawarkan 2–3 suara yang cocok ke user (sebut karakter suaranya) dan biarkan user memilih. Kalau user bilang terserah, pakai saran pertama untuk genre itu. Kalau user sudah punya ID suara sendiri (`voice_...`), pakai itu.
 3. **Dry run dulu** untuk melihat pembagian segmen dan peringatan tag tanpa memakai kuota:
    ```bash
    node "<skill>/scripts/tts.mjs" naskah.md --dry-run
@@ -89,7 +97,7 @@ Batas: whisper base sering salah dengar suara berbisik, jadi kata yang sangat pe
    Opsi: `--out x.wav|x.mp3` (default `<nama>.vo.wav`), `--voice`, `--style "..."` (menimpa style dari file), `--model` (default `gemini-3.8-flash-tts`; `gemini-3.8-flash-lite-tts` lebih hemat), `--gap 0.2` (jeda antar-segmen tanpa tag jeda, detik), `--no-cache`.
    Jalankan di background kalau naskah panjang: tiap segmen satu request, dan skrip otomatis menunggu lalu mencoba lagi saat kena batas kuota (HTTP 429).
    Selain audio, skrip selalu menulis **subtitle `.srt`** bernama sama di sebelahnya (`narasi.mp3` → `narasi.srt`): tag dan suara napas dibuang, tiap baris naskah dipecah jadi potongan ≤7 kata. Awal-akhir tiap segmen diukur dari audio aslinya; pembagian waktu antar-baris di dalam satu segmen (baris berurutan dengan emosi sama) diperkirakan dari panjang teks. SRT ini bisa diedit tangan, dan juga bisa diunggah langsung sebagai subtitle ke YouTube/TikTok.
-5. **Laporkan** path audio dan SRT, durasi, suara yang dipakai, dan jumlah segmen. Tawarkan langkah lanjut: pasang ke video dengan skill `anim` (`--voice narasi.mp3` — SRT di sebelahnya otomatis jadi subtitle), atau ganti suara/style kalau hasilnya kurang pas.
+5. **Laporkan** path audio dan SRT, durasi, suara yang dipakai, dan jumlah segmen. Tawarkan langkah lanjut: rakit videonya dengan skill `video` (SRT di sebelah audio otomatis jadi subtitle), atau ganti suara/style kalau hasilnya kurang pas.
 
 Kalau render gagal di tengah, segmen yang sudah jadi tersimpan di `.vo-cache/` di samping file output — jalankan ulang perintah yang sama dan hanya segmen yang belum jadi yang diminta ulang. Mengubah satu baris naskah juga hanya me-render ulang baris itu.
 

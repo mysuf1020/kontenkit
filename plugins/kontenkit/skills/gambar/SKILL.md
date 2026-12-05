@@ -1,48 +1,75 @@
 ---
 name: gambar
-description: Generate gambar sendiri di komputer user (lokal, tanpa API key, tanpa biaya) untuk aset video kontenkit — latar 9:16 / 16:9 (kafe, kelas, kamar, jalan, hutan, dll.) gaya ilustrasi atau anime, karakter badan utuh yang latarnya dihapus jadi hijau/transparan, ekspresi wajah dari karakter yang sama, dan puppet siap pakai untuk skill anim — lewat ComfyUI + SDXL (GPU NVIDIA ≥6 GB). Use when the user wants Claude to make the images/backgrounds/characters itself instead of generating them in Gemini, asks for "generate gambar", "bikinin latar", "bikin karakter", "aset otomatis", "tanpa Gemini", or when an anim/anime video needs assets the user does not have.
+description: Menyiapkan aset gambar untuk video kontenkit — latar 9:16 / 16:9, karakter (puppet dengan ekspresi dan gerak mulut), benda close-up (props), ilustrasi momen, lapisan parallax, dan gambar awal shot klip AI — dengan cara yang user pilih — pakai gambar/foto milik user sendiri (dipotong, latar dihapus), prompt siap tempel untuk Gemini / Nano Banana / Flow yang user generate sendiri, atau generate lokal di komputer user lewat ComfyUI + SDXL (tanpa API key, GPU NVIDIA ≥6 GB). Use when the user needs images, backgrounds, characters, props, or "aset" for a video, asks for "bikinin latar", "bikin karakter", "prompt Gemini buat aset", "generate gambar", "hapus background", "potong karakter", or when the video skill needs assets the user does not have yet.
 ---
 
 # gambar (kontenkit)
 
-Membuat aset gambar langsung di komputer user dengan ComfyUI (server lokal di `http://127.0.0.1:8188`) dan model SDXL. Tidak ada API key dan tidak ada biaya per gambar; yang dibutuhkan GPU NVIDIA dengan VRAM ≥6 GB dan ±20 GB ruang disk.
+Tahap aset dalam alur kontenkit (**script → voice → gambar → video**). Skill ini mengubah daftar aset yang dibutuhkan cerita (latar, karakter, props, momen) jadi file yang siap dipakai skill `video`.
 
-Hasilnya dipakai skill `anim` (latar + puppet) dan `anime` (latar, lapisan, karakter). Kualitasnya di bawah Gemini, terutama konsistensi wajah antar gambar; karena itu karakter dibuat dari **satu badan** dan semua ekspresinya digambar ulang hanya di area kepala gambar yang sama.
+## Pilih sumber aset
 
-Base directory skill ini berisi `scripts/gen.mjs` (generate, img2img, inpaint, hapus latar) dan `references/setup.md` (pasang ComfyUI + model). Script puppet otomatis ada di skill anim: `../anim/scripts/gen-puppet.mjs`.
+Kalau user belum menyebut caranya, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia). Boleh dicampur per aset (mis. latar dari Gemini, props dari foto sendiri).
 
-## Sebelum mulai
+| Pilihan | Cocok kalau | Kualitas | Kerja user |
+|---|---|---|---|
+| **Aset sendiri** | user sudah punya gambar/foto/karakter dari proyek lain | sesuai asetnya | kirim file |
+| **Prompt Gemini** (Nano Banana / Flow) | mau hasil paling bagus dan tokoh paling konsisten | terbaik, bisa sheet pose lengkap (jalan, lari, duduk) | generate + download tiap gambar |
+| **Generate lokal** (ComfyUI + SDXL) | punya GPU NVIDIA ≥6 GB, mau otomatis tanpa biaya | di bawah Gemini, wajah kurang konsisten, tanpa sheet pose | hampir nol setelah terpasang |
+
+Dari daftar aset, tandai yang **sudah ada** (cari dulu di folder kerja user) supaya user tidak membuat ulang.
+
+## Aset sendiri
+
+- Latar: PNG/JPG; skill `video` menskalakan dan memotongnya sendiri. Untuk 9:16 pilih gambar tegak.
+- Karakter / props yang latarnya tidak polos: hapus latarnya (lihat "Hapus latar" di bawah), lalu ikuti format puppet di `../video/engines/puppet/references/puppets.md` (karakter) atau bagian "Props" di `../video/engines/puppet/references/story-schema.md` (benda).
+- Jangan pakai gambar yang jelas milik orang lain (karakter franchise, foto artis, logo merek) kecuali user menyatakan punya haknya.
+
+## Prompt Gemini
+
+`references/prompt-gemini.md` berisi kunci gaya, template prompt sheet karakter (green screen, figur terpisah, satu baris), latar, lapisan parallax, dan momen, beserta cek hasil dan kalimat perbaikan.
+
+1. Tanyakan gaya visual kalau belum jelas (ilustrasi sinematik, anime, kartun 2D, 3D lucu, semi-realis) dan pakai **satu blok STYLE yang sama** untuk semua aset satu video/seri.
+2. Tulis `<slug>-prompt.md`: prompt yang sudah terisi lengkap untuk tiap aset yang belum ada, dikelompokkan (karakter, latar, props, momen), dengan nama file dan folder tujuan tiap gambar.
+3. **Berhenti dan serahkan ke user.** User mungkin membuka sesi dari HP: tampilkan prompt-nya di chat dalam blok kode, jangan hanya menyebut path file.
+4. Setelah user selesai: rename file dari HP (`IMG_xxxx`) sesuai daftar, potong sheet karakter (`puppet-cut.mjs`), props (`prop-cut.mjs`), dan lapisan (`layer-cut.mjs`) — semuanya di folder mesin skill `video` — lalu cek `_debug.png`.
+
+## Generate lokal (ComfyUI + SDXL)
+
+Server lokal di `http://127.0.0.1:8188`, tanpa API key dan tanpa biaya per gambar. Base directory skill ini berisi `scripts/gen.mjs` (generate, img2img, inpaint, hapus latar) dan `references/setup.md` (pasang ComfyUI + model). Script puppet otomatis ada di mesin puppet: `../video/engines/puppet/scripts/gen-puppet.mjs`.
+
+### Sebelum mulai
 
 1. Server tidak perlu dinyalakan manual: `gen.mjs` (dan `gen-puppet.mjs`) menyalakan ComfyUI portable sendiri kalau belum jalan (±10–20 dtk), lalu membiarkannya jalan untuk panggilan berikutnya. Folder dicari dari `--comfy-dir`, env `COMFY_DIR`, lalu `D:/kontenkit-ai`, `C:/kontenkit-ai`, `~/kontenkit-ai`. Server memakai memori GPU; matikan kalau user butuh GPU-nya untuk hal lain.
 2. Kalau ComfyUI atau modelnya belum terpasang, ikuti `references/setup.md`. Download ±16 GB: **minta izin user dulu** (sebut nama file, sumber, ukuran).
-3. Tidak punya GPU NVIDIA ≥6 GB → jangan pasang; pakai alur prompt Gemini manual yang ada di skill anim/anime.
+3. Tidak punya GPU NVIDIA ≥6 GB → jangan pasang; tawarkan pilihan Prompt Gemini.
 
-## Model
+### Model
 
 | `--model` | Isi | Cocok untuk | Waktu/gambar (RTX 3050 6 GB) |
 |---|---|---|---|
-| `sdxl` (default) | SDXL base + LoRA Lightning 8 langkah | latar ilustrasi/semi-realis skill anim, benda | ±25–55 dtk |
-| `anime` | Animagine XL 4.0, 25 langkah | semua aset skill anime; karakter (lebih patuh "badan utuh") | ±40–60 dtk |
+| `sdxl` (default) | SDXL base + LoRA Lightning 8 langkah | latar ilustrasi/semi-realis, benda, gambar awal klip | ±25–55 dtk |
+| `anime` | Animagine XL 4.0, 25 langkah | aset gaya anime; karakter (lebih patuh "badan utuh") | ±40–60 dtk |
 
 Model anime membaca **tag** (`1girl, solo, full body, hijab, white background, masterpiece, high score, great score, absurdres`); SDXL membaca **kalimat** bahasa Inggris. Jangan tulis nama tokoh/franchise atau gaya seniman sungguhan.
 
-## Latar
+### Latar
 
 ```bash
 node <skill-dir>/scripts/gen.mjs --model sdxl --size 9:16 --out <folder-aset>/bg/kafe-siang.png \
   --prompt "digital illustration of a cozy small Indonesian coffee shop interior in the afternoon, wooden tables and chairs, warm sunlight through the window, plants, empty, no people, detailed background art, vertical composition"
 ```
 
-- `--size 9:16` (832×1216) untuk anim/Shorts, `16:9` (1344×768) untuk anime YouTube. Engine menskalakan sendiri.
+- `--size 9:16` (832×1216) untuk Shorts/Reels/TikTok, `16:9` (1344×768) untuk YouTube. Skill `video` menskalakan sendiri.
 - Selalu tulis `empty, no people` (SDXL) atau `no humans, scenery` (anime): latar dengan orang tidak bisa dipakai.
 - Satu latar per lokasi + waktu (`kafe-siang`, `kafe-malam`). Untuk varian dari latar yang sama (malam, hujan), pakai img2img: `--init kafe-siang.png --denoise 0.45 --prompt "... at night, lamps on"`.
 - `--count 3` membuat 3 versi (seed berurutan); pilih yang paling bersih, buang sisanya.
-- Kalibrasi `bg.json` (horizon, person) tetap wajib untuk skill anim: jalankan `../anim/scripts/bg-calib.mjs <folder-latar>` dan sesuaikan angkanya sampai siluet 1,70 m cocok dengan perabot (`../anim/references/puppets.md` bagian 5).
+- Latar untuk mesin puppet perlu kalibrasi `bg.json` (horizon, person): jalankan `../video/engines/puppet/scripts/bg-calib.mjs <folder-latar>` dan sesuaikan angkanya sampai siluet 1,70 m cocok dengan perabot (`../video/engines/puppet/references/puppets.md` bagian 5).
 
-## Karakter (puppet untuk skill anim)
+### Karakter (puppet)
 
 ```bash
-node <anim-dir>/scripts/gen-puppet.mjs --name sari --model anime --tall 0.9 \
+node <video-dir>/engines/puppet/scripts/gen-puppet.mjs --name sari --model anime --tall 0.9 \
   --desc "1girl, indonesian young woman, light blue hijab, light brown skin, cream long sleeve blouse, long dark green skirt, white shoes" \
   --out <folder-proyek>/puppets
 ```
@@ -54,23 +81,23 @@ Alurnya otomatis: badan utuh di latar putih → latar dihapus (BiRefNet) jadi hi
 - `--base gambar.png` kalau user sudah punya gambar badan utuh (latar polos terang).
 - Cek `_debug.png` dan render `--stills` sebelum dipakai: wajah tiap ekspresi harus menempel di leher tanpa celah, dan karakter tidak terpotong (kalau terpotong, ganti `--seed`).
 
-**Batasan:** puppet ini satu badan dengan ekspresi, gerak mulut, napas, dan gerak geser saat `walk`. Tidak ada frame jalan/lari/pose gambar tangan; SDXL lokal tidak bisa menggambar sheet multi-figur yang konsisten. Kalau cerita butuh pose khusus (menunjuk, jongkok), generate gambar badan baru dengan pose itu lewat `gen-puppet.mjs` dengan nama lain (mis. `sari-jongkok`) dan `--desc` + `--seed` yang sama, lalu pakai sebagai karakter terpisah di scene itu. Wajahnya bisa sedikit beda; cek sebelum dipakai.
+**Batasan:** puppet ini satu badan dengan ekspresi, gerak mulut, napas, dan gerak geser saat `walk`. Tidak ada frame jalan/lari/pose gambar tangan; SDXL lokal tidak bisa menggambar sheet multi-figur yang konsisten. Kalau cerita butuh pose khusus (menunjuk, jongkok), generate gambar badan baru dengan pose itu lewat `gen-puppet.mjs` dengan nama lain (mis. `sari-jongkok`) dan `--desc` + `--seed` yang sama, lalu pakai sebagai karakter terpisah di scene itu. Wajahnya bisa sedikit beda; cek sebelum dipakai. Butuh pose lengkap → pilihan Prompt Gemini.
 
-## Hapus latar gambar apa pun
+### Gaya anime dan lapisan parallax
+
+Pakai `--model anime`. Latar 16:9 dengan tag `no humans, scenery, ... anime background art`. Lapisan parallax: generate latar, lalu objek depan (pohon, pagar) terpisah dengan `white background` dan potong pakai `--cut alpha`. MOOD per genre dari `references/prompt-gemini.md` diterjemahkan jadi tag (mis. romansa: `soft lighting, pastel colors, warm`).
+
+## Hapus latar
 
 ```bash
 node <skill-dir>/scripts/gen.mjs --cut-only foto.png --out foto-hijau.png        # di atas hijau #00FF00
 node <skill-dir>/scripts/gen.mjs --cut-only foto.png --out foto.png --cut alpha  # PNG transparan
 ```
 
-Berguna untuk props, karakter hasil Gemini yang latarnya tidak hijau polos, atau lapisan parallax skill anime (`--cut alpha`). Hanya PNG.
-
-## Untuk skill anime
-
-Pakai `--model anime`. Latar 16:9 dengan tag `no humans, scenery, ... anime background art`. Lapisan parallax: generate latar, lalu objek depan (pohon, pagar) terpisah dengan `white background` dan potong pakai `--cut alpha`. Karakter: `gen-puppet.mjs --model anime`, hasilnya sama formatnya dengan puppet skill anim. MOOD per genre dari `../anime/references/prompt-gemini.md` diterjemahkan jadi tag (mis. romansa: `soft lighting, pastel colors, warm`).
+Berguna untuk props, karakter yang latarnya tidak hijau polos, atau lapisan parallax (`--cut alpha`). Hanya PNG. Butuh ComfyUI lokal; tanpa itu, minta user menghapus latarnya di Gemini ("same image, on one flat solid pure green #00FF00 background").
 
 ## Aturan
 
-- Jangan generate wajah orang sungguhan (user, artis, tokoh publik) dari nama; untuk tokoh mirip user, pakai alur Gemini dengan foto.
+- Jangan generate wajah orang sungguhan (user, artis, tokoh publik) dari nama; untuk tokoh mirip user, pakai alur Gemini dengan foto milik user sendiri.
 - Tanpa gore eksplisit, tanpa konten seksual, tanpa logo/merek (tambahkan `logo` di `--neg` kalau muncul).
-- Laporkan ke user: file yang dibuat, model, seed, dan berapa lama.
+- Laporkan ke user: file yang dibuat atau masih ditunggu, sumbernya (sendiri / Gemini / lokal + model + seed), dan berapa lama.

@@ -1,6 +1,6 @@
 ---
 name: script
-description: Menulis naskah video pendek berbahasa Indonesia untuk TikTok, Reels, YouTube Shorts, dan YouTube (audio minimal 90 detik, target 90–105 detik) di berbagai genre — horor (default), misteri, komedi, romansa, drama/storytime plot twist, motivasi/kisah inspiratif, fakta unik/edukasi, sejarah & legenda, fantasi/aksi — berisi voice-over per beat dengan timestamp, teks layar, arahan visual/B-roll, cue SFX/musik, 3 alternatif hook, Script Voice Over bertag ekspresi siap tempel ke Google AI Studio TTS (Generate Speech) beserta Style instructions-nya, plus caption dan hashtag. Hasilnya file .md siap rekam. Gunakan skill ini setiap kali user minta naskah, script, cerita, storytime, atau ide konten untuk video pendek/sosmed, walaupun tidak menyebut "naskah" secara eksplisit (mis. "bikinin cerita pocong buat tiktok", "naskah komedi anak kos", "kisah cinta buat reels", "fakta unik tentang otak", "cerita rakyat Malin Kundang versi shorts"). Kalau user minta videonya langsung di-render jadi animasi MP4, pakai skill anim atau anime dari plugin kontenkit (naskah dari skill ini bisa jadi bahannya).
+description: Menulis naskah video pendek berbahasa Indonesia untuk TikTok, Reels, YouTube Shorts, dan YouTube (durasi dipilih user, standar 90–105 detik) di berbagai genre — horor, misteri, komedi, romansa, drama/storytime plot twist, motivasi/kisah inspiratif, fakta unik/edukasi, sejarah & legenda, fantasi/aksi — berisi voice-over per beat dengan timestamp, teks layar, arahan visual/B-roll, cue SFX/musik, 3 alternatif hook, Script Voice Over bertag ekspresi siap tempel ke Google AI Studio TTS (Generate Speech) beserta Style instructions-nya, plus caption dan hashtag. Hasilnya file .md siap rekam. Gunakan skill ini setiap kali user minta naskah, script, cerita, storytime, atau ide konten untuk video pendek/sosmed, walaupun tidak menyebut "naskah" secara eksplisit (mis. "bikinin cerita pocong buat tiktok", "naskah komedi anak kos", "kisah cinta buat reels", "fakta unik tentang otak", "cerita rakyat Malin Kundang versi shorts"). Kalau user minta videonya langsung jadi MP4, lanjut ke skill video dari plugin kontenkit (naskah dari skill ini jadi bahannya).
 ---
 
 # script (kontenkit)
@@ -11,7 +11,7 @@ Video pendek hidup-mati di **retensi**. Setiap keputusan di bawah — hook di ka
 
 ## Genre
 
-Tentukan genre dari permintaan user. Kalau user tidak menyebut genre dan temanya tidak jelas mengarah ke genre lain, pakai **horor** (genre bawaan kontenkit).
+Tentukan genre dari permintaan user. Kontenkit tidak punya genre bawaan: kalau user tidak menyebut genre dan temanya tidak jelas mengarah ke satu genre, **tanya** dengan pilihan (pakai tool pertanyaan pilihan ganda kalau tersedia), berisi 3–4 genre yang paling cocok dengan temanya. Jangan menebak.
 
 | Genre | File | Contoh permintaan |
 |---|---|---|
@@ -25,7 +25,7 @@ Tentukan genre dari permintaan user. Kalau user tidak menyebut genre dan temanya
 | Sejarah & legenda | `references/genre/sejarah.md` | asal-usul nama tempat, cerita rakyat, kerajaan Nusantara |
 | Fantasi / aksi | `references/genre/fantasi.md` | kekuatan tersembunyi, dunia lain, duel, cocok untuk anime |
 
-Campuran boleh (mis. horor-romansa seperti GEDUNG C, misteri-sejarah): pakai genre utama untuk struktur beat, lalu pinjam nada atau visual dari genre kedua. Tulis keduanya di baris **Genre**.
+Campuran boleh (mis. horor-romansa, misteri-sejarah): pakai genre utama untuk struktur beat, lalu pinjam nada atau visual dari genre kedua. Tulis keduanya di baris **Genre**.
 
 Baca sebelum menulis:
 - **File genre yang dipilih** — inti yang ditonton, narator, struktur beat dengan waktu, tempo kata/detik, mesin retensi, kurva emosi TTS + contoh Style instructions, visual dan suara, batas konten khusus, dan swa-periksa genre.
@@ -35,19 +35,19 @@ Baca sebelum menulis:
 
 ## Alur kerja
 
-1. **Tangkap permintaan.** Genre, tema/tokoh/tempat, durasi (**standar: audio VO minimal 90 detik**, target 90–105 detik; lebih pendek hanya kalau user minta eksplisit), platform, sudut pandang (default mengikuti file genre), dan handle/nama channel kalau ada. Kalau user hanya memberi tema ("komedi anak kos", "pocong di kos"), langsung karang ceritanya — jangan menginterogasi. Tanyakan hanya kalau ada yang benar-benar membuat naskah salah arah.
+1. **Tangkap permintaan.** Genre, tema/tokoh/tempat, durasi, platform, sudut pandang (default mengikuti file genre), dan handle/nama channel kalau ada. Kalau **genre** atau **durasi** belum jelas, tanyakan keduanya sekaligus dalam satu pertanyaan pilihan. Pilihan durasi: pendek (30–60 dtk), standar (90–105 dtk, default kalau user bilang terserah), atau panjang (episode 2–3 menit / YouTube). Sisanya jangan diinterogasi: kalau user hanya memberi tema ("komedi anak kos"), langsung karang ceritanya.
 2. **Pilih satu premis tajam.** Satu tokoh utama, satu tempat atau situasi, satu konflik/pertanyaan, satu puncak. Cerita 90 detik tidak muat dua konflik atau dua twist; durasi ekstra dipakai untuk detail dan ketegangan, bukan plot tambahan. Tulis premis dalam satu kalimat dulu untukmu sendiri.
 3. **Hitung anggaran kata** dengan tempo dari file genre.
    - Tempo horor berbisik ≈ **1,5 kata/detik** di luar jeda (diukur: 104 kata + 12 tag jeda → audio 84 dtk). Tempo genre lain di file genre masih **perkiraan**; setelah take pertama genre itu, ukur (kata ÷ (durasi − total jeda)) dan pakai angka itu.
-   - Estimasi durasi = kata ÷ tempo + total tag (pakai angka di bawah). Hasilnya harus **≥ 90 dtk** dan ≤ 105 dtk. Hitung dengan skrip, bukan perkiraan.
+   - Estimasi durasi = kata ÷ tempo + total tag (pakai angka di bawah). Hasilnya harus masuk **rentang durasi target** (standar 90–105 dtk). Hitung dengan skrip, bukan perkiraan.
    - Nilai tag untuk estimasi: `<short pause>` 0,5 dtk, `<medium pause>` 1 dtk, `<long pause>` 1,75 dtk, tag non-verbal (`<sigh>`, `<gasp>`, `<inhale>`, `<exhale>`, `<laugh>`, `<chuckle>`) 0,75 dtk. Tag emosi tidak menambah waktu.
-   - Kurang dari 90 dtk: tambah detail konkret, satu langkah eskalasi, atau jeda di puncak — jangan tambah konflik/twist kedua. Lebih dari 105 dtk: potong, jangan minta dibaca cepat.
+   - Kurang dari target: tambah detail konkret, satu langkah eskalasi, atau jeda di puncak — jangan tambah konflik/twist kedua. Lebih dari target: potong, jangan minta dibaca cepat.
    - Timestamp di struktur beat adalah panduan proporsi; tulis timestamp di tabel sesuai hasil estimasi naskahmu sendiri.
 4. **Tulis naskah** dengan struktur beat dari file genre, lalu bacakan dalam kepala dengan tempo genre itu. Kalimat yang tersandung dibaca, tulis ulang.
 5. **Swa-periksa** dengan daftar di bagian akhir plus swa-periksa genre, perbaiki, lalu **simpan file** `<slug>.md` di folder kerja (slug huruf kecil dengan tanda hubung, mis. `ketukan-jam-tiga.md`, `nasi-padang-grup-keluarga.md`). Kalau user minta beberapa naskah, satu file per naskah.
 6. **Laporkan** di chat: path file, genre, judul, hook terpilih, total kata dan estimasi durasi. Jangan tempel ulang seluruh naskah kecuali diminta — sudah ada di file.
 
-## Kerangka beat umum (±90 detik)
+## Kerangka beat umum (standar ±90 detik; skala sesuai durasi target)
 
 Semua file genre mengisi kerangka ini dengan nama dan isi beat-nya sendiri:
 
@@ -64,13 +64,13 @@ Hook tetap 0–5 dtk apa pun genrenya — itu batas perhatian penonton, bukan pr
 
 ## Format file (wajib ikuti)
 
-Format tetap ini dipakai karena editor dan pengisi suara membaca kolom yang sama setiap kali, dan skill `anim`/`anime` (kontenkit) bisa memakai kolom **Teks layar** langsung sebagai teks scene.
+Format tetap ini dipakai karena editor dan pengisi suara membaca kolom yang sama setiap kali, dan skill `video` (kontenkit) bisa memakai kolom **Teks layar** langsung sebagai teks scene.
 
 ```markdown
 # [Judul — maks 6 kata, bikin penasaran]
 
 **Genre:** [horor / misteri / komedi / ... ; campuran ditulis "horor + romansa"]
-**Durasi:** ±[estimasi, ≥90] dtk · **Kata VO:** [jumlah] · **Platform:** [yang diminta user; kalau tidak disebut, "TikTok/Reels/Shorts"]
+**Durasi:** ±[estimasi] dtk · **Kata VO:** [jumlah] · **Platform:** [yang diminta user; kalau tidak disebut, "TikTok/Reels/Shorts"]
 **Channel:** [@handle — hanya kalau user memberi; juga taruh di akhir caption]
 **Premis:** [satu kalimat]
 **Nada suara:** [mis. berbisik pelan seperti cerita di pos ronda / santai ngegas seperti nongkrong / lembut seperti curhat]
@@ -157,7 +157,7 @@ Tanpa gore/darah eksplisit, tanpa bunuh diri atau tata caranya, tanpa adegan sek
 
 - [ ] Genre jelas dan file genre-nya sudah dibaca?
 - [ ] Kalimat pertama bisa berdiri sendiri dan bikin penasaran tanpa konteks?
-- [ ] Total kata VO sesuai anggaran tempo genre dan estimasi durasi ≥ 90 dtk?
+- [ ] Total kata VO sesuai anggaran tempo genre dan estimasi durasi masuk rentang target?
 - [ ] Ada tepat satu konflik/pertanyaan utama dan satu puncak?
 - [ ] Puncak adalah baris VO terpendek (tidak menghitung bunyi seperti "Duk." — taruh bunyi di kolom Suara)?
 - [ ] Penutup menyeret penonton (peringatan/pertanyaan/callback/pelajaran/cliffhanger), bukan sekadar "dan begitulah ceritanya"?
@@ -173,8 +173,6 @@ Tanpa gore/darah eksplisit, tanpa bunuh diri atau tata caranya, tanpa adegan sek
 
 ## Lanjut ke video
 
-Kalau user ingin naskah ini jadi video, tawarkan:
-- skill `anim` (kontenkit) untuk video 9:16 Reels/TikTok/Shorts. Horor bisa langsung dengan latar dan hantu bawaan; genre lain memakai latar gambar dan karakter puppet dari aset user (lihat `references/genre-visual.md` di skill anim).
-- skill `anime` (kontenkit) untuk video bergaya anime 16:9 (YouTube) atau 9:16, cocok untuk semua genre, terutama romansa, fantasi/aksi, dan drama.
-
-Kolom Teks layar → teks scene (maks ±14 kata, sudah bertanda `*bintang*`), kolom Visual → pilihan latar/karakter, dan audio hasil Script Voice Over bisa dipasang dengan `--voice narasi.mp3` (atau .wav). Audio itu bisa dibuat otomatis dari file naskah ini dengan skill `voice` (kontenkit), tanpa menyalin manual ke Google AI Studio.
+Alur kontenkit: **script → voice → gambar → video**. Setelah naskah jadi, tawarkan langkah berikutnya dan biarkan user memilih:
+- skill `voice` untuk suara narasi (rekam sendiri, Google AI Studio, Gemini API, atau ElevenLabs);
+- skill `video` untuk merakit MP4 (mesin puppet 2D, parallax/anime, atau klip AI). Kolom Teks layar jadi teks scene, kolom Visual jadi daftar latar/karakter/aset yang dibutuhkan.

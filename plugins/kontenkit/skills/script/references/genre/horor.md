@@ -1,6 +1,6 @@
 # Genre: horor
 
-Cerita seram lokal: hantu, pantangan, tempat angker, kejadian yang nggak bisa dijelaskan. Ini genre bawaan kontenkit dan default kalau user nggak menyebut genre.
+Cerita seram lokal: hantu, pantangan, tempat angker, kejadian yang nggak bisa dijelaskan.
 
 Baca juga `../teknik-horor.md` (pola hook, mesin ketegangan, bahan cerita lokal per daerah, klise, contoh naskah). Untuk serial bernomor, `../serial-antologi.md`.
 

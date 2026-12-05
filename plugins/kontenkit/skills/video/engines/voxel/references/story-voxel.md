@@ -1,0 +1,100 @@
+# Story voxel
+
+File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render oleh `renderer/render.mjs`. Posisi dalam **unit dunia 3D**: 1 unit ≈ 0,64 m, sumbu `x` kiri–kanan, `z` dekat–jauh (makin negatif makin jauh dari kamera). Biasanya cukup memakai titik bernama (`at: 'kursi'`) sehingga tidak perlu angka.
+
+## Level story
+
+| Field | Isi |
+|---|---|
+| `format` | `'short'` = 1080×1920 (default) atau `'yt'` = 1920×1080. |
+| `fps` | Default 30. |
+| `time` | Waktu default semua scene: `siang` (default), `sore`, `malam`. |
+| `accent` | Warna kata `*bertanda*` di subtitle dan bayangan judul. Default `#ffd84a`. |
+| `handle` | Watermark pojok kanan atas, mis. `'@akunmu'`; kosongkan kalau user tidak mau. |
+| `subs` | `'kata'` (default: 1–3 kata muncul bergantian, kata yang sedang diucapkan meletup) atau `'baris'` (satu baris utuh). |
+| `sign` | Teks default di papan/poster set (papan tulis kelas, poster kamar, neon studio). |
+| `cast` | Tokoh (lihat bawah). |
+| `voice`, `music` | Path audio (atau lewat `--voice` / `--music`). |
+| `scenes` | Daftar scene, diputar berurutan. |
+
+## Tokoh (`cast`)
+
+```js
+cast: {
+  dimas:   { skin: 'sawo', hair: 'jabrik', hairColor: '#2b1d16', shirt: '#f2c14e', pants: '#3d5a99' },
+  sari:    { skin: 'terang', hair: 'jilbab', scarf: '#f49ac1', shirt: '#ffffff', pattern: 'hati', skirt: '#6f7fd6' },
+  pakbudi: { hair: 'pendek', hairColor: '#3a3a3a', shirt: '#cfe3f5', pattern: 'kemeja', sleeve: 'panjang', extra: ['kacamata', 'kumis'] },
+}
+```
+
+| Field | Pilihan |
+|---|---|
+| `skin` | `terang`, `sawo` (default), `gelap`, atau warna hex. |
+| `hair` | `pendek` (default), `poni`, `jabrik`, `panjang`, `kuncir`, `botak`, `jilbab`. |
+| `hairColor` | Warna rambut (default coklat tua). |
+| `scarf` | Warna jilbab (kalau `hair: 'jilbab'`). |
+| `shirt`, `pattern` | Warna baju; motif `polos` (default), `garis`, `kemeja` (kerah + kancing), `hati`. |
+| `sleeve` | `pendek` (default) atau `panjang`. |
+| `pants`, `skirt`, `shoes` | Warna celana; `skirt` = rok dengan warna itu (kaki jadi warna kulit); warna sepatu. |
+| `extra` | Daftar: `kacamata`, `kumis`, `peci`, `topi` (warna lewat `hat`). |
+| `scale` | Default 1. 0,8 untuk anak kecil. Jangan diubah untuk orang dewasa. |
+
+## Set dan titik
+
+Set bawaan (semua sudah berskala benar terhadap tokoh):
+
+| Set | Isi | Titik (`spots`) |
+|---|---|---|
+| `kamar` | kasur, meja belajar + laptop, bangku, jendela, pintu, poster (`sign`) | `tengah`, `pintu`, `jendela`, `kasur` (duduk), `kursi` (duduk) |
+| `kelas` | papan tulis (`sign`), meja guru, 3 bangku murid, pintu, jendela | `guru`, `papan`, `tengah`, `pintu`, `bangku1`–`bangku3` (duduk di balik meja, menghadap kamera) |
+| `taman` | jalan setapak, pohon, bangku taman, pagar, bunga, lampu, awan | `tengah`, `kiri`, `kanan`, `bangku` (duduk) |
+| `jalan` | trotoar, jalan aspal, 4 rumah, tiang listrik, motor, lampu jalan | `tengah`, `kiri`, `kanan`, `pintu1`, `pintu2`, `motor` (duduk di motor) |
+| `studio` | podcast: panel akustik, neon (`sign`), meja, 3 mic, 3 kursi | `kursi1`–`kursi3` (duduk di balik meja), `tengah` |
+| `kosong` | lantai + dinding polos warna `color` | `tengah`, `kiri`, `kanan` |
+
+`time: 'malam'` menyalakan lampu kamar/jalan dan membuat jendela gelap; `sore` memberi cahaya jingga dari samping.
+
+## Scene
+
+| Field | Isi |
+|---|---|
+| `dur` | **Wajib**, detik. |
+| `set` | Nama set (default `kosong`). |
+| `time` | `siang` / `sore` / `malam` (menimpa story). |
+| `sign`, `color` | Teks papan/poster/neon scene ini; warna set `kosong`. |
+| `shot` | `wide` (seluruh adegan), `medium` (tokoh dari lutut/badan ke atas, default kalau ada tokoh), `close` (wajah). |
+| `on` | Nama tokoh (atau array) yang dibidik. Default semua tokoh di scene. |
+| `move` | `push` (maju pelan, default medium/close), `pull`, `orbit` (memutar sedikit, default wide), `pan`, `static`. |
+| `angle` | Sudut kamera dalam derajat (0 = depan, 30 = dari kanan, -30 = dari kiri). |
+| `high` | Ketinggian kamera dalam derajat (default 9 untuk wide, 4 lainnya). |
+| `chars` | Tokoh di scene ini (lihat bawah). |
+| `fx` | `confetti`, `hati`, `bintang`, `hujan`, atau array. |
+| `title`, `subtitle` | Kartu judul (teks besar meletup + label warna aksen). |
+| `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
+| `cut` | `true` = masuk tanpa fade (potongan keras). |
+| `fadeIn`, `fadeOut` | Default 0,25 / 0,2 dtk. |
+
+### Tokoh di scene (`chars[]`)
+
+| Field | Isi |
+|---|---|
+| `name` | Nama tokoh di `cast`. |
+| `at` | Titik set (`'kursi'`) atau `[x, z]`. Titik duduk otomatis membuat tokoh duduk. Tanpa `at`: `x` / `z` (default 0, -1). |
+| `to`, `go` | Jalan ke titik/`[x, z]` lain; `go: [mulai, selesai]` detik (default sepanjang tampil). Langkah kaki ikut jarak. |
+| `then` | Aksi setelah sampai (default `idle`). |
+| `in`, `out` | Kapan muncul/hilang (detik dalam scene). |
+| `action` | `idle` (napas), `walk`, `run`, `wave`, `point`, `cheer`, `jump`, `think`, `shock`, `sad`, `dance`, `nod`, `shake` (geleng), `facepalm`, `sit`, `sit-talk` (duduk sambil gerak tangan). Aksi apa pun di titik duduk tetap duduk. |
+| `talk` | `true` atau `[[mulai, selesai], ...]`: mulut bergerak. Dengan VO, besar-kecil mulut mengikuti keras-pelan suara. **Kalau dua tokoh ngobrol di satu scene, beri rentang waktu masing-masing** supaya tidak bicara bersamaan. |
+| `mood` | Ekspresi: `biasa`, `senang`, `sedih`, `marah`, `kaget`, `malu`. |
+| `face` | `kamera`, `kiri`, `kanan`, `belakang`, derajat, atau nama tokoh lain. Default: arah jalan, lawan bicara terdekat (tiga perempat), atau kamera. |
+| `seat` | Tinggi dudukan kalau `x`/`z` manual (titik duduk sudah punya). |
+
+## CLI
+
+```bash
+node <skill-dir>/renderer/render.mjs story.js --stills 2,8,15        # cek dulu
+node <skill-dir>/renderer/render.mjs story.js --draft                 # setengah resolusi
+node <skill-dir>/renderer/render.mjs story.js --voice vo.wav --music bgm.mp3 --out video.mp4
+```
+
+`--voice x.wav` otomatis memakai `x.srt` di sebelahnya (`--subs file.srt` untuk SRT lain, `--no-subs` untuk mematikan). Waktu tiap kata di subtitle dibagi rata menurut panjang kata dalam satu baris `.srt`. Musik diputar berulang dan dikecilkan ke 20% kalau ada VO.

@@ -9,7 +9,7 @@
     {
       "name": "kontenkit",
       "source": "./plugins/kontenkit",
-      "description": "Plugin konten video berbahasa Indonesia dari ide sampai MP4, tanpa genre atau gaya bawaan: naskah 9 genre siap TTS (script), suara narasi dari rekaman sendiri, Google AI Studio, Gemini API, atau ElevenLabs plus subtitle sinkron (voice), aset gambar dari file sendiri, prompt Gemini, atau generate lokal ComfyUI (gambar), dan video 9:16 / 16:9 dengan mesin pilihan user: puppet 2D, parallax/anime, atau klip AI image-to-video (Wan 2.2 lokal / Veo), termasuk seri bersambung (video)."
+      "description": "Plugin konten video berbahasa Indonesia dari ide sampai MP4, tanpa genre atau gaya bawaan: naskah 9 genre siap TTS (script), suara narasi dari rekaman sendiri, Google AI Studio, Gemini API, atau ElevenLabs plus subtitle sinkron (voice), aset gambar dari file sendiri, prompt Gemini, atau generate lokal ComfyUI (gambar), dan video 9:16 / 16:9 dengan mesin pilihan user: puppet 2D, parallax/anime, 3D kotak-kotak (voxel), atau klip AI image-to-video (Wan 2.2 lokal / Veo), termasuk seri bersambung (video)."
     }
   ]
 }

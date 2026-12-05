@@ -1,0 +1,290 @@
+// Voxel story composition: one three.js stage per scene (set, lights, characters, camera),
+// with 2D overlays on top (title card, word-by-word subtitles, handle) and the audio.
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { ThreeCanvas } from '@remotion/three';
+import { useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { Char, DIM, HEIGHT, pose } from './Char.jsx';
+import { SETS, SKY } from './Sets.jsx';
+import { B, hash, rng } from './blocks.jsx';
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const RAD = Math.PI / 180;
+const FONT = '"Segoe UI Black", "Arial Black", "Segoe UI", sans-serif';
+
+const LIGHT = {
+  siang: { hemi: ['#eef6ff', '#c8b496', 1.0], sun: ['#fff1dc', 1.9, [8, 14, 10]], fill: 0.45 },
+  sore: { hemi: ['#ffd9b8', '#8a6a7a', 0.8], sun: ['#ffa25a', 1.7, [-12, 7, 8]], fill: 0.4 },
+  malam: { hemi: ['#6c7bc4', '#20202a', 0.45], sun: ['#9fb4ff', 0.5, [6, 12, 6]], fill: 0.25 },
+};
+
+// ---------- characters at time t ----------
+const spot = (set, v) => (typeof v === 'string' ? set.spots[v] : v);
+export const resolveChars = (sc, set, cast, t) => {
+  const list = (sc.chars || []).filter((c) => t >= (c.in || 0) && t < (c.out ?? sc.dur));
+  return list.map((c) => {
+    const def = cast[c.name];
+    if (!def) throw new Error(`unknown character "${c.name}" (add it to story.cast)`);
+    const a = c.at != null ? spot(set, c.at) : [c.x ?? 0, c.z ?? -1];
+    if (!a) throw new Error(`unknown spot "${c.at}" in set "${sc.set}" (ada: ${Object.keys(set.spots).join(', ')})`);
+    let x = a[0], z = a[1], moving = false, walked = 0, dir = null;
+    const seat = c.seat ?? a[2];
+    if (c.to != null) {
+      const b = spot(set, c.to);
+      if (!b) throw new Error(`unknown spot "${c.to}" in set "${sc.set}"`);
+      const [s, e] = c.go || [c.in || 0, c.out ?? sc.dur];
+      const k = clamp((t - s) / Math.max(0.01, e - s));
+      x = lerp(a[0], b[0], k); z = lerp(a[1], b[1], k);
+      moving = k > 0 && k < 1;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      walked = len * k;
+      if (len > 0.01) dir = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    }
+    let action = c.action || (seat != null ? 'sit' : 'idle');
+    if (c.to != null) action = moving ? (c.action === 'run' ? 'run' : 'walk') : (c.then || (seat != null ? 'sit' : 'idle'));
+    if (seat != null && action === 'idle') action = 'sit';
+    return { c, def, x, z, seat, moving, walked, dir, action, faceDeg: a[3] };
+  });
+};
+
+const talking = (c, t) => {
+  if (!c.talk) return false;
+  if (c.talk === true) return true;
+  return c.talk.some(([s, e]) => t >= s && t < e);
+};
+
+// ---------- camera ----------
+const Camera = ({ sc, chars, t, aspect }) => {
+  const { camera } = useThree();
+  const shot = sc.shot || (chars.length ? 'medium' : 'wide');
+  const on = sc.on ? (Array.isArray(sc.on) ? sc.on : [sc.on]) : null;
+  const pick = on ? chars.filter((ch) => on.includes(ch.c.name)) : chars;
+  const xs = pick.map((p) => p.x), zs = pick.map((p) => p.z);
+  const cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+  const cz = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : -1;
+  const span = xs.length ? Math.max(...xs) - Math.min(...xs) + 1.4 : 4;
+  const sitting = pick.length && pick.every((p) => p.action.startsWith('sit'));
+  const drop = sitting ? DIM.leg - (pick[0].seat ?? 0.75) : 0;
+  const headY = HEIGHT - DIM.head / 2 - drop;
+  const short = aspect < 1;
+  let visH, visW, ty;
+  if (shot === 'close') { visH = 3.0; visW = 2.4; ty = headY - (short ? 0.35 : 0.1); }
+  else if (shot === 'medium') { visH = 4.0; visW = span + 1.6; ty = HEIGHT - drop - 1.55 - (short ? 0.6 : 0); }
+  else { visH = 6.2; visW = short ? Math.max(span + 2.5, 6.5) : Math.max(span + 5, 12); ty = 2.0 - (short ? 1.4 : 0); }
+  const vfov = 40;
+  const tv = Math.tan((vfov / 2) * RAD), th = tv * aspect;
+  let dist = Math.max(visH / 2 / tv, visW / 2 / th);
+  const k = ease(clamp(t / Math.max(0.1, sc.dur)));
+  const move = sc.move || (shot === 'wide' ? 'orbit' : 'push');
+  let az = (sc.angle || 0) * RAD, tx = cx;
+  if (move === 'push') dist *= lerp(1.06, 0.95, k);
+  if (move === 'pull') dist *= lerp(0.95, 1.06, k);
+  if (move === 'orbit') az += lerp(-6, 6, k) * RAD;
+  if (move === 'pan') tx += lerp(-1, 1, k) * visW * 0.08;
+  const el = (sc.high ?? (shot === 'wide' ? 9 : 4)) * RAD;
+  camera.fov = vfov;
+  camera.near = 0.1; camera.far = 260;
+  camera.position.set(tx + dist * Math.sin(az) * Math.cos(el), ty + dist * Math.sin(el), cz + dist * Math.cos(az) * Math.cos(el));
+  camera.lookAt(tx, ty, cz);
+  camera.updateProjectionMatrix();
+  return null;
+};
+
+// ---------- particles ----------
+const Fx = ({ type, t }) => {
+  const r = rng(hash(type));
+  const n = type === 'hujan' ? 140 : 46;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const x0 = (r() - 0.5) * 16, z0 = -4 + r() * 6, sp = 0.6 + r() * 0.8, ph = r() * 10;
+    if (type === 'hujan') {
+      const y = 9 - ((t * 14 * sp + ph * 3) % 10);
+      out.push(<B key={i} p={[x0, y, z0]} s={[0.04, 0.5, 0.04]} c="#bcd8ff" k="polos" shadow={false} />);
+    } else if (type === 'confetti') {
+      const y = 8 - ((t * 2.2 * sp + ph) % 9);
+      out.push(<B key={i} p={[x0 + Math.sin(t * 2 + ph) * 0.4, y, z0]} r={[t * 3 + ph, t * 2, 0]} s={[0.14, 0.14, 0.03]} c={['#ff6f91', '#ffd84a', '#5ad1ff', '#8ee07a'][i % 4]} k="polos" shadow={false} />);
+    } else {
+      // hati / bintang: float up and fade by shrinking
+      const life = (t * 0.45 * sp + ph) % 1;
+      const s = Math.sin(life * Math.PI) * (type === 'hati' ? 0.22 : 0.12);
+      const c = type === 'hati' ? '#ff7aa2' : '#fff3a8';
+      out.push(
+        <group key={i} position={[x0 * 0.6, 0.5 + life * 6, z0]} scale={s * 4}>
+          <B p={[-0.12, 0.05, 0]} s={[0.22, 0.22, 0.12]} c={c} k="polos" glow={0.5} shadow={false} />
+          {type === 'hati' && <B p={[0.12, 0.05, 0]} s={[0.22, 0.22, 0.12]} c={c} k="polos" glow={0.5} shadow={false} />}
+          {type === 'hati' && <B p={[0, -0.12, 0]} s={[0.22, 0.22, 0.12]} r={[0, 0, Math.PI / 4]} c={c} k="polos" glow={0.5} shadow={false} />}
+        </group>,
+      );
+    }
+  }
+  return out;
+};
+
+// ---------- one scene in 3D ----------
+const Stage = ({ sc, story, env, fromFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const t = frame / fps;
+  const set = SETS[sc.set || 'kosong'];
+  if (!set) throw new Error(`unknown set "${sc.set}" (pilih: ${Object.keys(SETS).join(', ')})`);
+  const time = sc.time || story.time || 'siang';
+  const L = LIGHT[time] || LIGHT.siang;
+  const chars = resolveChars(sc, set, story.cast || {}, t);
+  const gf = fromFrame + frame;
+  const sky = SKY[time];
+  return (
+    <>
+      <color attach="background" args={[set.outdoor ? sky : '#111216']} />
+      {set.outdoor && <fog attach="fog" args={[sky, 45, 120]} />}
+      <hemisphereLight args={[L.hemi[0], L.hemi[1], L.hemi[2]]} />
+      <directionalLight color={L.sun[0]} intensity={L.sun[1]} position={L.sun[2]} castShadow
+        shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-bias={-0.0004}
+        shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
+      <directionalLight color="#ffffff" intensity={L.fill} position={[0, 4, 12]} />
+      {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
+      {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color })}
+      {chars.map((ch, i) => {
+        const others = chars.filter((o) => o !== ch);
+        let rotY = 0;
+        const f = ch.c.face;
+        const look = (o) => Math.atan2(o.x - ch.x, o.z - ch.z);
+        if (typeof f === 'number') rotY = f * RAD;
+        else if (f === 'kiri') rotY = -70 * RAD;
+        else if (f === 'kanan') rotY = 70 * RAD;
+        else if (f === 'belakang') rotY = Math.PI;
+        else if (f === 'kamera') rotY = 0;
+        else if (typeof f === 'string' && others.find((o) => o.c.name === f)) rotY = look(others.find((o) => o.c.name === f)) * 0.6;
+        else if (ch.moving && ch.dir != null) rotY = ch.dir;
+        else if (ch.faceDeg != null) rotY = ch.faceDeg * RAD;
+        else if (others.length && !ch.action.startsWith('sit')) {
+          const near = others.reduce((a, b) => (Math.hypot(b.x - ch.x, b.z - ch.z) < Math.hypot(a.x - ch.x, a.z - ch.z) ? b : a));
+          rotY = look(near) * 0.6; // three-quarter view: toward the partner, still showing the face
+        }
+        const seed = (hash(ch.c.name) % 100) / 10;
+        const P = pose(ch.action, t + seed, ch.walked / 0.5 * Math.PI, seed);
+        // any action on a seat keeps the legs seated (nod, think, point... while sitting)
+        if (ch.seat != null && !ch.moving && !P.sit) { P.sit = true; P.lL = P.lR = -1.57; P.y = 0; P.lean = 0; }
+        let mouth = 0;
+        if (talking(ch.c, t)) {
+          if (env && env.length) { const v = env[Math.min(env.length - 1, gf - (gf % 2))] || 0; mouth = v > 0.5 ? 2 : v > 0.14 ? 1 : 0; }
+          else { const g = gf - (gf % 2); const v = Math.abs(Math.sin(g * 0.9 + seed) * Math.sin(g * 0.37 + 1)); mouth = v > 0.55 ? 2 : v > 0.2 ? 1 : 0; }
+        }
+        const blink = (gf + Math.floor(seed * 13)) % 107 < 4;
+        return <Char key={ch.c.name + i} def={ch.def} x={ch.x} z={ch.z} rotY={rotY} P={P} mood={ch.c.mood || 'biasa'} mouth={mouth} blink={blink} seat={ch.seat ?? 0.7} />;
+      })}
+      {(Array.isArray(sc.fx) ? sc.fx : sc.fx ? [sc.fx] : []).map((type) => <Fx key={type} type={type} t={t} />)}
+      <Camera sc={sc} chars={chars} t={t} aspect={width / height} />
+    </>
+  );
+};
+
+// ---------- 2D overlays ----------
+const Title = ({ sc, accent, W, H, t }) => {
+  const u = Math.min(W, H) / 1080;
+  const k = ease(clamp(t / 0.45));
+  const pop = 1 + Math.sin(clamp(t / 0.45) * Math.PI) * 0.08;
+  const stroke = `${10 * u}px #1a1420`;
+  return (
+    <AbsoluteFill style={{ alignItems: 'center', justifyContent: W < H ? 'flex-start' : 'center', paddingTop: W < H ? H * 0.16 : 0 }}>
+      <div style={{ transform: `scale(${(0.6 + 0.4 * k) * pop}) rotate(-2deg)`, opacity: k, textAlign: 'center', padding: `0 ${60 * u}px` }}>
+        <div style={{ fontFamily: FONT, fontSize: (String(sc.title).length > 16 ? 96 : 124) * u, lineHeight: 1.02, color: '#fff', WebkitTextStroke: stroke, paintOrder: 'stroke fill', textShadow: `0 ${12 * u}px 0 ${accent}` }}>{sc.title}</div>
+        {sc.subtitle && <div style={{ marginTop: 26 * u, display: 'inline-block', padding: `${10 * u}px ${28 * u}px`, background: accent, color: '#1a1420', fontFamily: FONT, fontSize: 44 * u, borderRadius: 4 * u }}>{sc.subtitle}</div>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// Split a subtitle line into words with times (proportional to word length) and keyword marks.
+const words = (line) => {
+  const raw = line.text.replace(/\s+/g, ' ').trim().split(' ');
+  const items = raw.map((w) => ({ key: /^\*.*\*[.,!?…]*$/.test(w), w: w.replace(/\*/g, '') }));
+  const wsum = items.reduce((a, b) => a + b.w.length + 2, 0);
+  let acc = line.s;
+  items.forEach((it) => { it.s = acc; acc += ((it.w.length + 2) / wsum) * (line.e - line.s); });
+  // groups of up to 3 words / 18 characters, shown one group at a time
+  const groups = [];
+  let g = [];
+  for (const it of items) {
+    if (g.length && (g.length >= 3 || g.reduce((a, b) => a + b.w.length + 1, 0) + it.w.length > 18)) { groups.push(g); g = []; }
+    g.push(it);
+  }
+  if (g.length) groups.push(g);
+  return groups;
+};
+
+const WordSubs = ({ line, t, W, H, accent, mode }) => {
+  const u = Math.min(W, H) / 1080;
+  const fs = (W < H ? 84 : 66) * u;
+  let show;
+  if (mode === 'baris') show = words({ ...line, s: line.s - 99 }).flat();
+  else {
+    const groups = words(line);
+    show = groups.find((g, i) => t < (groups[i + 1]?.[0].s ?? Infinity)) || groups[groups.length - 1];
+  }
+  return (
+    <div style={{ position: 'absolute', left: W * 0.06, right: W * 0.06, top: H * (W < H ? 0.66 : 0.8), textAlign: 'center', fontFamily: FONT, fontSize: fs, lineHeight: 1.15 }}>
+      {show.map((it, i) => {
+        const on = mode === 'baris' || t >= it.s;
+        const age = t - it.s;
+        const sc = on && mode !== 'baris' ? 1 + Math.max(0, 0.25 - age) * 1.2 : 1;
+        return (
+          // the popping word grows; widen its margin by the growth so it never overlaps its neighbours
+          <span key={i} style={{ display: 'inline-block', margin: `0 ${12 * u + (sc - 1) * it.w.length * 0.32 * fs}px`, opacity: on ? 1 : 0, transform: `scale(${sc})`, color: it.key ? accent : '#fff', WebkitTextStroke: `${11 * u}px #1a1420`, paintOrder: 'stroke fill', textShadow: `0 ${6 * u}px 0 #1a1420` }}>{it.w}</span>
+        );
+      })}
+    </div>
+  );
+};
+
+const SceneView = ({ sc, story, env, from, hideCaption }) => {
+  const frame = useCurrentFrame();
+  const { fps, width: W, height: H } = useVideoConfig();
+  const t = frame / fps;
+  const accent = story.accent || '#ffd84a';
+  const fin = sc.cut ? 1 : clamp(t / (sc.fadeIn ?? 0.25));
+  const fout = sc.nextCut ? 1 : clamp((sc.dur - t) / (sc.fadeOut ?? 0.2));
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ opacity: Math.min(fin, fout) }}>
+        <ThreeCanvas width={W} height={H} shadows flat gl={{ antialias: true, toneMapping: THREE.NoToneMapping }} camera={{ fov: 40, position: [0, 3, 14] }}>
+          <Stage sc={sc} story={story} env={env} fromFrame={from} />
+        </ThreeCanvas>
+        {sc.title && <Title sc={sc} accent={accent} W={W} H={H} t={t} />}
+        {sc.caption && !hideCaption && <WordSubs line={{ s: 0, e: Math.max(0.6, sc.dur - 0.3), text: sc.caption }} t={t} W={W} H={H} accent={accent} mode={story.subs} />}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+export const Voxel = ({ story, audio }) => {
+  const frame = useCurrentFrame();
+  const { fps, width: W, height: H } = useVideoConfig();
+  const t = frame / fps;
+  let acc = 0;
+  const seqs = story.scenes.map((sc, i) => {
+    const from = Math.round(acc * fps);
+    acc += sc.dur;
+    const to = Math.round(acc * fps);
+    return { sc: { ...sc, nextCut: !!(story.scenes[i + 1] || {}).cut }, from, len: Math.max(1, to - from), i };
+  });
+  const subs = audio.subs || [];
+  const line = subs.find((s) => t >= s.s && t < s.e);
+  const u = Math.min(W, H) / 1080;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {seqs.map(({ sc, from, len, i }) => (
+        <Sequence key={i} from={from} durationInFrames={len}>
+          <SceneView sc={sc} story={story} env={audio.env} from={from} hideCaption={subs.length > 0} />
+        </Sequence>
+      ))}
+      {line && <WordSubs line={line} t={t} W={W} H={H} accent={story.accent || '#ffd84a'} mode={story.subs} />}
+      {story.handle && (
+        <div style={{ position: 'absolute', right: 34 * u, top: (W < H ? 120 : 28) * u, fontFamily: FONT, fontSize: 28 * u, color: 'rgba(255,255,255,0.75)', WebkitTextStroke: `${4 * u}px rgba(0,0,0,0.45)`, paintOrder: 'stroke fill' }}>{story.handle}</div>
+      )}
+      {audio.voice && <Audio src={staticFile(audio.voice)} />}
+      {audio.music && <Audio src={staticFile(audio.music)} loop volume={audio.voice ? 0.2 : 0.6} />}
+    </AbsoluteFill>
+  );
+};

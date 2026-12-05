@@ -9,7 +9,7 @@ Plugin Claude Code untuk bikin konten video berbahasa Indonesia (TikTok, Reels, 
 | 1. Naskah | script | `/kontenkit:script` | genre dan durasi |
 | 2. Suara | voice | `/kontenkit:voice` | rekam sendiri, Google AI Studio (gratis), Gemini API, atau ElevenLabs |
 | 3. Aset gambar | gambar | `/kontenkit:gambar` | aset sendiri, prompt Gemini, atau generate lokal (ComfyUI) |
-| 4. Video | video | `/kontenkit:video` | mesin (puppet 2D, parallax/anime, klip AI), gaya, dan edit (subtitle, musik, watermark, 3D, versi HP) |
+| 4. Video | video | `/kontenkit:video` | mesin (puppet 2D, parallax/anime, 3D kotak-kotak, klip AI), gaya, dan edit (subtitle, musik, watermark, 3D, versi HP) |
 
 Tiap skill bisa dipanggil sendiri-sendiri, atau sekaligus lewat obrolan biasa:
 
@@ -90,6 +90,7 @@ Claude juga bisa menghapus latar gambar (jadi hijau/transparan) dan memotong she
 |---|---|---|
 | **Puppet 2D** | karakter potongan digerakkan kode (jalan, napas, ekspresi, gerak mulut), kamera zoom/pan, kabut, hujan, petir | storytime, drama, komedi, horor; cepat dan murah. Ada preset horor dengan latar malam dan hantu bawaan (kuntilanak, pocong, kuyang, dll.) yang bisa jalan tanpa aset |
 | **Parallax / anime** | lapisan latar bergerak, kamera selalu jalan, speed lines, impact frame, kelopak/hujan | romansa, fantasi/aksi, legenda; YouTube 16:9 atau Shorts 9:16 |
+| **3D kotak-kotak (voxel)** | tokoh berkepala kubus dengan wajah piksel, set balok (kamar, kelas, taman, jalan, studio podcast), kamera 3D bergerak, mulut ikut suara VO, subtitle muncul per kata | komedi, storytime, edukasi, konten anak; **tanpa aset gambar sama sekali** |
 | **Klip AI** | tiap shot = gambar yang dihidupkan model video (Wan 2.2 lokal atau Veo/Kling yang kamu jalankan sendiri) | apa pun yang butuh gerak halus: sejarah, legenda, cerita hewan |
 
 Gaya visual dan editnya juga kamu yang pilih: grade per genre (atau gaya `tinta` / `lembut` / `horor` di klip AI), subtitle dari VO, musik sendiri, SFX, warna aksen, **watermark handle-mu** (nggak ada watermark kalau nggak diisi), intro/outro 3D (preset horor), draft setengah resolusi, dan versi HP.
@@ -115,7 +116,7 @@ File MP4-nya siap upload tanpa edit tambahan: H.264 + AAC, subtitle sudah menemp
 | script | nggak ada |
 | voice | Node.js 18+ dan ffmpeg. Subtitle presisi: ffmpeg dengan filter `whisper` + model `ggml-base.bin` di `~/whisper-models/`. Gemini API: `GEMINI_API_KEY` dari https://aistudio.google.com/apikey. ElevenLabs: `ELEVENLABS_API_KEY`. Set key sendiri di terminal (`setx NAMA "key"`), lalu buka ulang Claude Code |
 | gambar | Aset sendiri / prompt Gemini: nggak ada. Generate lokal: GPU NVIDIA ≥6 GB, ±20 GB disk, ComfyUI + SDXL (`skills/gambar/references/setup.md`) |
-| video | Node.js 18+, ffmpeg, Chrome/Edge/Chromium (atau `CHROME_PATH`). `npm install` sekali di `skills/video/engines/puppet/scripts`, `skills/video/engines/puppet/remotion` (3D), dan `skills/video/engines/parallax/renderer`; Claude melakukannya sendiri kalau belum. Klip AI lokal: ComfyUI + Wan 2.2 TI2V-5B GGUF (±9 GB, `skills/video/engines/klip/references/setup-wan.md`), RTX 3050 6 GB ±7–8,5 menit per klip 3,4 detik |
+| video | Node.js 18+, ffmpeg, Chrome/Edge/Chromium (atau `CHROME_PATH`). `npm install` sekali di `skills/video/engines/puppet/scripts`, `skills/video/engines/puppet/remotion` (3D), `skills/video/engines/parallax/renderer`, dan `skills/video/engines/voxel/renderer`; Claude melakukannya sendiri kalau belum. Klip AI lokal: ComfyUI + Wan 2.2 TI2V-5B GGUF (±9 GB, `skills/video/engines/klip/references/setup-wan.md`), RTX 3050 6 GB ±7–8,5 menit per klip 3,4 detik |
 
 ## Pindah dari versi 1.x
 

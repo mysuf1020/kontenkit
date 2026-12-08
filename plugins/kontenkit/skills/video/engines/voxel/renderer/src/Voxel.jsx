@@ -213,17 +213,26 @@ const Camera = ({ sc, chars, t, aspect }) => {
   const on = sc.on ? (Array.isArray(sc.on) ? sc.on : [sc.on]) : null;
   const pick = on ? chars.filter((ch) => on.includes(ch.c.name)) : chars;
   const xs = pick.map((p) => p.x), zs = pick.map((p) => p.z);
-  const cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
-  const cz = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : -1;
-  const span = xs.length ? Math.max(...xs) - Math.min(...xs) + 1.4 : 4;
+  const cx0 = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+  const cz0 = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : -1;
+  let span = xs.length ? Math.max(...xs) - Math.min(...xs) + 1.4 : 4;
+  // a scene with only objects (no characters) is framed on those objects, not on the middle of the set
+  const things = !xs.length && Array.isArray(sc.benda) ? sc.benda.flatMap((b) => [b.p, b.ke].filter(Boolean)) : [];
+  let ox = null, oz = null;
+  if (things.length) {
+    const bx = things.map((p) => p[0]), bz = things.map((p) => p[2]);
+    ox = (Math.min(...bx) + Math.max(...bx)) / 2; oz = bz.reduce((a, b) => a + b, 0) / bz.length;
+    span = Math.max(...bx) - Math.min(...bx) + 0.6;
+  }
+  const cx = ox ?? cx0, cz = oz ?? cz0;
   const sitting = pick.length && pick.every((p) => p.action.startsWith('sit'));
   const drop = sitting ? DIM.leg - (pick[0].seat ?? 0.75) : 0;
   const headY = HEIGHT - DIM.head / 2 - drop;
   const short = aspect < 1;
   let visH, visW, ty;
-  if (shot === 'close') { visH = 3.0; visW = 2.4; ty = headY - (short ? 0.35 : 0.1); }
-  else if (shot === 'medium') { visH = 4.0; visW = span + 1.6; ty = HEIGHT - drop - 1.55 - (short ? 0.6 : 0); }
-  else { visH = 6.2; visW = short ? Math.max(span + 2.5, 6.5) : Math.max(span + 5, 12); ty = 2.0 - (short ? 1.4 : 0); }
+  if (shot === 'close') { visH = 3.0; visW = short ? 2.0 : 2.4; ty = headY - (short ? 0.22 : 0.1); }
+  else if (shot === 'medium') { visH = 4.0; visW = span + (short ? 1.25 : 1.6); ty = HEIGHT - drop - 1.55; }
+  else { visH = 6.2; visW = short ? Math.max(span + (sc.title ? 2.2 : things.length ? 1.6 : 2.5), sc.title ? 3.6 : things.length ? 3.4 : 5.0) : Math.max(span + 5, 12); ty = 2.0; }
   if (land && pick.length) {
     // landscape: a medium is waist up (the 4.0 frame above is a small full body in empty space);
     // with several characters it runs from just under the lowest hip to above the highest hair
@@ -236,6 +245,15 @@ const Camera = ({ sc, chars, t, aspect }) => {
   const vfov = 40;
   const tv = Math.tan((vfov / 2) * RAD), th = tv * aspect;
   let dist = Math.max(visH / 2 / tv, visW / 2 / th);
+  if (short && shot !== 'close') {
+    // portrait: the characters fill the middle of the frame (no empty floor under them);
+    // the subtitles sit right under the feet, a title card stays clear above the hair
+    const frameH = 2 * dist * tv, top = things.length ? 1.1 : HEIGHT - drop + 0.25;
+    // wide: the feet stand on the lower third, the set fills the frame above the heads
+    ty = shot === 'medium' ? top / 2 - frameH * 0.045 : things.length ? top / 2 + frameH * 0.06 : frameH * 0.18;
+    // a title card needs clear air above the hair (hair top sits at 0.5 - k of the frame height); long titles wrap to two lines
+    if (sc.title) ty = Math.max(ty, top - frameH * (String(sc.title).length > 11 ? 0.08 : 0.12));
+  }
   let sx = 0;
   if (aside) {
     // the subject (half-width g of the frame) goes beside the card, which starts 0.12 past the middle;
@@ -340,6 +358,8 @@ const Stage = ({ sc, story, env, fromFrame }) => {
         shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
       <directionalLight color="#ffffff" intensity={L.fill} position={[0, 4, 12]} />
       {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
+      {/* `lampu: [x, y, z]` on a scene: a warm porch-lamp point light, so faces stay readable in outdoor night shots */}
+      {sc.lampu && <pointLight position={sc.lampu} color="#ffd9a0" intensity={sc.lampuKuat ?? 26} distance={16} decay={1.4} />}
       {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color, moving: sc.jalan !== false })}
       {chars.map((ch, i) => {
         const others = chars.filter((o) => o !== ch);
@@ -456,7 +476,7 @@ const WordSubs = ({ line, t, W, H, accent, mode }) => {
     show = groups.find((g, i) => t < (groups[i + 1]?.[0].s ?? Infinity)) || groups[groups.length - 1];
   }
   return (
-    <div style={{ position: 'absolute', left: W * 0.06, right: W * 0.06, top: H * (W < H ? 0.66 : 0.8), textAlign: 'center', fontFamily: FONT, fontSize: fs, lineHeight: 1.15 }}>
+    <div style={{ position: 'absolute', left: W * 0.06, right: W * 0.06, top: H * (W < H ? 0.71 : 0.8), textAlign: 'center', fontFamily: FONT, fontSize: fs, lineHeight: 1.15 }}>
       {show.map((it, i) => {
         const on = mode === 'baris' || t >= it.s;
         const age = t - it.s;
@@ -484,7 +504,7 @@ const Film = ({ sc, story, t, W, H }) => {
   // focus: top and bottom of the frame softly blurred (shallow depth of field on a toy scene)
   // (never on close-ups: there the character fills the frame and would get blurred too)
   if (sc.fokus === true || (sc.fokus !== false && (sc.shot || 'medium') === 'medium')) {
-    const mask = 'linear-gradient(180deg, #000 0%, transparent 20%, transparent 86%, #000 100%)';
+    const mask = W < H ? 'linear-gradient(180deg, #000 0%, transparent 7%, transparent 90%, #000 100%)' : 'linear-gradient(180deg, #000 0%, transparent 20%, transparent 86%, #000 100%)';
     layers.push(<AbsoluteFill key="fokus" style={{ backdropFilter: `blur(${6 * u}px)`, WebkitMaskImage: mask, maskImage: mask }} />);
   }
   // glow: a blurred, brightened copy of the frame screened on top (bloom on bright areas)

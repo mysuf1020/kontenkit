@@ -34,13 +34,16 @@ cast: {
 | Field | Pilihan |
 |---|---|
 | `skin` | `terang`, `sawo` (default), `gelap`, atau warna hex. |
-| `hair` | `pendek` (default), `poni`, `jabrik`, `panjang`, `kuncir`, `botak`, `jilbab`. |
+| `hair` | `pendek` (default), `poni`, `ikal` (tebal bergelombang ala Korea, poni jatuh tak rata di dahi), `jabrik`, `panjang`, `kuncir`, `botak`, `jilbab`. |
 | `hairColor` | Warna rambut (default coklat tua). |
 | `scarf` | Warna jilbab (kalau `hair: 'jilbab'`). |
 | `shirt`, `pattern` | Warna baju; motif `polos` (default), `garis`, `kemeja` (kerah + kancing), `hati`. |
 | `sleeve` | `pendek` (default) atau `panjang`. |
 | `pants`, `skirt`, `shoes` | Warna celana; `skirt` = rok dengan warna itu (kaki jadi warna kulit); warna sepatu. |
-| `extra` | Daftar: `kacamata`, `kumis`, `peci`, `topi` (warna lewat `hat`). |
+| `kaos`, `trim` | `kaos: 'oversize'` = kaos longgar (badan lebih lebar dan panjang, lengan sampai siku). `trim` = warna list kontras di ujung kaos dan lengan pendek (mis. `'#d9d9d9'`); di baju bermotif, list hanya di sisi dan belakang. |
+| `celana` | `'lebar'` = celana baggy / wide-leg. |
+| `sepatu`, `shoes2`, `sole` | `sepatu: 'sneaker'` = sneakers dua warna: `shoes` warna utama, `shoes2` aksen di samping, `sole` warna sol (default putih). |
+| `extra` | Daftar: `kacamata`, `kumis`, `peci`, `topi` (warna lewat `hat`), `kalung` (rantai di dada, warna lewat `kalung`), `jam` (jam tangan di tangan kiri, warna lewat `jam`). |
 | `hantu` | `true` = sosok hantu: tembus pandang, pucat kebiruan, mata cekung gelap dengan titik putih, mulut terbuka, tanpa bayangan. Pakai kulit pucat (mis. `'#b8c0c6'`) dan baju kusam. |
 | `scale` | Default 1. 0,8 untuk anak kecil. Jangan diubah untuk orang dewasa. |
 
@@ -78,7 +81,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `high` | Ketinggian kamera dalam derajat (default 9 untuk wide, 4 lainnya). Angka kecil (0–2) = low angle, tokoh terlihat lebih "megah". |
 | `chars` | Tokoh di scene ini (lihat bawah). |
 | `fx` | `confetti`, `hati`, `bintang`, `hujan`, `burung` (kawanan burung terbang melintas di langit), `kupu` (kupu-kupu beterbangan di sekitar tokoh), atau array. |
-| `benda` | Benda di set: `[{ jenis, p: [x, y, z], r: [derajat x, y, z], warna, in, out, ke, go }]`. `jenis` sama dengan `pegang`, plus `truk` (truk ukuran asli, menghadap +x, lampu depan menyala). `in`/`out` = kapan muncul/hilang; `ke: [x, y, z]` + `go: [mulai, selesai]` = benda bergerak (mis. truk lewat: `p: [-16, 0, -1.6], ke: [12, 0, -1.6]`). |
+| `benda` | Benda di set: `[{ jenis, p: [x, y, z], r: [derajat x, y, z], warna, in, out, ke, go }]`. `jenis` sama dengan `pegang`, plus `truk` (truk ukuran asli, menghadap +x, lampu depan menyala), dan bentuk sederhana untuk video penjelasan: `batu` (bongkahan), `kayu` (balok kayu rebah), `tabung` (tabung panjang rebah), `wombat` (hewan balok menghadap +x). Scene yang hanya berisi benda (tanpa tokoh) dibidik ke benda-benda itu, bukan ke tengah set. `in`/`out` = kapan muncul/hilang; `ke: [x, y, z]` + `go: [mulai, selesai]` = benda bergerak (mis. truk lewat: `p: [-16, 0, -1.6], ke: [12, 0, -1.6]`). |
 | `kabut` | 0–1: kabut makin tebal (set luar ruang). |
 | `jarak` | Pengali jarak kamera shot `titik` (default 1; 3–4 untuk papan/benda besar). |
 | `jalan` | Set `truk`: `false` = pemandangan di jendela berhenti. |
@@ -87,6 +90,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
 | `cahaya` | Efek cahaya (look `halus`, satu atau array): `bocor` (light leak hangat bergerak di sudut), `sinar` (sinar matahari dari pojok atas), `bokeh` (bulatan cahaya melayang), `kilat` (kilatan putih di awal scene, untuk potongan yang jatuh di ketukan). |
 | `fokus` | `false` mematikan blur atas-bawah di scene ini. |
+| `lampu`, `lampuKuat` | `lampu: [x, y, z]` = lampu teras hangat di titik itu, supaya muka tetap terbaca di shot luar ruangan malam. `lampuKuat` = kekuatan (default 26). |
 | `cut` | `true` = masuk tanpa fade (potongan keras). |
 | `fadeIn`, `fadeOut` | Default 0,25 / 0,2 dtk. |
 
@@ -102,7 +106,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `action` | `idle` (napas), `walk`, `run`, `wave`, `point`, `cheer`, `jump`, `think`, `shock`, `sad`, `dance`, `nod`, `shake` (geleng), `facepalm`, `hold` (lihat benda di tangan), `give` (menyodorkan benda), `fold` (dua tangan mengerjakan sesuatu di depan), `shy` (malu, tangan di depan), `peek` (ngintip, badan miring), `look` (celingak-celinguk), `drive` (duduk menyetir, pakai di set `truk`), `tremble` (gemetar ketakutan), `diam` (diam total tanpa napas, kepala sedikit menunduk — untuk hantu), `lambai` (melambai pelan ke samping — hantu di pinggir jalan), `sit`, `sit-talk` (duduk sambil gerak tangan). Aksi apa pun di titik duduk tetap duduk. |
 | `do` | Akting di dalam satu shot: `[[detik, aksi, mood?, lihat?], ...]` atau `[{ t, aksi, mood, lihat, pegang }, ...]`. Tiap langkah hanya mengubah yang ditulis; pose berganti halus (0,3 dtk). Contoh: `do: [[0.6, 'shy', 'malu'], [1.4, 'wave', 'senang']]`. |
 | `lihat` | Arah kepala (tanpa memutar badan): nama tokoh, `'kamera'`, atau derajat. |
-| `pegang` | Benda di tangan kanan: `hp`, `kertas`, `surat`, `burung` (burung kertas), `bunga`, `payung`, `tas` (ransel di punggung). `warnaBenda` di `cast` mengganti warnanya. |
+| `pegang` | Benda di tangan kanan: `hp`, `kertas`, `surat`, `burung` (burung kertas), `bunga`, `payung`, `tas` (ransel di punggung), `kubus` dan `bola` (bentuk kecil untuk video penjelasan). `warnaBenda` di `cast` mengganti warnanya. |
 | `talk` | `true` atau `[[mulai, selesai], ...]`: mulut bergerak. Dengan VO, besar-kecil mulut mengikuti keras-pelan suara. **Kalau dua tokoh ngobrol di satu scene, beri rentang waktu masing-masing** supaya tidak bicara bersamaan. |
 | `mood` | Ekspresi: `biasa`, `senang`, `sedih`, `marah`, `kaget`, `malu`. |
 | `face` | `kamera`, `kiri`, `kanan`, `belakang`, derajat, atau nama tokoh lain. Default: arah jalan, lawan bicara terdekat (tiga perempat), atau kamera. |

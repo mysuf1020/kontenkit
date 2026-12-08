@@ -1,126 +1,189 @@
 # kontenkit
 
-Plugin Claude Code untuk bikin konten video berbahasa Indonesia (TikTok, Reels, Shorts, YouTube) dari ide sampai MP4. Nggak terikat genre atau gaya: di tiap tahap Claude nanya kamu mau pakai cara apa.
+**Plugin Claude Code untuk membuat video pendek berbahasa Indonesia, dari ide sampai MP4 siap upload.**
 
-## Alurnya: 4 tahap, 4 skill
+kontenkit membawa Claude melewati seluruh proses produksi: menulis naskah, membuat suara narasi, menyiapkan aset gambar, lalu merakit video untuk TikTok, Instagram Reels, YouTube Shorts, maupun YouTube. Plugin ini tidak punya genre atau gaya bawaan. Di setiap tahap kamu yang memilih caranya, dan Claude mengerjakan sisanya.
 
-| Tahap | Skill | Panggil | Yang kamu pilih |
-|---|---|---|---|
-| 1. Naskah | script | `/kontenkit:script` | genre dan durasi |
-| 2. Suara | voice | `/kontenkit:voice` | rekam sendiri, Google AI Studio (gratis), Gemini API, atau ElevenLabs |
-| 3. Aset gambar | gambar | `/kontenkit:gambar` | aset sendiri, prompt Gemini, atau generate lokal (ComfyUI) |
-| 4. Video | video | `/kontenkit:video` | mesin (puppet 2D, parallax/anime, 3D kotak-kotak, klip AI), gaya, dan edit (subtitle, musik, watermark, 3D, versi HP) |
+## Daftar isi
 
-Tiap skill bisa dipanggil sendiri-sendiri, atau sekaligus lewat obrolan biasa:
+- [Fitur](#fitur)
+- [Persyaratan](#persyaratan)
+- [Instalasi](#instalasi)
+- [Mulai cepat](#mulai-cepat)
+- [Alur kerja](#alur-kerja)
+  - [1. Naskah](#1-naskah-script)
+  - [2. Suara](#2-suara-voice)
+  - [3. Aset gambar](#3-aset-gambar-gambar)
+  - [4. Video](#4-video-video)
+- [Upload ke media sosial](#upload-ke-media-sosial)
+- [Masalah umum](#masalah-umum)
+- [Struktur repo](#struktur-repo)
+- [Catatan versi](#catatan-versi)
 
-> "Bikinin video komedi anak kos sampai jadi MP4"
+## Fitur
 
-Claude mengerjakan tahap demi tahap dan berhenti di tiap pilihan yang belum kamu sebut. Kalau kamu udah bilang dari awal ("pakai suara gua sendiri, gaya anime, watermark @akunku"), Claude nggak nanya lagi.
+- **Naskah siap rekam** untuk berbagai genre, lengkap dengan hook, tabel per detik, teks layar, arahan visual, efek suara, caption, dan hashtag.
+- **Suara narasi** dari rekamanmu sendiri, Google AI Studio (gratis), Gemini API, atau ElevenLabs, ditambah konversi ke model suara RVC milikmu lewat Applio.
+- **Subtitle sinkron otomatis** (`.srt`) yang diselaraskan dengan audio menggunakan whisper.
+- **Empat mesin video**: puppet 2D, parallax/anime, 3D kotak-kotak (voxel), dan klip AI image-to-video.
+- **Format 9:16 dan 16:9** dari story yang sama. Kamera di mesin voxel menyesuaikan framing secara otomatis untuk tiap format.
+- **Seri bersambung** dengan tokoh dan gaya yang konsisten di setiap episode.
+- **Pemeriksaan kualitas** sebelum melapor selesai: frame diam, durasi, audio, dan posisi subtitle.
 
-Skill juga terpanggil otomatis dari permintaan biasa, misalnya "bikinin naskah fakta unik tentang otak" atau "jadiin video naskah ini".
+## Persyaratan
 
-## Install
+| Kebutuhan | Keterangan |
+|---|---|
+| Claude Code | Wajib, untuk semua skill. |
+| Node.js 18+ | Untuk skill `voice` dan `video`. |
+| ffmpeg | Untuk skill `voice` dan `video`. Subtitle presisi butuh ffmpeg dengan filter `whisper` dan model `ggml-base.bin` (±148 MB) di `~/whisper-models/`. |
+| Chrome, Edge, atau Chromium | Untuk render video. Lokasi lain bisa ditentukan lewat `CHROME_PATH`. |
+| GPU NVIDIA ≥6 GB | Opsional, hanya untuk generate gambar lokal (ComfyUI + SDXL) dan klip AI lokal (Wan 2.2). |
+| API key | Opsional: `GEMINI_API_KEY` untuk Gemini API, `ELEVENLABS_API_KEY` untuk ElevenLabs. |
 
-Di Claude Code:
+Skill `script` tidak membutuhkan apa pun selain Claude Code. Dependensi npm setiap mesin video dipasang otomatis oleh Claude saat pertama kali dipakai.
+
+## Instalasi
+
+Jalankan di Claude Code:
 
 ```
 /plugin marketplace add mysuf1020/kontenkit
 /plugin install kontenkit@kontenkit
 ```
 
-Update ke versi terbaru:
+Untuk memperbarui ke versi terbaru:
 
 ```
 /plugin marketplace update kontenkit
 ```
 
-## 1. Naskah (`script`)
+API key (kalau dipakai) disimpan sebagai environment variable, lalu buka ulang Claude Code. Contoh di Windows:
 
-| Genre | Contoh permintaan |
-|---|---|
-| Horor | "cerita pocong di kos buat tiktok" |
-| Misteri | "kasus orang hilang yang janggal, tanpa hantu" |
-| Komedi | "storytime lucu anak kos", "sketsa ojol" |
-| Romansa | "kisah cinta LDR buat reels" |
-| Drama / storytime plot twist | "kisah mertua plot twist" |
-| Motivasi | "kisah bangkit dari nol" |
-| Fakta / edukasi | "fakta unik tentang otak" |
-| Sejarah & legenda | "asal-usul nama Surabaya", "Malin Kundang versi shorts" |
-| Fantasi / aksi | "anak SMA yang punya kekuatan aneh" |
+```
+setx GEMINI_API_KEY "isi-key-kamu"
+```
 
-Tiap genre punya struktur beat, tempo, nada suara, saran suara TTS, arah visual, musik, dan batas kontennya sendiri (`skills/script/references/genre/`). Genre bisa dicampur, misalnya horor + romansa. Kalau genre atau durasi nggak disebut, Claude nanya: pendek (30–60 dtk), standar (90–105 dtk), atau panjang (episode 2–3 menit).
+## Mulai cepat
+
+Cukup minta dalam bahasa sehari-hari:
+
+> Bikinin video komedi anak kos sampai jadi MP4.
+
+Claude mengerjakan keempat tahap berurutan dan berhenti untuk bertanya hanya pada pilihan yang belum kamu sebut. Kalau semuanya sudah disebut dari awal, Claude langsung jalan:
+
+> Bikin video fakta unik tentang otak, 60 detik, suara dari AI Studio, mesin voxel 9:16, watermark @akunku.
+
+Setiap skill juga bisa dipanggil sendiri:
+
+| Tahap | Perintah | Contoh permintaan |
+|---|---|---|
+| Naskah | `/kontenkit:script` | "naskah drama keluarga plot twist, 90 detik" |
+| Suara | `/kontenkit:voice` | "suarain naskah ini pakai AI Studio" |
+| Aset gambar | `/kontenkit:gambar` | "bikinin prompt Gemini buat latar kamar kos" |
+| Video | `/kontenkit:video` | "jadiin video naskah ini, gaya anime 16:9" |
+
+## Alur kerja
+
+```
+naskah (script) → suara (voice) → aset gambar (gambar) → video (video)
+```
+
+Setiap tahap menghasilkan file di folder kerjamu, sehingga kamu bisa berhenti, mengedit, lalu melanjutkan kapan saja.
+
+### 1. Naskah (`script`)
+
+Genre yang didukung antara lain komedi, drama dan storytime, romansa, misteri, motivasi, fakta dan edukasi, sejarah dan legenda, serta fantasi dan aksi. Genre bisa dicampur. Setiap genre punya struktur beat, tempo, nada suara, arah visual, musik, dan batas kontennya sendiri ([`references/genre/`](plugins/kontenkit/skills/script/references/genre)).
+
+Kalau genre atau durasi belum disebut, Claude akan bertanya. Pilihan durasinya pendek (30–60 detik), standar (90–105 detik), atau panjang (2–3 menit).
 
 Hasilnya satu file `.md` berisi:
-- **3 alternatif hook** (kalimat 3 detik pertama)
-- **Tabel per detik**: voice over, teks layar, arahan visual, dan efek suara
-- **Script Voice Over** bertag ekspresi (`<calm>`, `<whispering>`, `<short pause>`, ...) beserta **Style instructions** untuk TTS
-- **Caption dan hashtag** siap tempel saat upload
 
-Seri bernomor ("Larangan Daerah #3") juga bisa: Claude menyimpan peta seri supaya narator dan gaya tiap episode tetap sama.
+- **Tiga alternatif hook** untuk detik-detik pertama.
+- **Tabel per detik** berisi voice-over, teks layar, arahan visual, dan efek suara.
+- **Script Voice Over** bertag ekspresi (`<calm>`, `<short pause>`, dan lainnya) beserta **Style instructions** untuk TTS.
+- **Caption dan hashtag** siap tempel.
 
-## 2. Suara (`voice`)
+Seri bernomor juga didukung. Claude menyimpan peta seri agar narator dan gaya setiap episode tetap sama.
 
-| Cara | Bayar? | Langkahmu |
+### 2. Suara (`voice`)
+
+| Cara | Biaya | Yang kamu lakukan |
 |---|---|---|
-| **Rekam sendiri** | gratis | baca naskahnya pakai HP/mic, kirim file rekamannya |
-| **Google AI Studio, satu take** | gratis, tanpa API key | tempel Script Voice Over + Style instructions ke [AI Studio](https://aistudio.google.com) → Generate Speech, download |
-| **Google AI Studio, per potongan** | gratis | sama, tapi naskah dipecah 3–5 potongan; enak kalau mau ngulang bagian tertentu |
-| **Gemini API** | free tier ada kuotanya | nggak ada; Claude me-render langsung (`GEMINI_API_KEY`) |
-| **ElevenLabs** | langganan ElevenLabs | nggak ada; Claude me-render langsung, bisa banyak karakter (`ELEVENLABS_API_KEY`) |
+| Rekam sendiri | Gratis | Baca naskah dengan HP atau mikrofon, lalu kirim filenya. |
+| Google AI Studio, satu take | Gratis, tanpa API key | Tempel Script Voice Over dan Style instructions ke [AI Studio](https://aistudio.google.com) (Generate Speech), lalu unduh hasilnya. |
+| Google AI Studio, per potongan | Gratis | Sama seperti di atas, tetapi naskah dipecah 3–5 potongan agar mudah mengulang bagian tertentu. |
+| Gemini API | Ada kuota gratis | Tidak ada. Claude merender langsung dengan `GEMINI_API_KEY`. |
+| ElevenLabs | Berlangganan | Tidak ada. Claude merender langsung, termasuk naskah dengan banyak karakter. |
 
-Apa pun caranya, Claude merapikan audionya (hening di awal/akhir dipotong, volume diseragamkan) dan membuat subtitle `.srt` yang sinkron: whisper mendengarkan audionya, lalu tiap baris naskah ditempel ke jeda yang pas. File audio aslimu tidak diubah.
+Hasil dari cara mana pun bisa diubah ke suara model RVC yang kamu latih sendiri lewat [Applio](https://github.com/IAHispano/Applio) yang berjalan lokal.
 
-Subtitle presisi butuh model whisper `ggml-base.bin` (±148 MB). Claude minta izin dulu sebelum mengunduhnya. Tanpa model itu, subtitle tetap dibuat dari perkiraan jeda. File `.srt` bisa diedit tangan.
+Setelah itu Claude merapikan audio (memotong hening di awal dan akhir, menyeragamkan volume) dan membuat subtitle `.srt` yang sinkron. File audio aslimu tidak diubah.
 
-Kuota free tier Gemini API bisa sekecil **10 request per hari** (cek di https://ai.dev/rate-limit), sedangkan satu naskah 60 detik bisa butuh 13–15 request. Segmen yang sudah jadi tersimpan, jadi render bisa dilanjutkan besoknya.
+### 3. Aset gambar (`gambar`)
 
-## 3. Aset gambar (`gambar`)
-
-| Cara | Cocok kalau |
+| Cara | Cocok jika |
 |---|---|
-| **Aset sendiri** | kamu udah punya gambar latar, karakter, atau foto benda |
-| **Prompt Gemini** | mau hasil paling bagus dan tokoh paling konsisten (sheet pose jalan/lari/duduk). Claude menulis prompt siap tempel, kamu generate di Gemini / Nano Banana / Flow |
-| **Generate lokal** | punya GPU NVIDIA ≥6 GB; ComfyUI + SDXL di komputermu, tanpa API key, gratis. Karakter langsung jadi puppet (badan + ekspresi + gerak mulut) |
+| Aset sendiri | Kamu sudah punya gambar latar, karakter, atau foto benda. Claude bisa menghapus latar dan memotongnya menjadi puppet. |
+| Prompt Gemini | Kamu ingin hasil terbaik dan tokoh yang konsisten. Claude menulis prompt siap tempel untuk Gemini, Nano Banana, atau Flow. |
+| Generate lokal | Kamu punya GPU NVIDIA ≥6 GB. ComfyUI + SDXL berjalan di komputermu tanpa API key ([panduan setup](plugins/kontenkit/skills/gambar/references/setup.md)). |
 
-Claude juga bisa menghapus latar gambar (jadi hijau/transparan) dan memotong sheet karakter jadi puppet.
+Mesin voxel tidak membutuhkan aset gambar sama sekali, jadi tahap ini bisa dilewati.
 
-## 4. Video (`video`)
+### 4. Video (`video`)
 
-| Mesin | Gerakannya | Cocok untuk |
+| Mesin | Cara kerja | Cocok untuk |
 |---|---|---|
-| **Puppet 2D** | karakter potongan digerakkan kode (jalan, napas, ekspresi, gerak mulut), kamera zoom/pan, kabut, hujan, petir | storytime, drama, komedi, horor; cepat dan murah. Ada preset horor dengan latar malam dan hantu bawaan (kuntilanak, pocong, kuyang, dll.) yang bisa jalan tanpa aset |
-| **Parallax / anime** | lapisan latar bergerak, kamera selalu jalan, speed lines, impact frame, kelopak/hujan | romansa, fantasi/aksi, legenda; YouTube 16:9 atau Shorts 9:16 |
-| **3D kotak-kotak (voxel)** | tokoh berkepala kubus dengan wajah piksel, set balok (kamar, kelas, taman, jalan, studio podcast), kamera 3D bergerak, mulut ikut suara VO, subtitle muncul per kata | komedi, storytime, edukasi, konten anak; **tanpa aset gambar sama sekali** |
-| **Klip AI** | tiap shot = gambar yang dihidupkan model video (Wan 2.2 lokal atau Veo/Kling yang kamu jalankan sendiri) | apa pun yang butuh gerak halus: sejarah, legenda, cerita hewan |
+| **Puppet 2D** | Karakter potongan digerakkan kode (jalan, napas, ekspresi, gerak mulut), kamera zoom dan pan, efek kabut, hujan, dan petir. | Storytime, drama, dan komedi dengan banyak dialog. Produksi cepat dan murah. |
+| **Parallax / anime** | Lapisan latar bergerak dengan kecepatan berbeda, kamera selalu bergerak, speed lines, dan impact frame. | Romansa, fantasi, aksi, dan legenda bergaya anime atau ilustrasi. |
+| **3D kotak-kotak (voxel)** | Tokoh balok dengan wajah kartun di set balok bawaan (kamar, kelas, taman, jalan komplek, kota, hutan, kabin truk, studio podcast), kamera 3D, mulut mengikuti suara, subtitle per kata. | Komedi, storytime, edukasi, konten anak, podcast animasi, dan video musik. Tanpa aset gambar. |
+| **Klip AI** | Setiap shot adalah gambar yang dihidupkan model video: Wan 2.2 lokal, atau Veo/Kling yang kamu jalankan sendiri. | Cerita yang butuh gerakan halus, seperti sejarah, legenda, dan cerita hewan. |
 
-Gaya visual dan editnya juga kamu yang pilih: grade per genre (atau gaya `tinta` / `lembut` / `horor` di klip AI), subtitle dari VO, musik sendiri, SFX, warna aksen, **watermark handle-mu** (nggak ada watermark kalau nggak diisi), intro/outro 3D (preset horor), draft setengah resolusi, dan versi HP.
+Pilihan edit yang tersedia: subtitle dari voice-over, musik latar, efek suara, warna aksen, watermark berisi handle-mu (tidak ada watermark kalau tidak diisi), intro dan outro 3D, render draft setengah resolusi, dan versi kecil untuk HP.
 
-**Seri bersambung** dengan tokoh yang sama di tiap episode (sinetron pendek, seri hewan, storytime berseri) bisa di mesin mana pun. Untuk klip AI ada alat khusus yang menjaga desain tokoh tetap sama (mode **tempel** untuk dua tokoh atau lebih).
+Panduan lengkap setiap mesin ada di `PANDUAN.md` masing-masing, misalnya [mesin voxel](plugins/kontenkit/skills/video/engines/voxel/PANDUAN.md) dan [referensi story voxel](plugins/kontenkit/skills/video/engines/voxel/references/story-voxel.md).
 
-Sebelum render penuh, Claude mengecek frame diam (tokoh kelihatan, teks nggak nabrak karakter), dan setelahnya mengecek durasi, audio, dan subtitle.
+Sebelum render penuh, Claude membuat storyboard dan memeriksa frame diam resolusi penuh. Setelah render, Claude memeriksa durasi, stream audio, volume puncak, dan posisi subtitle.
 
-## Upload ke TikTok, Reels, dan Shorts
+## Upload ke media sosial
 
-File MP4-nya siap upload tanpa edit tambahan: H.264 + AAC, subtitle sudah menempel di video.
+File MP4 yang dihasilkan memakai H.264 + AAC dengan subtitle yang sudah menempel, jadi bisa langsung diunggah tanpa edit tambahan.
 
-1. **Pindahkan ke HP**: lewat kabel USB, Google Drive for desktop, iCloud for Windows, atau aplikasi chat ke diri sendiri (kirim sebagai file/dokumen supaya kualitasnya tidak turun).
-2. **Upload** seperti biasa (TikTok/Reels/Shorts: tombol **+** → pilih video).
-3. **Caption dan hashtag** tinggal salin dari bagian `## Caption` di file naskah.
-4. **Jangan nyalakan caption otomatis** di aplikasinya; subtitle sudah ada di video, nanti teksnya dobel.
-5. Pilih **cover** di frame yang paling menarik (judul di awal atau momen puncak), bukan frame hitam.
+1. Pindahkan file ke HP lewat kabel USB, Google Drive, iCloud, atau aplikasi chat. Kirim sebagai file atau dokumen supaya kualitasnya tidak turun.
+2. Unggah seperti biasa di TikTok, Reels, atau Shorts.
+3. Salin caption dan hashtag dari bagian `## Caption` di file naskah.
+4. Matikan caption otomatis di aplikasi, karena subtitle sudah ada di video.
+5. Pilih cover dari frame yang paling menarik. Claude menyarankan detiknya di laporan akhir.
 
-## Syarat
+## Masalah umum
 
-| Skill | Butuh |
+| Masalah | Solusi |
 |---|---|
-| script | nggak ada |
-| voice | Node.js 18+ dan ffmpeg. Subtitle presisi: ffmpeg dengan filter `whisper` + model `ggml-base.bin` di `~/whisper-models/`. Gemini API: `GEMINI_API_KEY` dari https://aistudio.google.com/apikey. ElevenLabs: `ELEVENLABS_API_KEY`. Set key sendiri di terminal (`setx NAMA "key"`), lalu buka ulang Claude Code |
-| gambar | Aset sendiri / prompt Gemini: nggak ada. Generate lokal: GPU NVIDIA ≥6 GB, ±20 GB disk, ComfyUI + SDXL (`skills/gambar/references/setup.md`) |
-| video | Node.js 18+, ffmpeg, Chrome/Edge/Chromium (atau `CHROME_PATH`). `npm install` sekali di `skills/video/engines/puppet/scripts`, `skills/video/engines/puppet/remotion` (3D), `skills/video/engines/parallax/renderer`, dan `skills/video/engines/voxel/renderer`; Claude melakukannya sendiri kalau belum. Klip AI lokal: ComfyUI + Wan 2.2 TI2V-5B GGUF (±9 GB, `skills/video/engines/klip/references/setup-wan.md`), RTX 3050 6 GB ±7–8,5 menit per klip 3,4 detik |
+| Kuota Gemini API habis | Kuota gratis bisa sekecil 10 request per hari (cek di [ai.dev/rate-limit](https://ai.dev/rate-limit)). Segmen yang sudah jadi tersimpan, jadi render bisa dilanjutkan besok. Alternatifnya, pakai Google AI Studio yang gratis. |
+| Subtitle kurang pas dengan suara | Pasang model whisper `ggml-base.bin`. Claude akan meminta izin sebelum mengunduhnya. Tanpa model itu subtitle dibuat dari perkiraan jeda. File `.srt` juga bisa diedit manual. |
+| Render gagal menemukan browser | Pasang Chrome atau Edge, atau isi `CHROME_PATH` dengan lokasi browsermu. |
+| API key tidak terbaca | Setelah `setx`, tutup lalu buka ulang Claude Code agar environment variable baru terbaca. |
 
-## Pindah dari versi 1.x
+## Struktur repo
 
-Versi 2.0 menggabungkan skill `anim`, `anime`, `klip`, dan `seri-hewan` jadi satu skill `video`. Kodenya sama, cuma pindah folder:
+```
+.claude-plugin/marketplace.json     daftar plugin di marketplace
+plugins/kontenkit/
+├── .claude-plugin/plugin.json      manifest dan versi plugin
+└── skills/
+    ├── script/                     naskah, panduan genre, tag TTS
+    ├── voice/                      suara narasi dan subtitle
+    ├── gambar/                     aset gambar dan prompt
+    └── video/
+        ├── engines/                puppet, parallax, voxel, klip
+        └── seri/                   alat seri bersambung (klip AI)
+```
+
+## Catatan versi
+
+**2.11** menambahkan framing otomatis untuk format 16:9 di mesin voxel, framing 9:16 yang lebih rapat, opsi tokoh baru (rambut ikal, kaos oversize, celana lebar, sneaker, kalung, jam tangan), lampu teras untuk adegan malam, dan benda sederhana untuk video edukasi.
+
+**Pindah dari 1.x.** Versi 2.0 menggabungkan skill `anim`, `anime`, `klip`, dan `seri-hewan` menjadi satu skill `video`. Kodenya sama, hanya pindah folder:
 
 | Dulu | Sekarang |
 |---|---|
@@ -130,4 +193,4 @@ Versi 2.0 menggabungkan skill `anim`, `anime`, `klip`, dan `seri-hewan` jadi sat
 | `skills/seri-hewan/` | `skills/video/seri/` |
 | `skills/anime/references/prompt-gemini.md` | `skills/gambar/references/prompt-gemini.md` |
 
-File story dan cerita lama tetap jalan; cuma path skrip di perintah atau skrip buatanmu yang perlu diganti. Perubahan perilaku: tidak ada lagi genre bawaan (horor) dan watermark bawaan. `rakit.mjs` hanya memasang watermark kalau `watermark` diisi, dan end card 3D mengambil handle dari `--handle` atau `watermark` di story.
+File story lama tetap berjalan. Yang perlu diganti hanya path skrip di perintah atau skrip buatanmu sendiri. Sejak 2.0 tidak ada lagi genre dan watermark bawaan: watermark hanya dipasang kalau `watermark` diisi, dan end card 3D mengambil handle dari `--handle` atau `watermark` di story.

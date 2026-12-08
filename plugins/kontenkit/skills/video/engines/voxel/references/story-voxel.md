@@ -6,7 +6,7 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render 
 
 | Field | Isi |
 |---|---|
-| `format` | `'short'` = 1080×1920 (default) atau `'yt'` = 1920×1080. |
+| `format` | `'short'` = 1080×1920 (default) atau `'yt'` = 1920×1080. Di `'yt'` kamera menyesuaikan sendiri, story yang sama bisa dipakai untuk dua format: `medium` jadi pinggang ke atas (beberapa tokoh tetap muat), `insert` mengarah ke dada dan benda di tangan kanan tanpa memotong muka, `ots` bergeser supaya muka lawan bicara ada di sepertiga frame, dan kartu `title` pindah ke satu sisi sementara tokoh di sisi lain (`wide` berjudul jadi full shot). Di `'short'` tidak ada yang berubah. |
 | `fps` | Default 30. |
 | `look` | `'halus'` (default: balok bersudut bulat, wajah kartun halus, cahaya lembut) atau `'piksel'` (kubus tajam bertekstur piksel ala game balok). |
 | `time` | Waktu default semua scene: `siang` (default), `sore`, `malam`. |

@@ -84,12 +84,46 @@ const talking = (c, t) => {
 // ---------- camera ----------
 // deterministic "handheld" sway: sum of slow sines, a few centimetres
 const sway = (t, s) => Math.sin(t * 1.3 + s) * 0.6 + Math.sin(t * 2.9 + s * 2) * 0.3 + Math.sin(t * 5.3 + s * 3) * 0.1;
+
+// Landscape (16:9) only: a title card goes to one side of the frame and the camera puts the
+// characters/object on the other, so the card never sits on a face. 1 = card right (default),
+// -1 = card left: used when the other characters of the scene stand right of the framed one
+// (`on`), so the card does not land on them either. 0 = centred card: portrait, no title, or
+// nothing to frame (an empty street, a city wide).
+export const titleAside = (sc, aspect) => {
+  const cs = sc.chars || [];
+  if (!(aspect > 1 && sc.title && (cs.length || (sc.benda || []).length || sc.shot === 'titik' || sc.shot === 'insert'))) return 0;
+  // over the shoulder: the card covers the back of the near head, on the `sisi` side
+  if (sc.shot === 'ots' && cs.length > 1) return sc.sisi === 'kiri' ? -1 : 1;
+  const on = sc.on ? [].concat(sc.on) : ['insert', 'ots'].includes(sc.shot) && cs.length ? [cs[0].name] : cs.map((c) => c.name);
+  const set = SETS[sc.set || 'kosong'];
+  const xOf = (c) => (c.at != null ? (set && spot(set, c.at)) || [0] : [c.x ?? 0])[0];
+  const avg = (l) => l.reduce((a, c) => a + xOf(c), 0) / l.length;
+  const me = cs.filter((c) => on.includes(c.name)), rest = cs.filter((c) => !on.includes(c.name));
+  return me.length && rest.length && avg(rest) > avg(me) ? -1 : 1;
+};
+// hip height of a character as drawn by Char: anyone on a seat sits (whatever the action), `sit*`
+// actions without a seat use Char's default seat
+const hipOf = (ch) => ((ch.seat != null && !ch.moving) || ch.action.startsWith('sit') ? ch.seat ?? 0.7 : DIM.leg) * (ch.def.scale || 1);
+// camera distance factor of a `move` for the landscape-only branches (same curves as below)
+const moveMul = (move, k, t) => (move === 'push' ? lerp(1.06, 0.95, k) : move === 'pull' ? lerp(0.95, 1.06, k)
+  : move === 'zoom' ? lerp(1.12, 0.86, ease(clamp(t / 0.5))) : 1);
+
 const Camera = ({ sc, chars, t, aspect }) => {
   const { camera } = useThree();
   const shot = sc.shot || (chars.length ? 'medium' : 'wide');
   const hand = sc.goyang ?? shot !== 'wide';
   const amp = hand ? (sc.goyang === 'kuat' ? 0.06 : 0.025) : 0;
-  const finish = (px, py, pz, lx, ly, lz) => {
+  const land = aspect > 1;
+  const aside = titleAside(sc, aspect);
+  // sx (landscape only): slide camera and target sideways together so the subject lands at sx
+  // (-1 = left edge .. 1 = right edge of the frame); angle and distance stay as they are
+  const finish = (px, py, pz, lx, ly, lz, sx = 0) => {
+    if (land && sx) {
+      const dx = lx - px, dz = lz - pz, L = Math.hypot(dx, dz) || 1;
+      const s = -sx * Math.hypot(dx, ly - py, dz) * Math.tan(20 * RAD) * aspect;
+      px += (-dz / L) * s; lx += (-dz / L) * s; pz += (dx / L) * s; lz += (dx / L) * s;
+    }
     camera.fov = 40; camera.near = 0.05; camera.far = 260;
     camera.position.set(px + sway(t, 1) * amp, py + sway(t, 2) * amp, pz);
     camera.lookAt(lx + sway(t, 3) * amp * 0.5, ly + sway(t, 4) * amp * 0.5, lz);
@@ -100,6 +134,27 @@ const Camera = ({ sc, chars, t, aspect }) => {
   const headOf = (ch) => [ch.x, HEIGHT - DIM.head / 2 - (ch.action.startsWith('sit') ? DIM.leg - (ch.seat ?? 0.75) : 0), ch.z];
   const kk = ease(clamp(t / Math.max(0.1, sc.dur)));
   const tgt = byName(Array.isArray(sc.on) ? sc.on[0] : sc.on) || chars[0];
+  if (land && shot === 'ots' && tgt && (byName(sc.dari) || chars.find((ch) => ch !== tgt))) {
+    // landscape: the wide frame put the near head in the middle, over the target's face. The
+    // camera steps further aside, so the two heads are ~20 degrees apart, and turns (no sideways
+    // slide: that would move the near head more than the far face) so the target's face sits at
+    // 0.4 of the half-width, the back of the near head beside it toward the other edge.
+    const from = byName(sc.dari) || chars.find((ch) => ch !== tgt);
+    const [hx, hy, hz] = headOf(tgt), [fx, fy, fz] = headOf(from);
+    const dx = hx - fx, dz = hz - fz, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+    const back = (1.4 - kk * 0.1) * moveMul(sc.move || 'static', kk, t), off = 2.4;
+    // that far aside, one shoulder can end up behind the target's back: take the side whose
+    // camera sees the target's face within ~60 degrees (the asked `sisi` when it does)
+    const sees = (s) => {
+      const ex = fx - ux * back + uz * off * s - hx, ez = fz - uz * back - ux * off * s - hz;
+      return (ex * Math.sin(tgt.rotY || 0) + ez * Math.cos(tgt.rotY || 0)) / (Math.hypot(ex, ez) || 1);
+    };
+    const want = sc.sisi === 'kiri' ? -1 : 1, side = sees(want) < 0.5 && sees(-want) > sees(want) ? -want : want;
+    const cx = fx - ux * back + uz * off * side, cy = fy + 0.35, cz = fz - uz * back - ux * off * side;
+    const vx = hx - cx, vz = hz - cz, turn = -side * Math.atan(0.4 * Math.tan(20 * RAD) * aspect);
+    const lx = cx + vx * Math.cos(turn) + vz * Math.sin(turn), lz = cz - vx * Math.sin(turn) + vz * Math.cos(turn);
+    return finish(cx, cy, cz, lx, hy - 0.1, lz);
+  }
   if (shot === 'ots' && tgt) {
     // over the shoulder of `dari`, looking at the target's face
     const from = byName(sc.dari) || chars.find((ch) => ch !== tgt);
@@ -113,6 +168,35 @@ const Camera = ({ sc, chars, t, aspect }) => {
       return finish(fx - ux * back + uz * off * side, fy + 0.35, fz - uz * back - ux * off * side, hx, hy - 0.1, hz);
     }
   }
+  if (land && shot === 'insert' && tgt) {
+    // landscape: the wider frame showed the lap with a small object and half a face. Aim between
+    // the chest and the right hand (found from the arm pose, like Char draws it) and keep the
+    // top of the frame under the chin: chest + object, no cut face.
+    const k = tgt.def.scale || 1, ry = tgt.rotY || 0, hip = hipOf(tgt);
+    const seed = (hash(tgt.c.name) % 100) / 10;
+    const P = pose(tgt.action, t + seed, tgt.walked / 0.5 * Math.PI, seed);
+    const [ax, az0] = P.aR;
+    const x1 = 0.86 * Math.sin(az0), y1 = -0.86 * Math.cos(az0);
+    const ly = y1 * Math.cos(ax) - 0.12 * Math.sin(ax), lz = y1 * Math.sin(ax) + 0.12 * Math.cos(ax);
+    const hx = (DIM.w / 2 + 0.15 + x1) * k, hy = hip + (DIM.body - 0.1) * k + ly * k, hz = lz * k;
+    const chin = hip + DIM.body * k, mm = moveMul(sc.move || 'push', kk, t);
+    let d, e, py, side, fwd;
+    if (hy > chin - 0.22 * k) {
+      // a hand at chin height (held out, raised) cannot be shown without the face: the whole head
+      // comes in, from well under the hand (the object stays above the subtitles) to over the hair
+      const bottom = hy - 0.6 * k, top = chin + 1.25 * k;
+      py = (top + bottom) / 2; d = (top - bottom) / 2 / Math.tan(20 * RAD) * mm; e = 0.3; side = hx * 0.5; fwd = hz * 0.7;
+    } else {
+      // looking down onto the hand from above: the top edge of the frame, at the depth of the
+      // face (hz - 0.5 behind the hand), stays at the chin
+      d = 1.15 * mm; e = 0.35; side = hx * 0.9; fwd = hz;
+      const up = Math.tan(20 * RAD - Math.atan(e / d));
+      py = Math.min(hy - 0.1 * k, chin + 0.06 * k - e - (d + hz - 0.5 * k) * up);
+    }
+    const px = tgt.x + Math.cos(ry) * side + Math.sin(ry) * fwd, pz = tgt.z - Math.sin(ry) * side + Math.cos(ry) * fwd;
+    const azc = ry + (sc.angle || 0) * RAD + (sc.move === 'orbit' ? lerp(-6, 6, kk) * RAD : 0);
+    return finish(px + Math.sin(azc) * d, py + e, pz + Math.cos(azc) * d, px, py, pz, -0.3 * aside);
+  }
   if (shot === 'insert' && tgt) {
     // close-up of what the character holds (right hand, in front of the body)
     const ry = tgt.rotY || 0, side = 0.45, fwd = 0.6;
@@ -124,7 +208,7 @@ const Camera = ({ sc, chars, t, aspect }) => {
   if (shot === 'titik' && sc.titik) {
     // close-up of any point in the set (an object on a bench, a door...)
     const [px, py, pz] = sc.titik, j = sc.jarak || 1, d = lerp(1.9, 1.6, kk) * j, az = (sc.angle || 0) * RAD;
-    return finish(px + Math.sin(az) * d, py + 0.5 * j, pz + Math.cos(az) * d, px, py, pz);
+    return finish(px + Math.sin(az) * d, py + 0.5 * j, pz + Math.cos(az) * d, px, py, pz, -0.3 * aside);
   }
   const on = sc.on ? (Array.isArray(sc.on) ? sc.on : [sc.on]) : null;
   const pick = on ? chars.filter((ch) => on.includes(ch.c.name)) : chars;
@@ -140,9 +224,27 @@ const Camera = ({ sc, chars, t, aspect }) => {
   if (shot === 'close') { visH = 3.0; visW = 2.4; ty = headY - (short ? 0.35 : 0.1); }
   else if (shot === 'medium') { visH = 4.0; visW = span + 1.6; ty = HEIGHT - drop - 1.55 - (short ? 0.6 : 0); }
   else { visH = 6.2; visW = short ? Math.max(span + 2.5, 6.5) : Math.max(span + 5, 12); ty = 2.0 - (short ? 1.4 : 0); }
+  if (land && pick.length) {
+    // landscape: a medium is waist up (the 4.0 frame above is a small full body in empty space);
+    // with several characters it runs from just under the lowest hip to above the highest hair
+    const hips = pick.map(hipOf), low = Math.min(...hips) - 0.4;
+    const high = Math.max(...pick.map((p, i) => hips[i] + 2.6 * (p.def.scale || 1)));
+    if (shot === 'medium') { visH = high - low; visW = span + 1.6; ty = (high + low) / 2; }
+    // a wide with a title card becomes a full shot: the characters stand beside the card
+    else if (shot === 'wide' && aside) { visH = 4.4; visW = span + 1.6; ty = Math.min(...hips) + 0.62; }
+  }
   const vfov = 40;
   const tv = Math.tan((vfov / 2) * RAD), th = tv * aspect;
   let dist = Math.max(visH / 2 / tv, visW / 2 / th);
+  let sx = 0;
+  if (aside) {
+    // the subject (half-width g of the frame) goes beside the card, which starts 0.12 past the middle;
+    // a group too wide for that is framed looser first. Measured before the move, so a push
+    // grows the subject in place instead of sliding it.
+    let g = (span / 2 + 0.3) / (dist * th); // + 0.3: a nearer or walking character looks wider
+    if (g > 0.38) { dist *= g / 0.38; g = 0.38; }
+    sx = aside * Math.min(-0.36, -0.16 - g);
+  }
   const k = ease(clamp(t / Math.max(0.1, sc.dur)));
   const move = sc.move || (shot === 'wide' ? 'orbit' : 'push');
   let az = (sc.angle || 0) * RAD, tx = cx;
@@ -152,7 +254,7 @@ const Camera = ({ sc, chars, t, aspect }) => {
   if (move === 'pan') tx += lerp(-1, 1, k) * visW * 0.08;
   if (move === 'zoom') dist *= lerp(1.12, 0.86, ease(clamp(t / 0.5))); // quick punch-in on the cut
   const el = (sc.high ?? (shot === 'wide' ? 9 : 4)) * RAD;
-  return finish(tx + dist * Math.sin(az) * Math.cos(el), ty + dist * Math.sin(el), cz + dist * Math.cos(az) * Math.cos(el), tx, ty, cz);
+  return finish(tx + dist * Math.sin(az) * Math.cos(el), ty + dist * Math.sin(el), cz + dist * Math.cos(az) * Math.cos(el), tx, ty, cz, sx);
 };
 
 // ---------- particles ----------
@@ -297,8 +399,12 @@ const Title = ({ sc, accent, W, H, t }) => {
   const k = ease(clamp(t / 0.45));
   const pop = 1 + Math.sin(clamp(t / 0.45) * Math.PI) * 0.08;
   const stroke = `${10 * u}px #1a1420`;
+  // landscape with something to frame: the card fills one side, the camera keeps the characters
+  // on the other (see titleAside); it stays above the subtitle line
+  const side = titleAside(sc, W / H);
+  const box = side ? { left: W * (side > 0 ? 0.44 : 0.02), right: W * (side > 0 ? 0.02 : 0.44), width: 'auto', height: 'auto', paddingBottom: H * 0.12 } : null;
   return (
-    <AbsoluteFill style={{ alignItems: 'center', justifyContent: W < H ? 'flex-start' : 'center', paddingTop: W < H ? H * 0.16 : 0 }}>
+    <AbsoluteFill style={{ alignItems: 'center', justifyContent: W < H ? 'flex-start' : 'center', paddingTop: W < H ? H * 0.16 : 0, ...box }}>
       <div style={{ transform: `scale(${(0.6 + 0.4 * k) * pop}) rotate(-2deg)`, opacity: k, textAlign: 'center', padding: `0 ${60 * u}px` }}>
         <div style={{ fontFamily: FONT, fontSize: (String(sc.title).length > 16 ? 96 : 124) * u, lineHeight: 1.02, color: '#fff', WebkitTextStroke: stroke, paintOrder: 'stroke fill', textShadow: `0 ${12 * u}px 0 ${accent}` }}>{sc.title}</div>
         {sc.subtitle && <div style={{ marginTop: 26 * u, display: 'inline-block', padding: `${10 * u}px ${28 * u}px`, background: accent, color: '#1a1420', fontFamily: FONT, fontSize: 44 * u, borderRadius: 4 * u }}>{sc.subtitle}</div>}

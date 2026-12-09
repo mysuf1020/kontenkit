@@ -16,6 +16,7 @@ Isi folder:
 - `renderer/render.mjs` — renderer Remotion + three.js (9:16 atau 16:9). Butuh `npm install` sekali di `renderer/`.
 - `references/story-voxel.md` — semua field story: tokoh (`cast`), set dan titik (`spots`), aksi, ekspresi, kamera, efek, subtitle, CLI. **Baca sebelum menulis story.**
 - `examples/contoh-voxel.js` — contoh story lengkap (8 scene, 6 set).
+- `starter/` — starter gaya video pendek: pembangun cerita `lib.mjs` (setelan bawaan, tokoh contoh, kartu penutup), satu contoh jadi 83 shot, dan aturan kerjanya. Salin ke proyek user kalau dia mau hasil yang konsisten antar video; baca `starter/README.md`.
 
 ## Prasyarat (cek sekali per sesi)
 

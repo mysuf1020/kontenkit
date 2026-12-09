@@ -57,7 +57,7 @@ const smoothFace = (g, def, mood, mouth, blink, skin, hairC, hair, extra) => {
   if (mood === 'marah') { stroke(bc, 0.45, [3, 5.2, 6.4, 6.4]); stroke(bc, 0.45, [13, 5.2, 9.6, 6.4]); }
   else if (mood === 'sedih') { stroke(bc, 0.45, [3.2, 6.4, 6.2, 5.2]); stroke(bc, 0.45, [12.8, 6.4, 9.8, 5.2]); }
   else if (mood === 'kaget') { stroke(bc, 0.4, [3, 4.6, 4.6, 3.9, 6.2, 4.6], true); stroke(bc, 0.4, [9.8, 4.6, 11.4, 3.9, 13, 4.6], true); }
-  else if (hair !== 'poni' && hair !== 'ikal') { stroke(bc, 0.4, [3.2, 5.6, 4.7, 5.0, 6.2, 5.5], true); stroke(bc, 0.4, [9.8, 5.5, 11.3, 5.0, 12.8, 5.6], true); }
+  else if (hair !== 'poni' && hair !== 'ikal' && hair !== 'bob') { stroke(bc, 0.4, [3.2, 5.6, 4.7, 5.0, 6.2, 5.5], true); stroke(bc, 0.4, [9.8, 5.5, 11.3, 5.0, 12.8, 5.6], true); }
   if (blink) { stroke(dark, 0.42, [3.6, 8.3, 5, 9.0, 6.4, 8.3], true); stroke(dark, 0.42, [9.6, 8.3, 11, 9.0, 12.4, 8.3], true); }
   else if (mood === 'senang' && mouth === 0) { stroke(dark, 0.5, [3.6, 8.8, 5, 7.0, 6.4, 8.8], true); stroke(dark, 0.5, [9.6, 8.8, 11, 7.0, 12.4, 8.8], true); }
   else if (mood === 'kaget') {
@@ -108,9 +108,9 @@ const faceMat = (def, mood, mouth, blink) => {
     // hair / scarf framing the face
     const hc = hair === 'jilbab' ? (def.scarf || '#7a9cc6') : hairC;
     if (hair === 'jilbab') { px(0, 0, hc, 16, 2); px(0, 2, hc, 2, 14); px(14, 2, hc, 2, 14); px(2, 2, hc, 1, 1); px(13, 2, hc, 1, 1); }
-    else if (hair === 'poni') { px(0, 0, hc, 16, 4); for (let x = 0; x < 16; x += 2) px(x, 4, hc); }
+    else if (hair === 'poni' || hair === 'bob') { px(0, 0, hc, 16, 4); for (let x = 0; x < 16; x += 2) px(x, 4, hc); }
     else if (hair === 'ikal') { px(0, 0, hc, 16, 4); px(1, 4, hc, 3, 1); px(6, 4, hc, 2, 1); px(11, 4, hc, 3, 1); px(2, 5, hc); px(12, 5, hc); }
-    else if (hair === 'panjang') { px(0, 0, hc, 16, 3); px(0, 3, hc, 2, 11); px(14, 3, hc, 2, 11); }
+    else if (hair === 'panjang' || hair === 'panjangikal' || hair === 'panjangpinggang') { px(0, 0, hc, 16, 3); px(0, 3, hc, 2, 11); px(14, 3, hc, 2, 11); }
     else if (hair !== 'botak') { px(0, 0, hc, 16, 3); px(0, 3, hc, 2, 1); px(14, 3, hc, 2, 1); }
     const dark = '#1d1418', white = '#ffffff';
     // blush
@@ -120,7 +120,7 @@ const faceMat = (def, mood, mouth, blink) => {
     if (mood === 'marah') { px(3, 5, bc, 2, 1); px(5, 6, bc, 2, 1); px(9, 6, bc, 2, 1); px(11, 5, bc, 2, 1); }
     else if (mood === 'sedih') { px(3, 6, bc, 2, 1); px(5, 5, bc, 2, 1); px(9, 5, bc, 2, 1); px(11, 6, bc, 2, 1); }
     else if (mood === 'kaget') { px(3, 4, bc, 3, 1); px(10, 4, bc, 3, 1); }
-    else if (hair !== 'poni' && hair !== 'ikal') { px(3, 5, bc, 3, 1); px(10, 5, bc, 3, 1); }
+    else if (hair !== 'poni' && hair !== 'ikal' && hair !== 'bob') { px(3, 5, bc, 3, 1); px(10, 5, bc, 3, 1); }
     // eyes
     if (blink) { px(3, 8, dark, 3, 1); px(10, 8, dark, 3, 1); }
     else if (mood === 'kaget') { px(3, 6, white, 3, 3); px(10, 6, white, 3, 3); px(4, 7, dark); px(11, 7, dark); }
@@ -150,12 +150,50 @@ const faceMat = (def, mood, mouth, blink) => {
 
 // shirt front: plain, stripes, collared shirt, or a word on the chest
 const SHIRT = new Map();
+// def.tulisan: { teks, warna } = bold word on the chest (canvas units U = 1/16 of the front). On a `kemeja` front it
+// sits small on the left chest, clear of the collar and buttons; otherwise it is centred and big.
+const drawTulisan = (g, U, def, pat) => {
+  const tl = def.tulisan;
+  if (!tl || !(tl.teks || tl.gambar)) return;
+  const small = pat === 'kemeja';
+  // the front face shows the canvas centre ~1 unit right of the body's middle, so the big word is centred at x 7
+  const size = (small ? 2.4 : 3.6) * U, cx = (small ? 11 : 7) * U;
+  let cy = (small ? 5.4 : 6.4) * U;
+  if (tl.gambar === 'kucing') {
+    // tulisan: { gambar: 'kucing', warna }: a cat-head print (round head, two ears, eyes in the shirt colour),
+    // set lower than a word so a hijab's neck roll doesn't cover it
+    const r = size * (small ? 0.62 : 0.8);
+    cy = (small ? 6 : 9.6) * U;
+    g.fillStyle = tl.warna || '#ffffff';
+    g.beginPath(); g.ellipse(cx, cy + r * 0.15, r, r * 0.82, 0, 0, Math.PI * 2); g.fill();
+    for (const sx of [1, -1]) { g.beginPath(); g.moveTo(cx + sx * r * 0.95, cy - r * 0.05); g.lineTo(cx + sx * r * 0.85, cy - r * 1.05); g.lineTo(cx + sx * r * 0.25, cy - r * 0.55); g.closePath(); g.fill(); }
+    g.fillStyle = def.shirt || '#f2c14e';
+    for (const sx of [1, -1]) { g.beginPath(); g.ellipse(cx + sx * r * 0.38, cy + r * 0.1, r * 0.11, r * 0.17, 0, 0, Math.PI * 2); g.fill(); }
+    g.beginPath(); g.moveTo(cx - r * 0.1, cy + r * 0.38); g.lineTo(cx + r * 0.1, cy + r * 0.38); g.lineTo(cx, cy + r * 0.5); g.closePath(); g.fill();
+    return;
+  }
+  g.font = `900 ${size}px "Arial Black", "Segoe UI Black", sans-serif`;
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillStyle = tl.warna || '#ffffff';
+  // the rounded body edge eats the outer ~2 units, so the small word stays inside x 8.8..13.2
+  const maxW = (small ? 4.4 : 11) * U, w = Math.min(maxW, g.measureText(String(tl.teks)).width);
+  g.fillText(String(tl.teks), cx - w / 2, cy, maxW);
+};
+// pattern 'bunga': small five-petal flowers scattered on the cloth (petals `motif`, centres `motif2`)
+const drawBunga = (g, U, petal, mid) => {
+  for (const [x, y] of [[3, 3.5], [11.5, 4.5], [6.5, 8.5], [13.5, 10.5], [3, 12.5], [9.5, 13.5], [8, 1.2], [1, 8]]) {
+    g.fillStyle = petal;
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.arc((x + Math.cos(a) * 0.62) * U, (y + Math.sin(a) * 0.62) * U, 0.48 * U, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = mid; g.beginPath(); g.arc(x * U, y * U, 0.36 * U, 0, Math.PI * 2); g.fill();
+  }
+};
 const shirtMat = (def) => {
   const c = def.shirt || '#f2c14e', pat = def.pattern || 'polos';
-  const key = getLook() + '|' + c + '|' + pat;
+  const tl = def.tulisan && (def.tulisan.teks || def.tulisan.gambar) ? def.tulisan : null;
+  const key = getLook() + '|' + c + '|' + pat + (tl ? '|' + (tl.teks || '') + '|' + (tl.gambar || '') + '|' + (tl.warna || '') : '');
   if (SHIRT.has(key)) return SHIRT.get(key);
   let m;
-  if (pat === 'polos') m = mat(c, 'polos');
+  if (pat === 'polos' && !tl) m = mat(c, 'polos');
   else if (getLook() === 'halus') {
     const tex = canvasTex(256, 256, (g) => {
       const U = 16;
@@ -167,18 +205,25 @@ const shirtMat = (def) => {
         for (const sx of [1, -1]) { g.beginPath(); g.moveTo(8 * U, 0); g.lineTo((8 - sx * 4) * U, 0); g.lineTo((8 - sx * 2.6) * U, 2.6 * U); g.closePath(); g.fill(); }
         g.fillStyle = shade(c, 0.5); for (const y of [4.5, 8.5, 12.5]) { g.beginPath(); g.arc(8.3 * U, y * U, 0.45 * U, 0, Math.PI * 2); g.fill(); }
       }
+      if (pat === 'bunga') drawBunga(g, U, def.motif || shade(c, 1.3), def.motif2 || '#f3dfa2');
       if (pat === 'hati') {
         g.fillStyle = '#ff6f91'; g.beginPath(); g.moveTo(8 * U, 11 * U);
         g.bezierCurveTo(2.5 * U, 7.5 * U, 5 * U, 3.8 * U, 8 * U, 6.6 * U); g.bezierCurveTo(11 * U, 3.8 * U, 13.5 * U, 7.5 * U, 8 * U, 11 * U); g.fill();
       }
+      drawTulisan(g, U, def, pat);
     }, false);
     m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 });
   } else {
-    const tex = canvasTex(16, 16, (g) => {
+    // a word needs more than 16 px; the pattern is drawn at 4x so it keeps its blocky look
+    const S = tl ? 64 : 16;
+    const tex = canvasTex(S, S, (g) => {
+      g.scale(S / 16, S / 16);
       g.fillStyle = c; g.fillRect(0, 0, 16, 16);
       if (pat === 'garis') { g.fillStyle = shade(c, 0.7); for (const y of [3, 7, 11]) g.fillRect(0, y, 16, 2); }
       if (pat === 'kemeja') { g.fillStyle = shade(c, 0.75); g.fillRect(7, 0, 2, 16); g.fillStyle = '#ffffff'; g.fillRect(4, 0, 3, 2); g.fillRect(9, 0, 3, 2); g.fillStyle = shade(c, 0.5); for (const y of [4, 8, 12]) g.fillRect(8, y, 1, 1); }
+      if (pat === 'bunga') { g.fillStyle = def.motif || shade(c, 1.3); for (const [x, y] of [[3, 3], [11, 4], [6, 8], [13, 10], [3, 12], [9, 13]]) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } g.fillStyle = def.motif2 || '#f3dfa2'; for (const [x, y] of [[3, 3], [11, 4], [6, 8], [13, 10], [3, 12], [9, 13]]) g.fillRect(x, y, 1, 1); }
       if (pat === 'hati') { g.fillStyle = '#ff6f91'; for (const [x, y] of [[6, 6], [9, 6], [5, 7], [7, 7], [8, 7], [10, 7], [5, 8], [10, 8], [6, 9], [9, 9], [7, 10], [8, 10]]) g.fillRect(x, y, 1, 1); g.fillRect(6, 7, 4, 3); }
+      drawTulisan(g, 1, def, pat);
     });
     m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
   }
@@ -269,6 +314,15 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
       P.y = 0; P.aL = [0, -0.03]; P.aR = [0, 0.03]; P.hy = 0; P.hx = 0.12; break;
     case 'lambai': // slow wave, arm out to the side of the road
       P.y = 0; P.hy = 0; P.hx = 0.08; P.aL = [0, -0.03]; P.aR = [-0.35, 1.9 + Math.sin(t * 2.4) * 0.35]; break;
+    case 'tidur': // asleep, slumped forward with the head turned aside (on a seat: onto the table in front); Voxel.jsx keeps the eyes shut
+      P.y = 0; P.lean = 0.5; P.hx = 0.45; P.hy = 0.5; P.aL = [-1.25, -0.25]; P.aR = [-1.25, 0.25]; break;
+    case 'nyapu': // sweeping with a sapu lidi (pegang: 'sapu'): bent forward, both hands low, broom swinging side to side
+      P.lean = 0.14; P.hx = 0.3; P.tilt = Math.sin(t * 4) * 0.03;
+      P.aR = [-0.5, -0.18 + Math.sin(t * 4) * 0.3]; P.aL = [-0.8, -0.3 + Math.sin(t * 4) * 0.12]; break;
+    case 'angkatkaki': // lifts the right foot off the floor (someone sweeps under it), arms out a little for balance
+      P.y = 0; P.lR = -0.6; P.aL = [0, -0.25]; P.aR = [0, 0.25]; P.hx = 0.2; break;
+    case 'rentang': // both arms straight out to the sides, dead still
+      P.y = 0; P.hy = 0; P.hx = 0; P.aL = [0, 1.45]; P.aR = [0, 1.45]; break;
     case 'sit':
       P.sit = true; P.lL = -1.57; P.lR = -1.57; P.aL = [-0.5, -0.05]; P.aR = [-0.5, 0.05]; break;
     case 'sit-talk':
@@ -281,14 +335,19 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
 // ---------- props ----------
 // Small objects a character holds (right hand) or that stand in the set (scene `benda`).
 // All built from rounded blocks so they match the characters.
-export const Prop = ({ type, color }) => {
+export const Prop = ({ type, color, glow = 0 }) => {
   const c = color;
   switch (type) {
     case 'hp': return (<group>
       <mesh geometry={geo(0.2, 0.36, 0.04, 1, 0.03)} material={mat(c || '#22252e', 'polos')} castShadow />
       <mesh position={[0, 0.01, 0.022]} geometry={geo(0.17, 0.3, 0.01, 1, false)} material={mat('#8fd0ff', 'polos', 0.8)} />
     </group>);
-    case 'kertas': return <mesh geometry={geo(0.34, 0.44, 0.015, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />;
+    case 'hpmati': return (<group>
+      {/* a phone that is off: same body, black screen without glow */}
+      <mesh geometry={geo(0.2, 0.36, 0.04, 1, 0.03)} material={mat(c || '#22252e', 'polos')} castShadow />
+      <mesh position={[0, 0.01, 0.022]} geometry={geo(0.17, 0.3, 0.01, 1, false)} material={mat('#07080a', 'polos')} />
+    </group>);
+    case 'kertas': return <mesh geometry={geo(0.34, 0.44, 0.015, 1, false)} material={mat(c || '#fffaf0', 'polos', glow)} castShadow />;
     case 'surat': return (<group>
       <mesh geometry={geo(0.42, 0.28, 0.03, 1, 0.01)} material={mat(c || '#fff4e6', 'polos')} castShadow />
       <mesh position={[0, 0, 0.02]} rotation={[0, 0, Math.PI / 4]} geometry={geo(0.08, 0.08, 0.01, 1, false)} material={mat('#ff6f91', 'polos', 0.3)} />
@@ -300,6 +359,39 @@ export const Prop = ({ type, color }) => {
         <mesh position={[-0.11, 0.06, 0]} rotation={[0, 0, -0.5]} geometry={geo(0.22, 0.02, 0.26, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />
         <mesh position={[0, 0.07, 0.2]} rotation={[0.6, 0, 0]} geometry={geo(0.05, 0.14, 0.05, 1, false)} material={mat(c || '#fffaf0', 'polos')} castShadow />
       </group>);
+    case 'pancing': return (<group>
+      {/* fishing rod: cork grip, reel under it, long thin rod and a line hanging from the tip */}
+      <mesh position={[0, 0.05, 0]} geometry={geo(0.06, 0.3, 0.06, 1, 0.02)} material={mat('#c49a6c', 'polos')} castShadow />
+      <mesh position={[0, 0.12, 0.07]} geometry={geo(0.08, 0.1, 0.1, 1, 0.03)} material={mat('#3a3d44', 'polos')} castShadow />
+      <group rotation={[0, 0, -0.4]}>
+        <mesh position={[0, 0.85, 0]} geometry={geo(0.03, 1.3, 0.03, 1, false)} material={mat(c || '#2b3a52', 'polos')} castShadow />
+      </group>
+      {/* the rod leans out, so the line drops clear of it from the tip (0.58, 1.38) */}
+      <mesh position={[0.58, 0.98, 0]} geometry={geo(0.012, 0.8, 0.012, 1, false)} material={mat('#e8e8e8', 'polos')} />
+      <mesh position={[0.58, 0.62, 0]} geometry={geo(0.07, 0.07, 0.07, 1, 0.03)} material={mat('#e8403a', 'polos')} castShadow />
+      <mesh position={[0.58, 0.665, 0]} geometry={geo(0.05, 0.03, 0.05, 1, 0.012)} material={mat('#ffffff', 'polos')} />
+      <mesh position={[0.58, 0.53, 0]} geometry={geo(0.02, 0.06, 0.02, 1, false)} material={mat('#9aa0a8', 'polos', 0.3)} />
+    </group>);
+    case 'helm': return (<group>
+      {/* motorbike helmet held by the chin: rounded shell, dark visor on the front */}
+      <mesh position={[0, 0.2, 0]} geometry={geo(0.5, 0.46, 0.5, 1, 0.18)} material={mat(c || '#c22a2a', 'polos')} castShadow />
+      <mesh position={[0, 0.22, 0.24]} geometry={geo(0.38, 0.18, 0.06, 1, 0.05)} material={mat('#1b1d22', 'polos', 0.3)} />
+    </group>);
+    case 'kucing': return (<group>
+      {/* sitting cat facing +z (camera): body, head, ears, tail curled at the side */}
+      <mesh position={[0, 0.17, 0]} geometry={geo(0.3, 0.34, 0.34, 1, 0.1)} material={mat(c || '#e8a25a', 'polos')} castShadow />
+      <mesh position={[0, 0.42, 0.04]} geometry={geo(0.3, 0.24, 0.26, 1, 0.09)} material={mat(c || '#e8a25a', 'polos')} castShadow />
+      {[1, -1].map((sx) => <mesh key={sx} position={[sx * 0.09, 0.57, 0.04]} geometry={geo(0.07, 0.09, 0.05, 1, 0.02)} material={mat(c || '#e8a25a', 'polos')} castShadow />)}
+      {[1, -1].map((sx) => <mesh key={'e' + sx} position={[sx * 0.065, 0.44, 0.17]} geometry={geo(0.035, 0.05, 0.01, 1, false)} material={mat('#1d1418', 'polos')} />)}
+      <mesh position={[0, 0.39, 0.175]} geometry={geo(0.03, 0.025, 0.01, 1, false)} material={mat('#e86f86', 'polos')} />
+      <mesh position={[0.19, 0.06, 0.06]} geometry={geo(0.08, 0.06, 0.3, 1, 0.03)} material={mat(c || '#e8a25a', 'polos')} castShadow />
+    </group>);
+    case 'tumbler': return (<group>
+      {/* tall bottle with a white lid and a carry loop on the lid */}
+      <mesh geometry={geo(0.16, 0.38, 0.16, 1, 0.06)} material={mat(c || '#ff4fb4', 'polos')} castShadow />
+      <mesh position={[0, 0.23, 0]} geometry={geo(0.17, 0.09, 0.17, 1, 0.03)} material={mat('#f4f1ec', 'polos')} castShadow />
+      <mesh position={[0, 0.31, 0]} geometry={geo(0.12, 0.07, 0.03, 1, 0.012)} material={mat('#f4f1ec', 'polos')} castShadow />
+    </group>);
     case 'bunga': return (<group>
       <mesh position={[0, -0.2, 0]} geometry={geo(0.04, 0.5, 0.04, 1, false)} material={mat('#4f9a4a', 'polos')} />
       {[[0.08, 0], [-0.08, 0], [0, 0.08], [0, -0.08]].map(([x, z], i) => <mesh key={i} position={[x, 0.08, z]} geometry={geo(0.12, 0.08, 0.12, 1, 0.03)} material={mat(c || '#ff7aa2', 'polos')} />)}
@@ -325,13 +417,23 @@ export const Prop = ({ type, color }) => {
     }
     case 'tas': return <mesh geometry={geo(0.66, 0.74, 0.3, 1, 0.08)} material={mat(c || '#3d5a99', 'polos')} castShadow />;
     // simple shapes for explainer videos (small ones fit in a hand, big ones stand in the set as `benda`)
-    case 'kubus': return <mesh geometry={geo(0.3, 0.3, 0.3, 1, 0.03)} material={mat(c || '#6b4a2f', 'polos')} castShadow />;
-    case 'bola': return <mesh geometry={geo(0.32, 0.32, 0.32, 1, 0.155)} material={mat(c || '#6b4a2f', 'polos')} castShadow />;
+    case 'kubus': return <mesh geometry={geo(0.3, 0.3, 0.3, 1, 0.03)} material={mat(c || '#6b4a2f', 'polos', glow)} castShadow />;
+    case 'bola': return <mesh geometry={geo(0.32, 0.32, 0.32, 1, 0.155)} material={mat(c || '#6b4a2f', 'polos', glow)} castShadow />;
     case 'batu': return (<group>
       <mesh position={[0, 0.3, 0]} geometry={geo(1.3, 0.6, 1.0, 1, 0.16)} material={mat(c || '#8d9096', 'polos')} castShadow receiveShadow />
       <mesh position={[0.35, 0.12, 0.3]} geometry={geo(0.7, 0.3, 0.6, 1, 0.1)} material={mat(c || '#7b7e85', 'polos')} castShadow />
     </group>);
     case 'kayu': return <mesh position={[0, 0.25, 0]} geometry={geo(2.2, 0.5, 0.55, 1, 0.2)} material={mat(c || '#7a5334', 'polos')} castShadow receiveShadow />;
+    case 'sapu': { // sapu lidi: tied bundle, red string, a fan of sticks along +z (hangs down from a hand; as benda r: [90, 0, 0]).
+      // `warna` colours only the stick tips (e.g. dark = wet); without it the tips stay straw
+      const fan = [-0.24, -0.18, -0.12, -0.06, 0, 0.06, 0.12, 0.18, 0.24];
+      return (<group>
+        <mesh position={[0, 0, 0.1]} geometry={geo(0.08, 0.08, 0.46, 1, 0.02)} material={mat('#b8964f', 'polos')} castShadow />
+        <mesh position={[0, 0, 0.32]} geometry={geo(0.11, 0.11, 0.06, 1, 0.02)} material={mat('#9a2a22', 'polos')} castShadow />
+        {fan.map((a) => <mesh key={a} position={[Math.sin(a) * 0.31, 0, 0.35 + Math.cos(a) * 0.31]} rotation={[0, a, 0]} geometry={geo(0.026, 0.026, 0.62, 1, false)} material={mat('#d2b46a', 'polos')} castShadow />)}
+        {c && fan.map((a) => <mesh key={'u' + a} position={[Math.sin(a) * 0.55, 0, 0.35 + Math.cos(a) * 0.55]} rotation={[0, a, 0]} geometry={geo(0.03, 0.03, 0.16, 1, false)} material={mat(c, 'polos')} />)}
+      </group>);
+    }
     case 'tabung': return <mesh position={[0, 0.5, 0]} geometry={geo(2.6, 0.7, 0.7, 1, 0.3)} material={mat(c || '#f0a0a8', 'polos')} castShadow />;
     case 'wombat': { // block wombat facing +x: barrel body, big head, stubby legs, small ears
       const fur = c || '#8a6b52', dark = '#5e4636';
@@ -372,7 +474,7 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
   // the rounded corners); the patterned front of a non-plain shirt keeps no band
   const sleeveH = over ? 0.44 : 0.34;
   const bodySide = def.trim ? bandMat(def.shirt || '#f2c14e', def.trim, DIM.body + drop) : sleeve;
-  const bodyFront = def.trim && (def.pattern || 'polos') === 'polos' ? bodySide : shirt;
+  const bodyFront = def.trim && (def.pattern || 'polos') === 'polos' && !def.tulisan ? bodySide : shirt;
   const sleeveM = def.trim && !longSleeve ? [0, 1, 2, 3, 4, 5].map((i) => (i === 2 || i === 3 ? sleeve : bandMat(def.shirt || '#f2c14e', def.trim, sleeveH))) : sleeve;
   const head = [skinM, skinM, skinM, skinM, faceMat(def, mood, mouth, blink), skinM];
   const hw = 1.08;
@@ -398,6 +500,48 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
       for (const [fx, fy, rz] of [[-0.36, 0.27, 0.35], [-0.06, 0.25, -0.2], [0.3, 0.28, -0.42]])
         HR([fx, fy, 0.53], [0.3, 0.2, 0.12], 0.05, hairM, [0.1, 0, rz]);
       for (const sx of [1, -1]) HR([sx * 0.55, 0.32, -0.06], [0.14, 0.36, 0.82], 0.06);
+    } else if (hair === 'panjangikal') {
+      // long wavy hair: centre parting with soft waves sweeping to each side (no fringe locks, unlike
+      // `ikal`), wavy curtains framing the face down to the chin, a long back mass to mid-back with
+      // a jagged wavy hem. Below the head everything stays behind the arms (z < -0.1).
+      HR([0, 0.44, -0.02], [1.14, 0.32, 1.12], 0.16);
+      for (const sx of [1, -1]) {
+        HR([sx * 0.3, 0.52, 0.2], [0.52, 0.22, 0.66], 0.11, hairM, [0, 0, sx * -0.2]);
+        HR([sx * 0.42, 0.4, 0.44], [0.36, 0.22, 0.22], 0.09, hairM, [0, 0, sx * -0.45]);
+        for (const [y, dx, rz] of [[0.18, 0, 0.12], [-0.12, 0.04, -0.14], [-0.4, 0, 0.12]])
+          HR([sx * (0.57 + dx), y, 0.08], [0.17, 0.36, 0.6], 0.08, hairM, [0, 0, sx * rz]);
+      }
+      HR([0, -0.42, -0.4], [1.18, 1.7, 0.46], 0.2);
+      // a few long locks on the back, slightly tilted, so it never reads as one flat slab
+      for (const [lx, rz] of [[-0.39, 0.05], [-0.13, -0.04], [0.13, 0.04], [0.39, -0.05]])
+        HR([lx, -0.5, -0.63], [0.24, 1.36, 0.08], 0.04, hairM, [0, 0, rz]);
+      for (let i = -2; i <= 2; i++) HR([i * 0.24, -1.3 - (i % 2 ? 0.1 : 0), -0.4], [0.3, 0.36, 0.42], 0.13, hairM, [0, 0, i * 0.12]);
+    } else if (hair === 'bob') {
+      // shoulder-free bob with a thick straight fringe that stops above the glasses line, straight
+      // sides falling to the jaw on both sides of the face, flat back down to the nape
+      HR([0, 0.44, -0.02], [1.14, 0.3, 1.12], 0.16);
+      HR([0, 0.35, 0.5], [1.12, 0.32, 0.16], 0.07);
+      for (const sx of [1, -1]) {
+        HR([sx * 0.58, -0.02, 0.02], [0.16, 0.98, 1.02], 0.07);
+        HR([sx * 0.53, -0.47, 0.12], [0.2, 0.12, 0.78], 0.06);
+      }
+      HR([0, 0.0, -0.4], [1.18, 0.98, 0.36], 0.12);
+    } else if (hair === 'panjangpinggang') {
+      // very long straight hair, centre parting (no fringe): the two halves slope down from the
+      // parting, straight curtains beside the face, a thin lock in front of each shoulder, and the
+      // back falls to the waist (the longest hair in the cast)
+      HR([0, 0.42, -0.02], [1.14, 0.3, 1.12], 0.16);
+      for (const sx of [1, -1]) {
+        HR([sx * 0.29, 0.5, 0.14], [0.58, 0.2, 0.84], 0.1, hairM, [0, 0, sx * -0.22]);
+        HR([sx * 0.57, 0.0, 0.1], [0.16, 1.0, 0.66], 0.07);
+        // only a thin lock falls in front of the shoulder, ending just below it with a tapered tip;
+        // the chest stays clear, the rest of the hair goes behind the shoulders
+        HR([sx * 0.47, -0.55, 0.1], [0.18, 0.2, 0.34], 0.07);
+        HR([sx * 0.47, -0.74, 0.17], [0.16, 0.3, 0.1], 0.05);
+        HR([sx * 0.47, -0.86, 0.17], [0.11, 0.16, 0.09], 0.04);
+      }
+      HR([0, -0.64, -0.4], [1.16, 2.2, 0.42], 0.18);
+      for (const lx of [-0.36, -0.12, 0.12, 0.36]) HR([lx, -0.7, -0.62], [0.22, 1.9, 0.06], 0.03);
     } else if (hair !== 'botak') {
       const fringe = hair === 'poni' ? 0.5 : 0.4;
       HR([0, 0.56 - fringe / 2, -0.02], [1.1, fringe, 1.1], 0.18);
@@ -412,16 +556,48 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
     H([0, 0.03, -0.05], [1.14, 1.12, 1.04], sm);
     H([0, -0.6, 0], [1.2, 0.3, 0.78], sm);
   } else if (hair !== 'botak') {
+    // the pixel look has no wave shapes: `panjangikal` / `panjangpinggang` are built like `panjang`, `bob` like `poni`
+    const pj = hair === 'panjang' || hair === 'panjangikal' || hair === 'panjangpinggang';
     H([0, 0.56, 0], [hw, 0.16, hw]);
-    H([0, hair === 'panjang' ? -0.35 : 0.08, -0.53], [hw, hair === 'panjang' ? 1.8 : 0.95, 0.1]);
-    H([0.53, hair === 'panjang' ? -0.1 : 0.26, -0.04], [0.06, hair === 'panjang' ? 1.2 : 0.5, 0.94]);
-    H([-0.53, hair === 'panjang' ? -0.1 : 0.26, -0.04], [0.06, hair === 'panjang' ? 1.2 : 0.5, 0.94]);
+    H([0, pj ? -0.35 : 0.08, -0.53], [hw, pj ? 1.8 : 0.95, 0.1]);
+    H([0.53, pj ? -0.1 : 0.26, -0.04], [0.06, pj ? 1.2 : 0.5, 0.94]);
+    H([-0.53, pj ? -0.1 : 0.26, -0.04], [0.06, pj ? 1.2 : 0.5, 0.94]);
     if (hair === 'kuncir') H([0, 0.1, -0.74], [0.3, 0.7, 0.3]);
     if (hair === 'jabrik') for (let i = -2; i <= 2; i++) H([i * 0.2, 0.7 + (i % 2 ? 0.06 : 0), 0.05 - Math.abs(i) * 0.08], [0.2, 0.22, 0.6]);
     if (hair === 'ikal') for (const [lx, lz] of [[-0.3, 0.2], [0.05, 0.25], [0.34, 0.1], [-0.2, -0.2], [0.24, -0.22]]) H([lx, 0.68, lz], [0.4, 0.14, 0.44]);
   }
   const extra = def.extra || [];
+  if (extra.includes('earphone')) {
+    // one white earbud in the character's own right ear (local -x), its cable hanging to the shoulder
+    const em = mat(def.earphone || '#f4f4f0', 'polos', 0.25);
+    HR([-0.535, -0.06, 0.04], [0.11, 0.2, 0.2], 0.04, em);
+    HR([-0.545, -0.42, 0.07], [0.04, 0.56, 0.04], false, em);
+  }
+  if (extra.includes('anting')) {
+    // earrings. The side hair of most long cuts covers the ear, so the earring sits on the front edge of
+    // the side hair (where the ear would peek out) instead of inside it. `anting: 'juntai'` = a thin bar
+    // hanging straight down with a small bead; default 'bulat' = a small hoop. Colour via `antingColor`.
+    const am = mat(def.antingColor || '#d9b44a', 'polos', 0.2);
+    const [ex, ez] = { bob: [0.58, 0.56], panjangpinggang: [0.57, 0.46], panjangikal: [0.6, 0.42], panjang: [0.56, 0.08] }[hair] || [0.53, 0.06];
+    for (const sx of [1, -1]) {
+      if (def.anting === 'juntai') {
+        HR([sx * ex, -0.12, ez], [0.05, 0.05, 0.03], false, am);
+        HR([sx * ex, -0.28, ez], [0.016, 0.28, 0.016], false, am);
+        HR([sx * ex, -0.46, ez], [0.04, 0.12, 0.03], false, am);
+      } else {
+        hairBoxes.push(<mesh key={hairBoxes.length} position={[sx * ex, -0.3, ez]} material={am}><torusGeometry args={[0.065, 0.016, 8, 20]} /></mesh>);
+      }
+    }
+  }
   if (extra.includes('peci')) H([0, 0.66, 0], [0.92, 0.3, 0.92], mat('#1c1c22', 'polos'));
+  if (extra.includes('bucket')) {
+    // bucket / fishing hat: a small rounded crown with a darker band, one flat brim all round (colour via `hat`)
+    const tm = mat(def.hat || '#b8a57a', 'polos');
+    const rr = (r) => (R === true ? true : r);
+    HR([0, 0.62, 0], [0.98, 0.26, 0.98], rr(0.12), tm);
+    HR([0, 0.5, 0], [1.02, 0.07, 1.02], rr(0.03), mat(shade(def.hat || '#b8a57a', 0.6), 'polos'));
+    HR([0, 0.45, 0], [1.42, 0.05, 1.42], rr(0.025), tm);
+  }
   if (extra.includes('topi')) {
     const tm = mat(def.hat || '#d9463b', 'polos');
     // sits down on the head (its rounded edges would otherwise leave a visible gap)
@@ -473,6 +649,15 @@ export const Char = ({ def, x, z, y0 = 0, rotY, P, mood = 'biasa', mouth = 0, bl
           const t = i / 10, cx = (t - 0.5) * 0.44, cy = hipY + DIM.body - 0.05 - 0.2 * (1 - Math.abs(2 * t - 1));
           return <mesh key={'k' + i} position={[cx, cy, bd / 2 + 0.012]} geometry={geo(0.035, 0.035, 0.02, 1, false)} material={mat(def.kalung || '#d6d8dc', 'polos', 0.15)} />;
         })}
+        {(def.extra || []).includes('tudung') && <>
+          {/* hoodie: the hood lies folded on the upper back and rolls round the neck to the front (so it
+              shows in front of long hair), two drawstrings hang from the roll, a kangaroo pocket below */}
+          <mesh position={[0, hipY + DIM.body - 0.1, -bd / 2 - 0.07]} geometry={geo(0.66, 0.34, 0.18, 1, 0.08)} material={sleeve} castShadow />
+          <mesh position={[0, hipY + DIM.body + 0.03, -bd / 2 + 0.04]} geometry={geo(0.78, 0.2, 0.2, 1, 0.08)} material={sleeve} castShadow />
+          {[1, -1].map((sx) => <mesh key={'hr' + sx} position={[sx * 0.3, hipY + DIM.body + 0.03, 0.02]} geometry={geo(0.18, 0.18, bd - 0.02, 1, 0.07)} material={sleeve} castShadow />)}
+          {[1, -1].map((sx) => <mesh key={'ds' + sx} position={[sx * 0.2, hipY + DIM.body - 0.15, bd / 2 + 0.015]} geometry={geo(0.03, 0.26, 0.025, 1, false)} material={mat(def.tali || '#e8e8e8', 'polos')} />)}
+          <mesh position={[0, hipY + 0.2, bd / 2 + 0.012]} geometry={geo(0.56, 0.22, 0.025, 1, 0.03)} material={mat(def.kantong || shade(def.shirt || '#f2c14e', 0.8), 'polos')} />
+        </>}
         {(prop === 'tas' || def.bag) && <group position={[0, hipY + DIM.body / 2 + 0.05, -DIM.d / 2 - 0.15]}><Prop type="tas" color={def.bag || propColor} /></group>}
         {def.skirt && <mesh position={[0, hipY - 0.12, P.sit ? 0.2 : 0]} geometry={geo(0.96, 0.34, P.sit ? 0.9 : 0.62, 1, R)} material={mat(def.skirt, 'polos')} castShadow />}
         <group position={[0, hipY + DIM.body + DIM.head / 2 - (R === true ? 0 : 0.05), 0]} rotation={[P.hx, P.hy, 0]}>

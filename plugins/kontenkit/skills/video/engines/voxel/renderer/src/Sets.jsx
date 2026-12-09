@@ -175,7 +175,7 @@ const House = ({ x, wall, roof, time, doorX = -1.2 }) => (
 const jalan = {
   outdoor: true,
   spots: { tengah: [0, -1.2], kiri: [-3, -1.2], kanan: [3, -1.2], pintu1: [-5.2, -4.2], pintu2: [3.3, -4.2], motor: [6.2, -2.4, 1.2, 90] },
-  build: ({ time }) => (
+  build: ({ time, awan }) => (
     <>
       <B p={[0, -0.15, -6]} s={[90, 0.3, 14]} c="#cfc8bb" k="ubin" />
       <B p={[0, -0.45, 3.2]} s={[90, 0.3, 6]} c="#55575e" />
@@ -191,7 +191,7 @@ const jalan = {
       <B p={[0, 6.7, -3.6]} s={[90, 0.04, 0.04]} c="#222" k="polos" shadow={false} />
       <Motor x={6.2} z={-2.4} />
       <Lamp x={-8} z={-3.2} time={time} />
-      <Clouds time={time} />
+      {awan !== false && <Clouds time={time} />}
     </>
   ),
 };
@@ -227,18 +227,19 @@ const studio = {
 // ---------- kota: city street with tall buildings, lit windows at night ----------
 // Windows are painted on one texture per building face (one mesh per building, not hundreds).
 const BLD = new Map();
-const buildingMat = (w, h, wall, time, seed) => {
-  const key = [w, h, wall, time, seed].join('|');
+// `lit` (scene `jendela`, 0..1): share of windows lit at night; default 0.55. 0 = a dark office block, 1 = every floor on
+const buildingMat = (w, h, wall, time, seed, lit = 0.55) => {
+  const key = [w, h, wall, time, seed, lit].join('|');
   if (BLD.has(key)) return BLD.get(key);
   const r = rng(hash(key));
   const night = time === 'malam';
   const px = 32, W = Math.round(w * px), H = Math.round(h * px);
-  const draw = (lit) => canvasTex(W, H, (g) => {
-    g.fillStyle = lit ? '#000' : wall; g.fillRect(0, 0, W, H);
+  const draw = (glowPass) => canvasTex(W, H, (g) => {
+    g.fillStyle = glowPass ? '#000' : wall; g.fillRect(0, 0, W, H);
     for (let y = 1.2; y < h - 0.8; y += 1.6) for (let x = 0.7; x < w - 0.9; x += 1.4) {
-      const on = r() < (night ? 0.55 : 0);
-      if (lit && !on) continue;
-      g.fillStyle = lit ? ['#ffd98a', '#ffe9b8', '#bfe3ff', '#ffc27a'][Math.floor(r() * 4)] : (night ? '#2a3150' : '#9fc7e6');
+      const on = r() < (night ? lit : 0);
+      if (glowPass && !on) continue;
+      g.fillStyle = glowPass ? ['#ffd98a', '#ffe9b8', '#bfe3ff', '#ffc27a'][Math.floor(r() * 4)] : (night ? '#2a3150' : '#9fc7e6');
       g.fillRect(x * px, y * px, 0.8 * px, 1.0 * px);
     }
   }, false);
@@ -248,9 +249,9 @@ const buildingMat = (w, h, wall, time, seed) => {
   BLD.set(key, m);
   return m;
 };
-const Building = ({ x, z, w, h, d = 6, wall, time, seed = 0 }) => {
-  const face = buildingMat(w, h, wall, time, seed);
-  const side = buildingMat(d, h, shade(wall, 0.85), time, seed + 1);
+const Building = ({ x, z, w, h, d = 6, wall, time, seed = 0, lit }) => {
+  const face = buildingMat(w, h, wall, time, seed, lit);
+  const side = buildingMat(d, h, shade(wall, 0.85), time, seed + 1, lit);
   const top = new THREE.MeshStandardMaterial({ color: shade(wall, 0.7), roughness: 0.8 });
   return <mesh position={[x, h / 2, z]} material={[side, side, top, top, face, side]} castShadow receiveShadow><boxGeometry args={[w, h, d]} /></mesh>;
 };
@@ -269,7 +270,7 @@ const Car = ({ x, z, c, time, flip = false }) => (
 const kota = {
   outdoor: true,
   spots: { tengah: [0, -1], kiri: [-3, -1], kanan: [3, -1], halte: [5.2, -3.3, 0.75, 0], jauh: [0, -3.4] },
-  build: ({ time, sign }) => {
+  build: ({ time, sign, jendela, awan }) => {
     const night = time === 'malam';
     const r = rng(7);
     const walls = ['#c9c4d6', '#a9b8c9', '#d6c3b0', '#b7c2b0', '#9aa6bd', '#d0b8c4'];
@@ -282,8 +283,8 @@ const kota = {
         <B p={[0, -0.25, -7.8]} s={[90, 0.3, 6.2]} c="#45474f" />
         {Array.from({ length: 24 }, (_, i) => <B key={'m' + i} p={[-36 + i * 3, -0.09, -7.8]} s={[1.2, 0.02, 0.15]} c="#f2f2f2" k="polos" shadow={false} />)}
         <B p={[0, -0.15, -13]} s={[90, 0.3, 4.6]} c="#bdb7ad" k="ubin" />
-        {front.map(([x, w, h], i) => <Building key={'b' + i} x={x} z={-17.5} w={w} h={h} d={6} wall={walls[i % walls.length]} time={time} seed={i} />)}
-        {Array.from({ length: 9 }, (_, i) => <Building key={'s' + i} x={-40 + i * 10 + r() * 3} z={-34 - r() * 8} w={7 + r() * 3} h={24 + r() * 22} d={8} wall={shade(walls[i % walls.length], 0.8)} time={time} seed={20 + i} />)}
+        {front.map(([x, w, h], i) => <Building key={'b' + i} x={x} z={-17.5} w={w} h={h} d={6} wall={walls[i % walls.length]} time={time} seed={i} lit={jendela} />)}
+        {Array.from({ length: 9 }, (_, i) => <Building key={'s' + i} x={-40 + i * 10 + r() * 3} z={-34 - r() * 8} w={7 + r() * 3} h={24 + r() * 22} d={8} wall={shade(walls[i % walls.length], 0.8)} time={time} seed={20 + i} lit={jendela} />)}
         {/* neon sign on a building and a bus stop with a bench */}
         <Sign p={[-2.5, 9, -14.45]} w={5.4} h={1.4} text={sign || 'KOTA'} bg={night ? '#160f2a' : '#2b2340'} fg="#ff8fc6" glow={night ? 1.6 : 0.3} />
         <group position={[5.2, 0, -3.6]}>
@@ -307,7 +308,7 @@ const kota = {
         ))}
         {night && <B p={[18, 30, -70]} s={[4, 4, 1]} c="#fff3c8" k="polos" glow={1.4} shadow={false} />}
         {night && Array.from({ length: 40 }, (_, i) => <B key={'st' + i} p={[-60 + r() * 120, 22 + r() * 30, -80]} s={[0.25, 0.25, 0.1]} c="#ffffff" k="polos" glow={1} shadow={false} />)}
-        <Clouds time={time} />
+        {awan !== false && <Clouds time={time} />}
       </>
     );
   },

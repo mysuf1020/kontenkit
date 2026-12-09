@@ -229,9 +229,11 @@ const Camera = ({ sc, chars, t, aspect }) => {
   const drop = sitting ? DIM.leg - (pick[0].seat ?? 0.75) : 0;
   const headY = HEIGHT - DIM.head / 2 - drop;
   const short = aspect < 1;
+  // scene `skala` (opt-in, e.g. 0.7): frame a close/medium for child-sized characters (cast scale); 1 = unchanged
+  const ks = sc.skala || 1;
   let visH, visW, ty;
-  if (shot === 'close') { visH = 3.0; visW = short ? 2.0 : 2.4; ty = headY - (short ? 0.22 : 0.1); }
-  else if (shot === 'medium') { visH = 4.0; visW = span + (short ? 1.25 : 1.6); ty = HEIGHT - drop - 1.55; }
+  if (shot === 'close') { visH = 3.0 * ks; visW = (short ? 2.0 : 2.4) * ks; ty = (headY - (short ? 0.22 : 0.1)) * ks; }
+  else if (shot === 'medium') { visH = 4.0 * ks; visW = span + (short ? 1.25 : 1.6) * ks; ty = (HEIGHT - drop - 1.55) * ks; }
   else { visH = 6.2; visW = short ? Math.max(span + (sc.title ? 2.2 : things.length ? 1.6 : 2.5), sc.title ? 3.6 : things.length ? 3.4 : 5.0) : Math.max(span + 5, 12); ty = 2.0; }
   if (land && pick.length) {
     // landscape: a medium is waist up (the 4.0 frame above is a small full body in empty space);
@@ -248,7 +250,7 @@ const Camera = ({ sc, chars, t, aspect }) => {
   if (short && shot !== 'close') {
     // portrait: the characters fill the middle of the frame (no empty floor under them);
     // the subtitles sit right under the feet, a title card stays clear above the hair
-    const frameH = 2 * dist * tv, top = things.length ? 1.1 : HEIGHT - drop + 0.25;
+    const frameH = 2 * dist * tv, top = things.length ? 1.1 : (HEIGHT - drop + 0.25) * (shot === 'medium' ? ks : 1);
     // wide: the feet stand on the lower third, the set fills the frame above the heads
     ty = shot === 'medium' ? top / 2 - frameH * 0.045 : things.length ? top / 2 + frameH * 0.06 : frameH * 0.18;
     // a title card needs clear air above the hair (hair top sits at 0.5 - k of the frame height); long titles wrap to two lines
@@ -343,7 +345,8 @@ const Stage = ({ sc, story, env, fromFrame }) => {
   const L = LIGHT[time] || LIGHT.siang;
   const chars = resolveChars(sc, set, story.cast || {}, t);
   const gf = fromFrame + frame;
-  const sky = set.sky || SKY[time];
+  // scene `langit`: sky colour override (a flat grey day); `awan: false` hides the drifting clouds (jalan, kota)
+  const sky = sc.langit || set.sky || SKY[time];
   // fog: per set (hutan is thick), `kabut` 0..1 on a scene pulls it closer
   const [fogC, fogN, fogF] = set.fog || [sky, 45, 120];
   const kab = clamp(sc.kabut ?? 0);
@@ -360,7 +363,7 @@ const Stage = ({ sc, story, env, fromFrame }) => {
       {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
       {/* `lampu: [x, y, z]` on a scene: a warm porch-lamp point light, so faces stay readable in outdoor night shots */}
       {sc.lampu && <pointLight position={sc.lampu} color="#ffd9a0" intensity={sc.lampuKuat ?? 26} distance={16} decay={1.4} />}
-      {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color, moving: sc.jalan !== false })}
+      {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color, moving: sc.jalan !== false, jendela: sc.jendela, awan: sc.awan })}
       {chars.map((ch, i) => {
         const others = chars.filter((o) => o !== ch);
         let rotY = 0;
@@ -398,14 +401,15 @@ const Stage = ({ sc, story, env, fromFrame }) => {
           if (env && env.length) { const v = env[Math.min(env.length - 1, gf - (gf % 2))] || 0; mouth = v > 0.5 ? 2 : v > 0.14 ? 1 : 0; }
           else { const g = gf - (gf % 2); const v = Math.abs(Math.sin(g * 0.9 + seed) * Math.sin(g * 0.37 + 1)); mouth = v > 0.55 ? 2 : v > 0.2 ? 1 : 0; }
         }
-        const blink = (gf + Math.floor(seed * 13)) % 107 < 4;
+        const blink = ch.action === 'tidur' || (gf + Math.floor(seed * 13)) % 107 < 4;
         return <Char key={ch.c.name + i} def={ch.def} x={ch.x} z={ch.z} rotY={rotY} P={P} mood={ch.mood} mouth={mouth} blink={blink} seat={ch.seat ?? 0.7} prop={ch.prop} propColor={ch.c.warnaBenda ?? ch.def.warnaBenda} />;
       })}
       {(sc.benda || []).filter((b) => t >= (b.in || 0) && t < (b.out ?? Infinity)).map((b, i) => {
         // `ke` + `go: [mulai, selesai]`: the object moves (a truck driving past)
         const [s0, s1] = b.go || [0, sc.dur], k = b.ke ? clamp((t - s0) / Math.max(0.01, s1 - s0)) : 0;
         const p = b.ke ? b.p.map((v, j) => lerp(v, b.ke[j], k)) : b.p;
-        return <group key={'bd' + i} position={p} rotation={(b.r || [0, 0, 0]).map((v) => v * RAD)}><Prop type={b.jenis} color={b.warna} /></group>;
+        // `skala: [x, y, z]` stretches the object, `nyala` makes kubus/bola/kertas glow (a lit window, a traffic light)
+        return <group key={'bd' + i} position={p} rotation={(b.r || [0, 0, 0]).map((v) => v * RAD)} scale={b.skala || [1, 1, 1]}><Prop type={b.jenis} color={b.warna} glow={b.nyala || 0} /></group>;
       })}
       {(Array.isArray(sc.fx) ? sc.fx : sc.fx ? [sc.fx] : []).map((type) => <Fx key={type} type={type} t={t} />)}
       <Camera sc={sc} chars={chars} t={t} aspect={width / height} />

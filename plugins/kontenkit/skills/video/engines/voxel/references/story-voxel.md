@@ -9,7 +9,7 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render 
 | `format` | `'short'` = 1080×1920 (default) atau `'yt'` = 1920×1080. |
 | `fps` | Default 30. |
 | `look` | `'halus'` (default: balok bersudut bulat, wajah kartun halus, cahaya lembut) atau `'piksel'` (kubus tajam bertekstur piksel ala game balok). |
-| `tema` | Gaya rumah (palet semua set dan benda). `netral` (default untuk pengguna umum: warna campur alami). Pilihan lain: `mysuf` (biru `#2f6df6` + kuning `#ffd84a`), `biru`, `merah` (`#e23b3b`), `mom`, `papi`. `color` di scene tetap menimpa warna utama set itu. |
+| `tema` | Gaya palet warna semua set dan benda. `netral` (default: warna campur alami). Pilihan lain: `biru`, `merah` (`#e23b3b`). `color` di scene tetap menimpa warna utama set itu. |
 | `time` | Waktu default semua scene: `siang` (default), `sore`, `malam`. |
 | `accent` | Warna kata `*bertanda*` di subtitle dan bayangan judul. Default `#ffd84a`. |
 | `handle` | Watermark pojok kanan atas, mis. `'@akunmu'`; kosongkan kalau user tidak mau. |
@@ -48,7 +48,7 @@ cast: {
 | `celana` | `'lebar'` = celana baggy / wide-leg. |
 | `sepatu`, `shoes2`, `sole` | `sepatu: 'sneaker'` = sneakers dua warna: `shoes` warna utama, `shoes2` aksen di samping, `sole` warna sol (default putih). |
 | `badan` | `gendut` = badan lebar dan tebal dengan perut buncit, lengan dan kaki lebih renggang. Tanpa `badan` = badan biasa. |
-| `abu`, `hangus` | Daftar zona badan yang berubah abu (`['kepala', 'lenganKiri', 'lenganKanan', 'badan', 'kakiKiri', 'kakiKanan']`). `abu` = Pinjaman (abu polos, bisa kembali), `hangus` = Hangus permanen (abu dengan retakan hitam). Bisa juga diubah bertahap per scene lewat `do`. |
+| `abu`, `hangus` | Daftar zona badan yang berubah abu (`['kepala', 'lenganKiri', 'lenganKanan', 'badan', 'kakiKiri', 'kakiKanan']`). `abu` = efek abu polos, `hangus` = efek abu dengan retakan gelap. Bisa juga diubah bertahap per scene lewat `do`. |
 | `extra` | Daftar: `kacamata`, `kumis`, `peci`, `topi` (warna lewat `hat`), `kalung` (rantai di dada, warna lewat `kalung`), `jam` (jam tangan di tangan kiri, warna lewat `jam`), `emas` (perhiasan emas lengkap: dua lapis kalung emas dengan liontin batu hijau, bros emas di depan jilbab, tiga gelang emas bertumpuk di tiap pergelangan, cincin bermata merah). |
 | `hantu` | `true` = sosok hantu: tembus pandang, pucat kebiruan, mata cekung gelap dengan titik putih, mulut terbuka, tanpa bayangan. Pakai kulit pucat (mis. `'#b8c0c6'`) dan baju kusam. |
 | `scale` | Default 1. 0,8 untuk anak kecil. Jangan diubah untuk orang dewasa. |
@@ -63,7 +63,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `kelas` | papan tulis (`sign`), meja guru, 3 bangku murid, pintu, jendela | `guru`, `papan`, `tengah`, `pintu`, `bangku1`–`bangku3` (duduk di balik meja, menghadap kamera) |
 | `taman` | jalan setapak, pohon, bangku taman, pagar, bunga, lampu, awan | `tengah`, `kiri`, `kanan`, `bangku` (duduk) |
 | `pemancingan` | kolam pemancingan: tepi rumput dengan bibir batu, air kolam di depan (antara kamera dan tokoh, jadi yang mancing menghadap kamera dan wajahnya kelihatan), teratai, ilalang, riak air, ikan meloncat sesekali, dua kursi lipat, ember berisi ikan, cooler + termos, saung bambu beratap ijuk (kucing oren tidur di lantainya, lampu menyala malam), papan hijau `PEMANCINGAN` (ganti lewat `sign`), pagar bambu, pohon, lampu. | `kursi1`, `kursi2` (duduk di kursi lipat), `tepi1`, `tepi2` (berdiri di bibir kolam), `tengah`, `saung` (duduk di saung), `jalan` |
-| `jalan` | trotoar, jalan aspal, 4 rumah yang beda bentuk: **rumah keluarga no. 26** (`pintu1`, warna tema: atap dan pintu biru, kanopi pintu, pagar rendah biru dengan tiang bertopi kuning dan celah di depan pintu, kotak surat kuning, bugenvil di pot, keset, pelat nomor kuning besar, toren kuning), rumah minimalis no. 24 (`pintu2`: atap datar, panel kayu berlajur, pintu garasi gulung), rumah dua lantai no. 28 (balkon dengan pagar besi dan jemuran baju), rumah kayu panggung no. 22 (tangga kayu, jendela berdaun hijau, sangkar burung); tiang listrik, motor matik, lampu jalan. Set `warung` memakai rumah dua lantai dan rumah kayu di sampingnya. | `tengah`, `kiri`, `kanan`, `pintu1`, `pintu2`, `motor` (duduk di motor) |
+| `jalan` | trotoar, jalan aspal, 4 rumah yang beda bentuk: **rumah utama no. 07** (`pintu1`, warna tema: atap dan pintu biru, kanopi pintu, pagar rendah biru dengan tiang bertopi kuning dan celah di depan pintu, kotak surat kuning, bugenvil di pot, keset, pelat nomor 07, toren kuning), rumah minimalis no. 24 (`pintu2`: atap datar, panel kayu berlajur, pintu garasi gulung), rumah dua lantai no. 28 (balkon dengan pagar besi dan jemuran baju), rumah kayu panggung no. 22 (tangga kayu, jendela berdaun hijau, sangkar burung); tiang listrik, motor matik, lampu jalan. Set `warung` memakai rumah dua lantai dan rumah kayu di sampingnya. | `tengah`, `kiri`, `kanan`, `pintu1`, `pintu2`, `motor` (duduk di motor) |
 | `kota` | trotoar kota, jalan raya, deretan gedung tinggi (jendela menyala kalau `malam`) dengan ruko di lantai dasar (fotokopi, kopi, toko, laundry, apotek, bakso), gerobak bakso dengan penjualnya, tiang listrik dan kabel, tong sampah, patok trotoar, zebra cross, lampu penyeberangan yang gantian merah-hijau, plang jalan `JL. MELATI`, selokan dan tutup got, AC di dinding gedung, toren, antena dan parabola di atap, papan reklame aplikasi `NGOBROL` di atap gedung (warna tema), papan `HALTE`, papan neon (`sign`), halte, lalu lintas yang bergerak dan orang lewat (`ramai: false` mematikannya), lampu jalan, pot pohon; malam ada bulan dan bintang | `tengah`, `kiri`, `kanan`, `jauh`, `halte` (duduk di bangku halte) |
 | `studio` | podcast: panel akustik, neon (`sign`), meja, 3 mic, 3 kursi | `kursi1`–`kursi3` (duduk di balik meja), `tengah` |
 | `hutan` | jalan aspal menembus hutan gelap berkabut (horor), satu lampu jalan tua yang berkedip, papan jalan hijau (`sign`, default `ALAS ROBAN`), bulan pucat | `tengah`, `kiri`, `kanan` (di aspal), `pinggir` (bawah lampu, di seberang jalan), `dekat`, `jauh` (di antara pohon) |
@@ -71,7 +71,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `kosong` | lantai + dinding polos warna `color` | `tengah`, `kiri`, `kanan` |
 | `ruangtamu` | ruang tamu rumah: sofa tiga dudukan (warna `color`), meja tamu dengan toples kue dan dua gelas teh, TV di bufet, kipas angin berdiri, jam dinding, tiga bingkai foto, jendela bergorden, roster di atas pintu | `tengah`, `sofa1`, `sofa2`, `sofa3` (duduk), `tv`, `pintu`, `jendela` |
 | `dapur` | dapur rumah: kabinet bawah-atas (warna `color`), kompor dua tungku dengan wajan dan panci, bak cuci, rak piring, rice cooker, toples bumbu, kulkas bermagnet, tabung gas hijau, galon, meja makan dengan tudung saji dan dua bangku | `tengah`, `kompor`, `cuci` (dua-duanya menghadap dapur, membelakangi kamera), `kulkas`, `meja1`, `meja2` (duduk berhadapan) |
-| `teras` | teras depan rumah (luar ruangan; warna dinding `color`): dua kursi rotan + meja kecil dengan teh dan toples kerupuk, pintu, jendela berteralis, sandal, pot tanaman, sangkar burung, lampu teras (nyala kalau `malam`), rumah keluarga no. 26 yang sama dengan di set `jalan`: pintu biru, keset biru, pagar biru di kiri-kanan dengan tiang bata bertopi kuning, pagar depan rendah di bagian pinggir (tengahnya terbuka), kotak surat kuning, pelat 26 kuning, bugenvil merambat di tiang teras, toren kuning di atap, halaman dan jalan di depan | `tengah`, `kursi1`, `kursi2` (duduk), `pintu`, `pagar`, `jalan` |
+| `teras` | teras depan rumah (luar ruangan; warna dinding `color`): dua kursi rotan + meja kecil dengan teh dan toples kerupuk, pintu, jendela berteralis, sandal, pot tanaman, sangkar burung, lampu teras (nyala kalau `malam`), rumah utama no. 07 yang sama dengan di set `jalan`: pintu biru, keset biru, pagar biru di kiri-kanan dengan tiang bata bertopi kuning, pagar depan rendah di bagian pinggir (tengahnya terbuka), kotak surat kuning, pelat 07, bugenvil merambat di tiang teras, toren kuning di atap, halaman dan jalan di depan | `tengah`, `kursi1`, `kursi2` (duduk), `pintu`, `pagar`, `jalan` |
 | `warung` | warung kelontong (luar ruangan; warna `color`, tulisan spanduk `sign`): etalase dengan toples dan telur, renceng sachet menggantung, rak barang di dalam, tenda bergaris, kulkas minuman, krat botol, tabung gas, bangku panjang dan meja kecil | `tengah`, `beli` (di depan etalase, membelakangi kamera), `penjual` (berdiri di dalam, di balik etalase), `bangku1`, `bangku2` (duduk), `kiri` |
 | `kantor` | kantor: dua meja kerja dengan monitor, keyboard, gelas dan kertas, kursi kerja, sekat rendah dengan tempelan catatan, jendela berkerai, AC, papan tulis (`sign`), dispenser galon, printer, pot tanaman (warna karpet `color`) | `tengah`, `meja1`, `meja2` (duduk di balik meja), `galon`, `papan`, `pintu` |
 
@@ -102,7 +102,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `cuaca` | Cuaca scene (atau di `STORY` untuk semua scene): `mendung` (langit abu, cahaya redup, awan abu lebih banyak), `gerimis`, `hujan` (rintik 3D + garis hujan di lensa, cipratan dan genangan di tanah, langit gelap, kabut), `badai` (hujan deras miring + angin + daun terbang + kilat ganda tiap 4,6 dtk mulai detik 1,2 + guntur), `angin` (daun dan debu terbang, pohon miring bergoyang, awan lebih cepat), `kabut` (kabut tebal putih). Suara ikut otomatis: hujan, angin, guntur (`bunyi: false` mematikan). Hujan, genangan, daun hanya di set luar ruang; di dalam ruangan (mis. `kamar`) cuma terdengar dan kilatnya kelihatan, suara setengah keras. `kabut` scene tetap menimpa ketebalan kabut cuaca. Tips: tokoh di luar saat `hujan`/`badai` kasih `pegang: 'payung'`. |
 | `jarak` | Pengali jarak kamera shot `titik` (default 1; 3–4 untuk papan/benda besar). |
 | `jalan` | Set `truk`: `false` = pemandangan di jendela berhenti. |
-| `nama` | Label nama tokoh (kotak kecil di kiri, di atas area subtitle): `'Yusuf'` atau `{ teks, ket, warna }`. Pakai di shot pertama tiap tokoh muncul. |
+| `nama` | Label nama tokoh (kotak kecil di kiri, di atas area subtitle): `'Andi'` atau `{ teks, ket, warna }`. Pakai di shot pertama tiap tokoh muncul. |
 | `title`, `subtitle` | Kartu judul (teks besar meletup + label warna aksen). |
 | `caption` | Teks subtitle kalau tanpa `.srt` (otomatis disembunyikan kalau render memakai `.srt`). `*kata*` = warna aksen. |
 | `cahaya` | Efek cahaya (look `halus`, satu atau array): `bocor` (light leak hangat bergerak di sudut), `sinar` (sinar matahari dari pojok atas), `bokeh` (bulatan cahaya melayang), `kilat` (kilatan putih di awal scene, untuk potongan yang jatuh di ketukan), `garis` (speed lines). |
@@ -110,8 +110,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `dengar` | `true` (di `STORY` atau per scene; non-horor) mengaktifkan reaksi pendengar otomatis: tokoh yang diam menoleh ringan (±25°) setelah 0,4 dtk lawan bicara mulai ngomong dan mengangguk tipis di akhir kalimat (>1,5 dtk). Matikan per tokoh lewat `dengar: false`. |
 | `lampu`, `lampuKuat` | `lampu: [x, y, z]` menaruh point light hangat di scene luar ruang (intensitas lewat `lampuKuat`, default 26). |
 | `hantam`, `hantamDi` | Detik pukulan mendarat (angka atau array): memicu impact frame, guncangan kamera, dan SFX `hantamBerat` (`hantamDi: [x%, y%]`). |
-| `zonaAbu` | Kartu HUD 6-zona di pojok kiri atas (Menetas): `{ pinjaman: [...], hangus: [...], label? }`. |
-| `beku` | Bekukan waktu dunia (Detak) di detik `t0` atau rentang `[t0, t1]` sementara kamera tetap bergerak + SFX `detak`. |
+| `beku` | Bekukan waktu dunia di detik `t0` atau rentang `[t0, t1]` sementara kamera tetap bergerak + SFX `detak`. |
 | `fokus` | `false` mematikan blur atas-bawah di scene ini. |
 | `cut` | `true` = masuk tanpa fade (potongan keras). |
 | `fadeIn`, `fadeOut` | Default 0,25 / 0,2 dtk. |
@@ -137,9 +136,7 @@ Set bawaan (semua sudah berskala benar terhadap tokoh):
 | `face` | `kamera`, `kiri`, `kanan`, `belakang`, derajat, atau nama tokoh lain. Default: arah jalan, lawan bicara terdekat (tiga perempat), atau kamera. |
 | `seat` | Tinggi dudukan kalau `x`/`z` manual (titik duduk sudah punya). |
 
-## Series action: tempat tetap dan benda yang bisa pecah
-
-Set tambahan (semua pakai `sign`, sebagian `color`): `gerbang` (`sign: 'NAMA SEKOLAH|TULISAN KAPUR'`), `lorong`, `gang`, `dewan`, `lingkar`, `mangkrak`, `petakota`, dan enam tempat khas wilayah: `kolonial`, `pabrik`, `stadion`, `pasar`, `dermaga`, `bukit`. Gelombang kedua: `markas` (`sign` = nama kelompok yang sekaligus memilih dandanan: BARA, MAHKOTA, LINTAH, BAYANG, LAMBUNG, RAYU; `color` = warna ban), `sembilan` (`color` = warna cahaya jendela Dewan), `batas` (`sign: 'KIRI|KANAN'`, `color: 'hexKiri|hexKanan'`), `terminal`, `depo`, `jpo`, `kantin` (`sign: 'NASI|MIE|ES'`), `uks`, `kamarapip`. Titik berdiri tiap set ada di `spots` set itu di `Sets.jsx`.
+## Benda yang bisa pecah dan bekas pukulan
 
 `pecah: [...]` di scene menaruh benda yang bisa pecah. Tanpa `at` benda itu cuma properti biasa.
 
@@ -160,13 +157,6 @@ Posisi pecahan dihitung langsung dari waktu, jadi hasil render selalu sama. Di s
 `pegang: 'tongkat' | 'balok' | 'sapu'` menaruh benda itu di tangan. Senjata yang patah di tangan: ganti `pegang` jadi kosong di detik itu lewat `do`, lalu taruh `pecah` di posisi tangan dengan `at` yang sama.
 
 `bekas: [{ jenis: 'debu' | 'retak' | 'lekuk', p: [x, y, z], at, r?, skala?, c?, arah? }]` menaruh bekas pukulan di latar sebagai pengganti darah.
-
-## Series Menetas (makhluk & telur)
-
-- `makhluk: [{ jenis, p: [x, y, z], r?, skala?, gaya?, garis?, ke?, go?, lampu?, in?, out? }]` — makhluk berdiri/bergerak di scene (`lampu: true | angka | { warna, kuat }` menaruh point light dinamis tanpa bayangan).
-- `telur: [{ jenis, p, r?, skala?, retak?, goyang?, terang?, mata?, lampu?, in?, out? }]` — telur di scene (`mata`: `0..1` atau `[tMulai, durasi]`, `lampu` sama seperti makhluk).
-- `panggil: [{ jenis, p, r?, at, warna? }]`, `tetas: [{ jenis, p, r?, at }]`, `evolusi: [{ dari, ke, p, r?, at }]` — efek pemanggilan, penetasan, dan perubahan wujud.
-- Di `chars[]`, `tunggang: i` mendudukkan tokoh di pelana `makhluk[i]`.
 
 ## CLI
 

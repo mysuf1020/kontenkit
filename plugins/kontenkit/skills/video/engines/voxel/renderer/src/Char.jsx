@@ -585,7 +585,7 @@ export const pose = (action, t, walkPhase = 0, seed = 0) => {
     // ---- series action: fighting. No elbows or knees on these figures, so every move is one clear line. ----
     case 'saku': // both hands tucked into the pockets, weight back, chin a little down: the calm strong one
       P.y = breathe * 0.5; P.saku = 'dua'; P.aL = [0.06, -0.14]; P.aR = [0.06, -0.14]; P.hx = 0.1; P.hy = 0; P.lean = -0.04; break;
-    case 'sakuKanan': // right hand hidden in pocket (Yusuf's injury/canon in Paling Bawah), left arm free
+    case 'sakuKanan': // right hand hidden in pocket, left arm free
       P.y = breathe * 0.5; P.saku = 'kanan'; P.aL = [-0.18, -0.06]; P.aR = [0.06, -0.14]; P.hx = 0.08; P.hy = 0; P.lean = -0.04; break;
     case 'kuda': // guard: fists up in front of the chin, feet apart, a small bounce
       P.y = Math.abs(Math.sin(t * 5)) * 0.03; P.lean = 0.14; P.hx = 0.1; P.hy = 0;
@@ -793,7 +793,7 @@ export const Prop = ({ type, color, glow = 0, layar, time, gaya, jenis, seed = 0
       </group>);
     }
     case 'tas': return <mesh geometry={geo(0.66, 0.74, 0.3, 1, 0.08)} material={mat(c || '#3d5a99', 'polos')} castShadow />;
-    // mysuf.animation additions (local engine copy only): simple shapes for explainer videos
+    // Simple shapes for explainer videos
     case 'kubus': return <mesh geometry={geo(0.3, 0.3, 0.3, 1, 0.03)} material={mat(c || '#6b4a2f', 'polos', glow)} castShadow />;
     case 'bola': return <mesh geometry={geo(0.32, 0.32, 0.32, 1, 0.155)} material={mat(c || '#6b4a2f', 'polos', glow)} castShadow />;
     case 'batu': return (<group>

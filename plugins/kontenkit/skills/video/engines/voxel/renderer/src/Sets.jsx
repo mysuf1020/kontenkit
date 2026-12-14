@@ -10,10 +10,6 @@ import { Char, pose } from './Char.jsx';
 import { Utuh } from './pecah.jsx';
 import { IkanLompat, IkanModel, Kucing, Riak } from './hobi.jsx';
 import { Building, SKY, goyang } from './sets/shared.jsx';
-import { MENETAS_SETS } from './sets/menetas.jsx';
-import { AKSI_SETS, WILAYAH } from './sets/aksi.jsx';
-import { AKSI_WAVE3_SETS } from './sets/aksi-wave3.jsx';
-export { WILAYAH };
 
 export { SKY, goyang };
 const WHITE = '#fbfaf5';
@@ -81,23 +77,24 @@ const Clouds = ({ time }) => {
   ));
 };
 
-// --------------------------------------------------------------------------------------------
-// The channel's mark, drawn here (no image file): a block face with wavy hair, glasses and a
-// small moustache on the purple ground, MYSUF under it. Posters and stickers in the sets use it.
+// Generic geometric poster texture used for bedroom/room wall decor.
 const MASKOT = new Map();
 const maskotTex = () => MASKOT.get(tema().nama) || MASKOT.set(tema().nama, canvasTex(256, 256, (g, W, H) => {
   const r = (x, y, w, h, rad, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, rad); g.fill(); };
   r(0, 0, W, H, 18, tema().utama);
-  r(74, 62, 108, 104, 16, '#b07650');
-  r(66, 40, 124, 44, 18, '#1b1513');
-  [[70, 34], [104, 28], [140, 30], [166, 38]].forEach(([x, y]) => r(x, y, 34, 26, 11, '#1b1513'));
-  g.strokeStyle = '#1b1513'; g.lineWidth = 6;
-  [[84, 98], [134, 98]].forEach(([x, y]) => { g.beginPath(); g.roundRect(x, y, 38, 28, 8); g.stroke(); });
-  g.beginPath(); g.moveTo(122, 110); g.lineTo(134, 110); g.stroke();
-  r(98, 108, 9, 9, 4, '#1b1513'); r(149, 108, 9, 9, 4, '#1b1513');
-  r(108, 138, 40, 6, 3, '#1b1513');
-  g.strokeStyle = '#7a3b2e'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(128, 144, 14, 0.25, Math.PI - 0.25); g.stroke();
-  g.fillStyle = '#ffd84a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 44px "Segoe UI Black", "Arial Black", sans-serif'; g.fillText('MYSUF', W / 2, 212);
+  g.fillStyle = tema().muda;
+  g.beginPath(); g.arc(128, 112, 56, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#ffd84a';
+  g.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a1 = (i / 5) * Math.PI * 2 - Math.PI / 2, a2 = a1 + Math.PI / 5;
+    const x1 = 128 + Math.cos(a1) * 34, y1 = 112 + Math.sin(a1) * 34;
+    const x2 = 128 + Math.cos(a2) * 15, y2 = 112 + Math.sin(a2) * 15;
+    if (i === 0) g.moveTo(x1, y1); else g.lineTo(x1, y1);
+    g.lineTo(x2, y2);
+  }
+  g.closePath(); g.fill();
+  r(48, 192, 160, 22, 10, '#fbfaf5');
 }, false)).get(tema().nama);
 
 // A lived-in bedroom. Colours of the bedding come from `color` (blanket).
@@ -283,7 +280,7 @@ const Walkers = ({ clock, z, n = 4, span = 44, v = 1.5 }) => Array.from({ length
 // over the window, planter with bushes, AC unit, porch lamp (lit at night), house number.
 // Street houses. `gaya` picks the build so a row of houses does not look like copies:
 //   biasa  - one storey, stacked pitched roof (the old house)
-//   mysuf  - the family home: biasa plus a low fence with a gate gap, door canopy,
+//   utama  - the main home: biasa plus a low fence with a gate gap, door canopy,
 //            mailbox, potted bougainvillea, house-style water tank and a big number plate
 //   tingkat- two storeys with a balcony and a clothesline of laundry
 //   datar  - flat-roof minimalist house: slatted wood panel, roll-up garage door, parapet
@@ -320,7 +317,7 @@ const Tandon = ({ x = 2.2, y = 6.4, c = '#f2913d' }) => (
 );
 
 const RumahBiasa = ({ x, wall, roof, time, doorX = -1.2, no = '7', door = '#7a4a2c', gaya }) => {
-  const night = time === 'malam', trim = shade(wall, 0.8), T = tema(), khas = gaya === 'mysuf';
+  const night = time === 'malam', trim = shade(wall, 0.8), T = tema(), khas = gaya === 'utama';
   const gapL = doorX - 1.2, gapR = doorX + 1.2;
   return (
     <group position={[x, 0, -7.2]}>
@@ -458,8 +455,8 @@ const jalan = {
       <B p={[0, -0.45, 3.2]} s={[90, 0.3, 6]} c="#55575e" />
       <B p={[0, -0.15, 22]} s={[90, 0.3, 32]} c="#cfc8bb" k="ubin" />
       {Array.from({ length: 24 }, (_, i) => <B key={i} p={[-36 + i * 3, -0.29, 3.2]} s={[1.2, 0.02, 0.15]} c="#f2f2f2" k="polos" shadow={false} />)}
-      {/* the first house is the family home: it wears the house style */}
-      <House x={-4} gaya="mysuf" wall={tema().rumahDinding} roof={tema().rumahAtap} door={tema().rumahPintu} time={time} no="26" />
+      {/* the first house is the main home: it wears the house style */}
+      <House x={-4} gaya="utama" wall={tema().rumahDinding} roof={tema().rumahAtap} door={tema().rumahPintu} time={time} no="07" />
       <House x={4.5} gaya="datar" wall="#e6e3dc" roof="#3a3b42" time={time} no="24" />
       <House x={-12} gaya="tingkat" wall="#f4c6c6" roof="#8a4a3c" time={time} no="28" />
       <House x={12.5} gaya="kayu" wall="#b5794a" roof="#5f8a4a" time={time} no="22" />
@@ -1480,25 +1477,3 @@ const mobilkabin = {
   },
 };
 Object.assign(SETS, { mobilkabin });
-
-// ---------- warungbatas: the border stall (no fighting here). The family series' `warung` plus a chalk line that
-// splits the ground and one bench standing across it. A set of its own, so `warung` itself never changes. ----------
-const warungbatas = {
-  ...SETS.warung,
-  spots: { ...SETS.warung.spots, yusuf: [-0.8, -1.6, 0.75, 0], apip: [0.8, -1.6, 0.75, 0], tamukiri: [-3.0, 0.8], tamukanan: [3.0, 0.8] },
-  build: (o) => (
-    <>
-      {SETS.warung.build({ ...o, sign: o.sign || 'WARUNG TENGAH' })}
-      {Array.from({ length: 9 }, (_, i) => <B key={'gk' + i} p={[(i % 2) * 0.03, 0.012, 2.6 - i * 0.78]} s={[0.16 + (i % 3) * 0.03, 0.02, 0.6]} c="#f1efe6" k="polos" glow={0.25} shadow={false} />)}
-      <Perabot jenis="bangku" p={[0, 0, -1.6]} s={[3.2, 0.9, 0.7]} />
-      {[-1.2, 1.2].map((x) => <group key={'es' + x}><B p={[x, 1.1, -1.6]} s={[0.24, 0.4, 0.24]} c="#e0a526" k="polos" /><B p={[x, 1.33, -1.6]} s={[0.26, 0.06, 0.26]} c="#f4f4f0" k="polos" /></group>)}
-      <Sign p={[-4.2, 3.2, -1.6]} w={1.7} h={1.1} text={'DI SINI\nNGGAK ADA\nBERANTEM'} bg="#c9a06a" fg="#2a2018" size={0.62} />
-      <group position={[-6.4, 0, 0.2]} rotation={[0, 0.5, 0]}><Motor c="#2b3a55" /></group>
-    </>
-  ),
-};
-
-// ---------- kosyusuf: Yusuf's rented room in the action series. Bare, cold, a stopover: a floor mattress, one taped
-// box he never opened, and the red signal lamp of the tracks blinking through the window. ----------
-Object.assign(SETS, { warungbatas });
-Object.assign(SETS, AKSI_SETS, MENETAS_SETS, AKSI_WAVE3_SETS);

@@ -12,8 +12,7 @@ export const setLook = (l) => { LOOK = l === 'piksel' ? 'piksel' : 'halus'; };
 export const getLook = () => LOOK;
 
 // House style ("tema"): one palette for everything the sets and props would otherwise colour on
-// their own. `mysuf` (default) is the channel's own look: one main colour, yellow accents, cream, black.
-// `netral` is the plain multi-colour look the sets had before. Story: `tema: 'netral'`.
+// their own. `netral` (default) is the plain multi-colour look; `biru` and `merah` apply a unified palette.
 // One house palette from three shades of the main colour: `u` main, `t` dark, `m` light.
 // The colour sits on a few things per room (bedding, sofa, roof and door, awning); walls,
 // cupboards and stall walls stay cream so the rooms do not drown in it.
@@ -24,19 +23,14 @@ const buat = (nama, u, t, m) => ({
   tamuDinding: '#f3ecdf', tamuBawah: '#e3dccb', tamuRel: '#c9bfa8', sofa: u, bantal: ['#ffd84a', '#fbf6ea'], tamuKarpet: [t, '#efe7d6'], tamuGorden: '#ffd84a',
   kabinet: '#e9e2d0', tudung: u, bangku: u,
   rumahDinding: '#fbf6ea', rumahAtap: t, rumahPintu: u, kursiTeras: u,
-  warung: '#efe6d2', warungPapan: [u, '#fbf6ea'], tenda: ['#fbf6ea', u], warungNama: 'WARUNG PAKDE', gerobak: u, gerobakNama: 'BAKSO PAKDE',
-  angkot: u, strip: '#ffd84a', trayek: 'M 26',
+  warung: '#efe6d2', warungPapan: [u, '#fbf6ea'], tenda: ['#fbf6ea', u], warungNama: 'WARUNG', gerobak: u, gerobakNama: 'BAKSO',
+  angkot: u, strip: '#ffd84a', trayek: '07',
   chat: { kepala: u, latar: '#f6f3ee', kita: m, tombol: u, app: 'Ngobrol' },
   layar: { telepon: [t, '#15151c'], notif: [u, t], home: [u, t] },
 });
 const TEMAS = {
-  mysuf: buat('mysuf', '#2f6df6', '#1b3f9c', '#bcd2ff'),
   biru: buat('biru', '#2f6df6', '#1b3f9c', '#bcd2ff'),
   merah: buat('merah', '#e23b3b', '#96242a', '#ffc4be'),
-  // other families' houses in the same komplek (family series): Mom Siska's (dusty pink, no. 52, 13 houses on) and
-  // Papi & Mami's (sage green, no. 7, up the cross street); cream walls and yellow accents stay, only the house colour changes
-  mom: { ...buat('mom', '#d9748f', '#9c4560', '#f8cfdc'), noRumah: '52' },
-  papi: { ...buat('papi', '#4f9a5a', '#2e6438', '#c6e6c4'), noRumah: '7' },
   netral: {
     nama: 'netral', utama: '#6c4cf5', tua: '#3b2a8f', muda: '#b9a8ff', kuning: '#ffd84a', krem: '#fbfaf5', hitam: '#1d1d20',
     kamarDinding: '#f6dcc8', selimut: '#8cc8f0', gorden: ['#f77f95', '#ff8fa3'], karpet: ['#ffb3c7', '#ffc9d7'], kursi: '#e0574a', guling: '#f7c6d0',

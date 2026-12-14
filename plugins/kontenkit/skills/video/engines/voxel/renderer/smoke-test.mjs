@@ -18,20 +18,21 @@ const story = `window.STORY = {
   format: 'short',
   fps: 30,
   look: 'halus',
-  tema: 'mysuf',
+  tema: 'netral',
   musik: 'ceria',
-  handle: '@mysuf.animation',
+  dengar: true,
+  handle: '@akunmu',
   cast: {
-    yusuf: { skin: 'sawo', hair: 'ikal', hairColor: '#231c18', shirt: '#2f6df6', sleeve: 'panjang', pants: '#232630', extra: ['kacamata'] },
-    apip:  { skin: 'sawo', hair: 'pendek', hairColor: '#1e1b18', shirt: '#1b3f9c', pattern: 'kemeja', pants: '#2c2f3a', extra: ['kacamata'] },
+    andi: { skin: 'sawo', hair: 'ikal', hairColor: '#231c18', shirt: '#2f6df6', sleeve: 'panjang', pants: '#232630', extra: ['kacamata'] },
+    budi: { skin: 'sawo', hair: 'pendek', hairColor: '#1e1b18', shirt: '#1b3f9c', pattern: 'kemeja', pants: '#2c2f3a', extra: ['kacamata'] },
   },
   scenes: [
     // 1. ECU + datar & curiga
     {
-      dur: 2.5, set: 'kamar', time: 'siang', shot: 'ecu', on: 'yusuf',
+      dur: 2.5, set: 'kamar', time: 'siang', shot: 'ecu', on: 'andi',
       caption: 'Tes *ecu* mood datar',
       chars: [
-        { name: 'yusuf', at: 'tengah', mood: 'datar', do: [{ t: 1.3, mood: 'curiga' }] },
+        { name: 'andi', at: 'tengah', mood: 'datar', do: [{ t: 1.3, mood: 'curiga' }] },
       ],
     },
     // 2. Rendah + nyengir & nangis + snap
@@ -39,36 +40,34 @@ const story = `window.STORY = {
       dur: 2.5, set: 'teras', time: 'sore', shot: 'rendah', move: 'snap', snapAt: 1.0,
       caption: 'Tes *rendah* nyengir & nangis',
       chars: [
-        { name: 'yusuf', at: 'kursi1', mood: 'nyengir', action: 'sit-talk' },
-        { name: 'apip', at: 'kursi2', mood: 'nangis', action: 'sit' },
+        { name: 'andi', at: 'kursi1', mood: 'nyengir', action: 'sit-talk', talk: [[0, 2.2]] },
+        { name: 'budi', at: 'kursi2', mood: 'nangis', action: 'sit' },
       ],
     },
     // 3. Atas + whip + sakuKanan
     {
-      dur: 2.5, set: 'atapparkir', time: 'malam', shot: 'atas', move: 'whip',
+      dur: 2.5, set: 'kota', time: 'malam', shot: 'atas', move: 'whip',
       caption: 'Tes *atas* whip + sakuKanan',
       chars: [
-        { name: 'yusuf', at: 'kiri', action: 'sakuKanan', face: 'kamera' },
-        { name: 'apip', at: 'kanan', action: 'wave', face: 'kamera' },
+        { name: 'andi', at: 'kiri', action: 'sakuKanan', face: 'kamera' },
+        { name: 'budi', at: 'kanan', action: 'wave', face: 'kamera' },
       ],
     },
-    // 4. Menetas: makhluk + zonaAbu
+    // 4. Lirik + reaksi + musikJeda
     {
-      dur: 2.5, set: 'dermagapijar', time: 'malam', shot: 'wide',
-      caption: 'Tes *Menetas* makhluk + HUD',
-      zonaAbu: { pinjaman: ['kakiKanan'], hangus: ['lenganKiri'] },
-      chars: [
-        { name: 'yusuf', at: [-1.2, 0.4], abu: ['kakiKanan'], hangus: ['lenganKiri'] },
-      ],
-      makhluk: [{ jenis: 'pijar2', p: [1.1, 0, -1.5], r: -25 }],
-    },
-    // 5. Lirik + reaksi + musikJeda
-    {
-      dur: 2.5, set: 'kamar', time: 'siang', shot: 'close', musikJeda: [0.5, 1.5],
+      dur: 2.5, set: 'ruangtamu', time: 'siang', shot: 'close', musikJeda: [0.5, 1.5],
       caption: 'Tes *lirik* & reaksi',
       chars: [
-        { name: 'yusuf', at: [-0.7, -1], lirik: 'kanan', reaksi: 'keringat', face: 'kamera' },
-        { name: 'apip', at: [0.7, -1], lirik: 'kiri', mood: 'marah', reaksi: 'marah', face: 'kamera' },
+        { name: 'andi', at: [-0.7, -1], lirik: 'kanan', reaksi: 'keringat', face: 'kamera' },
+        { name: 'budi', at: [0.7, -1], lirik: 'kiri', mood: 'marah', reaksi: 'marah', face: 'kamera' },
+      ],
+    },
+    // 5. Horor + beku waktu
+    {
+      dur: 2.5, set: 'hutan', time: 'malam', grade: 'horor', shot: 'medium', beku: [0.6, 2.2],
+      caption: 'Tes *horor* & beku waktu',
+      chars: [
+        { name: 'andi', at: 'kiri', to: 'kanan', go: [0, 2.2], action: 'run' },
       ],
     },
   ],

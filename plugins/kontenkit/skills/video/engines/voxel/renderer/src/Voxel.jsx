@@ -10,7 +10,6 @@ import { SETS, SKY } from './Sets.jsx';
 import { B, hash, rng, setCuacaNow, setLook, setTema } from './blocks.jsx';
 import { Cuaca2D, Cuaca3D, cuacaOf, cuesCuaca } from './cuaca.jsx';
 import { Bekas, Pecah } from './pecah.jsx';
-import { dimensiTelur, Evolusi, Makhluk, MAKHLUK, Panggil, Telur, Tetas } from './makhluk.jsx';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -26,25 +25,9 @@ const LIGHT = {
 
 // ---------- characters at time t ----------
 const spot = (set, v) => (typeof v === 'string' ? set.spots[v] : v);
-// where a creature is at time t: `p`, or on its way from `p` to `ke` during `go: [from, to]` (default: the whole scene)
-const posMakhluk = (b, t, dur) => {
-  if (!b.ke) return b.p;
-  const [s, e] = b.go || [b.in || 0, b.out ?? dur], k = clamp((t - s) / Math.max(0.01, e - s));
-  return [lerp(b.p[0], b.ke[0], k), lerp(b.p[1], b.ke[1], k), lerp(b.p[2], b.ke[2], k)];
-};
 export const resolveChars = (sc, set, cast, t) => {
   const list = (sc.chars || []).filter((c) => t >= (c.in || 0) && t < (c.out ?? sc.dur));
-  return list.map((c0) => {
-    // `tunggang: i` seats the character on creature i of this scene (its saddle, its heading), wherever it goes
-    let c = c0;
-    if (c0.tunggang != null) {
-      const b = (sc.makhluk || [])[c0.tunggang];
-      if (!b) throw new Error(`tunggang: ${c0.tunggang} tapi scene ini tidak punya makhluk ke-${c0.tunggang}`);
-      const pl = (MAKHLUK[b.jenis] || {}).pelana;
-      if (!pl) throw new Error(`makhluk "${b.jenis}" tidak bisa dinaiki (tidak punya pelana)`);
-      const k = b.skala || 1, p = posMakhluk(b, t, sc.dur), ry = (b.r || 0) * Math.PI / 180;
-      c = { ...c0, at: [p[0] + Math.sin(ry) * pl[1] * k, p[2] + Math.cos(ry) * pl[1] * k], to: undefined, seat: p[1] + pl[0] * k, face: b.r || 0, action: c0.action || pl[2] || 'tunggang' };
-    }
+  return list.map((c) => {
     const def = cast[c.name];
     if (!def) throw new Error(`unknown character "${c.name}" (add it to story.cast)`);
     const a = c.at != null ? spot(set, c.at) : [c.x ?? 0, c.z ?? -1];
@@ -296,51 +279,7 @@ const Camera = ({ sc, set, chars, t, aspect }) => {
     ox = (Math.min(...bx) + Math.max(...bx)) / 2; oz = bz.reduce((a, b) => a + b, 0) / bz.length;
     span = Math.max(...bx) - Math.min(...bx) + 0.6;
   }
-  let cx = ox ?? cx0, cz = oz ?? cz0;
-  // Include active creatures & eggs in auto-framing so tall Mythicals (10-13u) are not chopped off in 9:16
-  const creatures = [];
-  if (shot !== 'close') {
-    for (const b of sc.makhluk || []) {
-      if (t >= (b.in || 0) && t < (b.out ?? sc.dur)) {
-        const m = MAKHLUK[b.jenis], k = b.skala || 1, p = posMakhluk(b, t, sc.dur);
-        if (m) creatures.push({ x: p[0], y: p[1], z: p[2], w: m.lebar * k, h: m.tinggi * k });
-      }
-    }
-    for (const b of sc.panggil || []) {
-      if (t >= (b.at || 0)) {
-        const m = MAKHLUK[b.jenis || 'pijar'], p = b.p || [0, 0, 0];
-        if (m) creatures.push({ x: p[0], y: p[1], z: p[2], w: m.lebar, h: m.tinggi });
-      }
-    }
-    for (const b of sc.evolusi || []) {
-      if (t >= (b.at || 0)) {
-        const m = MAKHLUK[b.ke || 'pijar2'], p = b.p || [0, 0, 0];
-        if (m) creatures.push({ x: p[0], y: p[1], z: p[2], w: m.lebar, h: m.tinggi });
-      }
-    }
-    for (const b of sc.telur || []) {
-      if (t >= (b.in || 0) && t < (b.out ?? sc.dur)) {
-        const d = dimensiTelur(b.jenis), k = b.skala || 1, p = b.p || [0, 0, 0];
-        creatures.push({ x: p[0], y: p[1], z: p[2], w: d.lebar * k, h: d.tinggi * k });
-      }
-    }
-    for (const b of sc.tetas || []) {
-      if (t >= (b.at || 0)) {
-        const m = MAKHLUK[b.jenis || 'pijar'], p = b.p || [0, 0, 0];
-        if (m) creatures.push({ x: p[0], y: p[1], z: p[2], w: m.lebar, h: m.tinggi });
-      }
-    }
-  }
-  let creatureTop = 0;
-  if (creatures.length && !on) {
-    const minX = Math.min(...xs, ...creatures.map((c) => c.x - c.w * 0.5));
-    const maxX = Math.max(...xs, ...creatures.map((c) => c.x + c.w * 0.5));
-    const allZ = [...zs, ...creatures.map((c) => c.z)];
-    cx = (minX + maxX) / 2;
-    cz = allZ.reduce((a, b) => a + b, 0) / allZ.length;
-    span = Math.max(span, maxX - minX + 0.8);
-    creatureTop = Math.max(...creatures.map((c) => c.y + c.h));
-  }
+  const cx = ox ?? cx0, cz = oz ?? cz0;
   const sitting = pick.length && pick.every((p) => p.action.startsWith('sit'));
   const drop = sitting ? DIM.leg - (pick[0].seat ?? 0.75) : 0;
   const headY = HEIGHT - DIM.head / 2 - drop;
@@ -350,10 +289,10 @@ const Camera = ({ sc, set, chars, t, aspect }) => {
   let visH, visW, ty;
   if (shot === 'ecu') { visH = 1.65 * ks; visW = (short ? 1.25 : 1.5) * ks; ty = (headY - 0.08) * ks; }
   else if (shot === 'close') { visH = 3.0 * ks; visW = (short ? 2.0 : 2.4) * ks; ty = (headY - (short ? 0.22 : 0.1)) * ks; }
-  else if (shot === 'rendah') { visH = Math.max(3.5 * ks, creatureTop ? creatureTop + 0.8 : 0); visW = span + (short ? 1.1 : 1.5) * ks; ty = creatureTop ? creatureTop / 2 : (HEIGHT - drop - 1.45) * ks; }
-  else if (shot === 'medium') { visH = Math.max(4.0 * ks, creatureTop ? creatureTop + 0.8 : 0); visW = span + (short ? 1.25 : 1.6) * ks; ty = creatureTop ? creatureTop / 2 : (HEIGHT - drop - 1.55) * ks; }
-  else { visH = Math.max(6.2, creatureTop ? creatureTop + 1.0 : 0); visW = short ? Math.max(span + (sc.title ? 2.2 : things.length ? 1.6 : 2.5), sc.title ? 3.6 : things.length ? 3.4 : 5.0) : Math.max(span + 5, 12); ty = creatureTop ? creatureTop / 2 : 2.0; }
-  if (land && pick.length && !creatureTop) {
+  else if (shot === 'rendah') { visH = 3.5 * ks; visW = span + (short ? 1.1 : 1.5) * ks; ty = (HEIGHT - drop - 1.45) * ks; }
+  else if (shot === 'medium') { visH = 4.0 * ks; visW = span + (short ? 1.25 : 1.6) * ks; ty = (HEIGHT - drop - 1.55) * ks; }
+  else { visH = 6.2; visW = short ? Math.max(span + (sc.title ? 2.2 : things.length ? 1.6 : 2.5), sc.title ? 3.6 : things.length ? 3.4 : 5.0) : Math.max(span + 5, 12); ty = 2.0; }
+  if (land && pick.length) {
     // landscape: a medium is waist up (the 4.0 frame above is a small full body in empty space);
     // with several characters it runs from just under the lowest hip to above the highest hair
     const hips = pick.map(hipOf), low = Math.min(...hips) - 0.4;
@@ -364,7 +303,7 @@ const Camera = ({ sc, set, chars, t, aspect }) => {
   }
   const tv = Math.tan((vfov / 2) * RAD), th = tv * aspect;
   let dist = Math.max(visH / 2 / tv, visW / 2 / th);
-  if (short && shot !== 'close' && shot !== 'ecu' && !creatureTop) {
+  if (short && shot !== 'close' && shot !== 'ecu') {
     // portrait: the characters fill the middle of the frame (no empty floor under them);
     // the subtitles sit right under the feet, a title card stays clear above the hair
     const frameH = 2 * dist * tv, top = things.length ? 1.1 : (HEIGHT - drop + 0.25) * (shot === 'medium' || shot === 'rendah' ? ks : 1);
@@ -508,7 +447,7 @@ const Fx = ({ type, t }) => {
   return out;
 };
 
-// Detak time-freeze helper: `beku: [t0, t1]` or `beku: t0` freezes world animations at `t0` while camera keeps moving
+// Time-freeze helper: `beku: [t0, t1]` or `beku: t0` freezes world animations at `t0` while camera keeps moving
 const bekuAt = (sc, t) => {
   if (sc.beku == null) return null;
   const [t0, t1] = Array.isArray(sc.beku) ? sc.beku : [sc.beku, Infinity];
@@ -551,28 +490,6 @@ const Stage = ({ sc, story, env, fromFrame }) => {
       {!set.outdoor && set.lamp && <pointLight position={set.lamp} color={time === 'malam' ? '#ffd9a0' : '#fff6e8'} intensity={time === 'malam' ? 30 : 12} distance={22} decay={1.4} />}
       {/* `lampu: [x, y, z]` on a scene: a warm porch-lamp point light, so faces stay readable in outdoor night shots */}
       {sc.lampu && <pointLight position={sc.lampu} color="#ffd9a0" intensity={sc.lampuKuat ?? 26} distance={16} decay={1.4} />}
-      {(() => {
-        const lights = [];
-        for (const [idx, b] of (sc.makhluk || []).entries()) {
-          if (!b.lampu || lights.length >= 2) continue;
-          const on = tAnim >= (b.in || 0) && tAnim < (b.out ?? sc.dur);
-          const m = MAKHLUK[b.jenis], k = b.skala || 1, p = posMakhluk(b, tAnim, sc.dur);
-          const base = typeof b.lampu === 'number' ? b.lampu : (b.lampu?.kuat ?? 28);
-          const col = b.lampu?.warna || '#7df9ff';
-          const pulse = 0.88 + Math.sin(tAnim * 2.5 + idx) * 0.12;
-          lights.push(<pointLight key={'ml' + idx} position={[p[0], p[1] + (m ? m.tinggi * 0.45 * k : 1.5), p[2] + 0.6]} color={col} intensity={on ? base * pulse : 0} distance={14} decay={1.4} />);
-        }
-        for (const [idx, b] of (sc.telur || []).entries()) {
-          if (!b.lampu || lights.length >= 2) continue;
-          const on = tAnim >= (b.in || 0) && tAnim < (b.out ?? sc.dur);
-          const p = b.p || [0, 0, 0];
-          const base = typeof b.lampu === 'number' ? b.lampu : (b.lampu?.kuat ?? 22);
-          const col = b.lampu?.warna || '#ffd84a';
-          const pulse = 0.88 + Math.sin(tAnim * 3.0 + idx) * 0.12;
-          lights.push(<pointLight key={'tl' + idx} position={[p[0], p[1] + 0.7, p[2] + 0.4]} color={col} intensity={on ? base * pulse : 0} distance={10} decay={1.4} />);
-        }
-        return lights;
-      })()}
       {set.build({ time, sign: sc.sign || story.sign, accent: story.accent, color: sc.color, moving: sc.jalan !== false, jendela: sc.jendela, awan: sc.awan, ramai: sc.ramai, sorot: sc.sorot, clock: gf / fps })}
       {chars.map((ch, i) => {
         const others = chars.filter((o) => o !== ch);
@@ -649,12 +566,6 @@ const Stage = ({ sc, story, env, fromFrame }) => {
         return <group key={'bd' + i} position={p} rotation={rot} scale={b.skala || [1, 1, 1]}><Prop type={b.jenis} color={b.warna} glow={b.nyala || 0} layar={b.layar} time={sc.time} gaya={gaya} jenis={b.ikan} seed={i * 1.7} /></group>;
       })}
       {/* `pecah: [{ id, jenis, p, s, c, r, at, dari, kuat }]`: things that can break (see pecah.jsx); no `at` = a plain prop */}
-      {/* PIJAR series: `makhluk: [{ jenis, p, r, gaya, garis }]` = creatures standing in the scene, `panggil: [{ jenis, p, at, warna }]` = a summon */}
-      {(sc.makhluk || []).filter((b) => tAnim >= (b.in || 0) && tAnim < (b.out ?? Infinity)).map((b, i) => <group key={'mk' + i} position={posMakhluk(b, tAnim, sc.dur)} rotation={[0, (b.r || 0) * RAD, 0]} scale={b.skala || 1}><Makhluk jenis={b.jenis} gaya={b.gaya} garis={b.garis} seed={i * 1.3} /></group>)}
-      {(sc.panggil || []).map((b, i) => <Panggil key={'pg' + i} {...b} t={tAnim} />)}
-      {(sc.evolusi || []).map((b, i) => <Evolusi key={'ev' + i} {...b} t={tAnim} />)}
-      {(sc.telur || []).filter((b) => tAnim >= (b.in || 0) && tAnim < (b.out ?? Infinity)).map((b, i) => <group key={'tl' + i} position={b.p} rotation={[0, (b.r || 0) * RAD, 0]} scale={b.skala || 1}><Telur jenis={b.jenis} retak={b.retak || 0} goyang={b.goyang || 0} terang={b.terang || 0} mata={typeof b.mata === 'object' ? Math.max(0, Math.min(1, (tAnim - b.mata[0]) / (b.mata[1] || 0.25))) : b.mata || 0} seed={i * 1.7} /></group>)}
-      {(sc.tetas || []).map((b, i) => <Tetas key={'tt' + i} {...b} t={tAnim} />)}
       {(sc.pecah || []).map((b, i) => <Pecah key={'pc' + i} {...b} id={b.id || 'pc' + i} t={tAnim} />)}
       {(sc.bekas || []).map((b, i) => <Bekas key={'bk' + i} {...b} id={b.id || 'bk' + i} t={tAnim} />)}
       {chars.filter((ch) => (ch.action === 'rebah' ? ch.c.zzz !== false : ch.action === 'tidur' && ch.c.zzz)).map((ch) => <Zzz key={'z' + ch.c.name} ch={ch} t={tAnim} />)}
@@ -718,45 +629,8 @@ const Hook = ({ sc, accent, W, H, t }) => {
   );
 };
 
-// Menetas 2D HUD: 6-zone ash status card (`sc.zonaAbu: { pinjaman: [...], hangus: [...], label? }`)
-const ZonaAbuCard = ({ cfg, W, H, t }) => {
-  const u = Math.min(W, H) / 1080, port = W < H;
-  const k = ease(clamp((t - 0.08) / 0.25));
-  const pinj = new Set(cfg.pinjaman || []), hang = new Set(cfg.hangus || []);
-  const total = new Set([...pinj, ...hang]).size;
-  const label = cfg.label || `ZONA ABU: ${total}/6`;
-  const box = (zone, x, y, w, h) => {
-    const isH = hang.has(zone), isP = pinj.has(zone);
-    const bg = isH || isP ? '#9a9a9a' : '#2f6df6';
-    return (
-      <div key={zone} style={{ position: 'absolute', left: x * u, top: y * u, width: w * u, height: h * u, background: bg, border: `${2.5 * u}px solid #1a1420`, borderRadius: 4 * u, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a1420', fontSize: Math.min(w, h) * 0.72 * u, fontWeight: 900, lineHeight: 1 }}>
-        {isH ? '×' : ''}
-      </div>
-    );
-  };
-  return (
-    <div style={{ position: 'absolute', left: W * 0.045, top: H * (port ? 0.065 : 0.05), opacity: k, transform: `translateY(${(1 - k) * -14 * u}px)`, fontFamily: FONT, background: 'rgba(18, 20, 30, 0.88)', border: `${4 * u}px solid #1a1420`, borderRadius: 12 * u, padding: `${12 * u}px ${16 * u}px`, boxShadow: `0 ${6 * u}px 0 #1a1420`, display: 'flex', alignItems: 'center', gap: 14 * u }}>
-      <div style={{ position: 'relative', width: 58 * u, height: 76 * u, flexShrink: 0 }}>
-        {box('kepala', 16, 0, 26, 22)}
-        {box('badan', 16, 25, 26, 26)}
-        {box('lenganKiri', 2, 25, 11, 24)}
-        {box('lenganKanan', 45, 25, 11, 24)}
-        {box('kakiKiri', 16, 54, 11, 22)}
-        {box('kakiKanan', 31, 54, 11, 22)}
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 * u }}>
-        <div style={{ fontSize: 28 * u, color: '#fff', letterSpacing: 0.5 }}>{label}</div>
-        <div style={{ display: 'flex', gap: 6 * u, flexWrap: 'wrap' }}>
-          {pinj.size > 0 && <span style={{ padding: `${3 * u}px ${9 * u}px`, borderRadius: 6 * u, background: '#9a9a9a', color: '#1a1420', fontSize: 18 * u }}>DIPINJAM {pinj.size}</span>}
-          {hang.size > 0 && <span style={{ padding: `${3 * u}px ${9 * u}px`, borderRadius: 6 * u, background: '#3a3d46', color: '#ffd84a', border: `${2 * u}px solid #1a1420`, fontSize: 18 * u }}>HANGUS ×{hang.size}</span>}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // Speaker / character name tag: a small label that pops in just above the subtitle area.
-// sc.nama: 'Yusuf' or { teks: 'Yusuf', ket: 'anak kos', warna: '#7fb3e8' }
+// sc.nama: 'Andi' or { teks: 'Andi', ket: 'anak kos', warna: '#7fb3e8' }
 const NameTag = ({ nama, accent, W, H, t }) => {
   const u = Math.min(W, H) / 1080;
   const n = typeof nama === 'string' ? { teks: nama } : nama;
@@ -875,7 +749,7 @@ const Film = ({ sc, story, t, W, H }) => {
   layers.push(<AbsoluteFill key="vig" style={{ background: horor ? 'radial-gradient(ellipse 75% 65% at 50% 46%, rgba(0,0,0,0) 40%, rgba(2,4,10,0.85) 100%)' : aksi ? 'radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 42%, rgba(4,6,14,0.78) 100%)' : 'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,20,0.42) 100%)' }} />);
   // flash on the cut (land a scene change on the beat)
   if (fx.includes('kilat') && t < 0.3) layers.push(<AbsoluteFill key="kilat" style={{ background: '#fff', opacity: (1 - t / 0.3) * 0.75 }} />);
-  // Detak time-freeze tint
+  // Time-freeze tint
   if (bekuAt(sc, t) !== null) {
     layers.push(<AbsoluteFill key="beku" style={{ backdropFilter: 'grayscale(0.75) contrast(1.12)', WebkitBackdropFilter: 'grayscale(0.75) contrast(1.12)', border: `${10 * u}px solid rgba(125,249,255,0.45)`, boxSizing: 'border-box' }} />);
   }
@@ -920,9 +794,6 @@ const cuesOf = (sc, story) => {
   for (const T of [].concat(sc.hantam ?? [])) if (T >= 0 && T < sc.dur) cues.push([T, 'hantamBerat', 0.9]);
   for (const b of sc.pecah || []) if (b.at != null && b.at >= 0 && b.at < sc.dur) cues.push([b.at, b.jenis === 'kaca' ? 'kaca' : 'patah', 0.8]);
   for (const b of sc.bekas || []) if (b.jenis === 'retak' && b.at != null && b.at >= 0 && b.at < sc.dur) cues.push([b.at, 'retak', 0.75]);
-  for (const b of sc.panggil || []) if ((b.at ?? 0) >= 0 && (b.at ?? 0) < sc.dur) cues.push([b.at ?? 0, 'panggil', 0.65]);
-  for (const b of sc.tetas || []) if ((b.at ?? 0) >= 0 && (b.at ?? 0) < sc.dur) cues.push([b.at ?? 0, 'tetas', 0.75]);
-  for (const b of sc.evolusi || []) if ((b.at ?? 0) >= 0 && (b.at ?? 0) < sc.dur) cues.push([b.at ?? 0, 'evolusi', 0.75]);
   if (sc.beku != null) { const t0 = Array.isArray(sc.beku) ? sc.beku[0] : sc.beku; if (t0 >= 0 && t0 < sc.dur) cues.push([t0, 'detak', 0.85]); }
   if (sc.shot === 'layar') {
     const on = Array.isArray(sc.on) ? sc.on[0] : sc.on, cs = sc.chars || [];
@@ -962,7 +833,6 @@ const SceneView = ({ sc, story, env, from, hideCaption, sfx }) => {
         {sc.title && <Title sc={sc} accent={accent} W={W} H={H} t={t} />}
         {sc.hook && <Hook sc={sc} accent={accent} W={W} H={H} t={t} />}
         {sc.nama && <NameTag nama={sc.nama} accent={accent} W={W} H={H} t={t} />}
-        {sc.zonaAbu && <ZonaAbuCard cfg={sc.zonaAbu} W={W} H={H} t={t} />}
         {sc.caption && !hideCaption && <WordSubs line={{ s: 0, e: Math.max(0.6, sc.dur - 0.3), text: sc.caption }} t={t} W={W} H={H} accent={accent} mode={story.subs} low={sc.shot === 'layar'} />}
       </AbsoluteFill>
     </AbsoluteFill>

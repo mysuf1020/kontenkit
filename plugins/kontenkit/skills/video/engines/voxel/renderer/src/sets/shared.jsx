@@ -107,14 +107,6 @@ export const Perabot = ({ jenis, p, r = 0, s, c, c2 }) => (
   <group position={p} rotation={[0, r, 0]}><Utuh jenis={jenis} s={s} c={c} c2={c2} id={jenis + p[0] + p[2]} /></group>
 );
 
-export const Kapur = ({ p, r = 0, s = 1, c = '#f4f4ee', w }) => (
-  <group position={p} rotation={[0, r, 0]} scale={s * 1.7}>
-    {[-0.45, -0.15, 0.15, 0.45].map((x) => <B key={x} p={[x, 0, 0]} s={[0.09, 0.8, 0.02]} c={c} k="polos" shadow={false} />)}
-    <B p={[0, 0, 0.01]} s={[1.5, 0.09, 0.02]} c={c} k="polos" r={[0, 0, 0.5]} shadow={false} />
-    {w && <B p={[0, -0.62, 0]} s={[1.5, 0.16, 0.02]} c={w} k="polos" shadow={false} />}
-  </group>
-);
-
 const BLD = new Map();
 const buildingMat = (w, h, wall, time, seed, lit = 0.55) => {
   const key = [w, h, wall, time, seed, lit].join('|');

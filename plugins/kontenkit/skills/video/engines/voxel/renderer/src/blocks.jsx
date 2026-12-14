@@ -50,8 +50,8 @@ const TEMAS = {
     layar: { telepon: ['#30476e', '#141b2c'], notif: ['#5b4b8a', '#e58b6b'], home: ['#4fb3c9', '#3d5fa8'] },
   },
 };
-let TEMA = TEMAS.mysuf;
-export const setTema = (t) => { TEMA = TEMAS[t] || TEMAS.mysuf; };
+let TEMA = TEMAS.netral;
+export const setTema = (t) => { TEMA = TEMAS[t] || TEMAS.netral; };
 export const tema = () => TEMA;
 
 // Weather the sets can read while they build (set by the stage each frame): wind strength 0..1

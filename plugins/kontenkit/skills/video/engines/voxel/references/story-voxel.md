@@ -9,7 +9,7 @@ File story berbentuk `window.STORY = {...}` (sama dengan mesin lain), di-render 
 | `format` | `'short'` = 1080×1920 (default) atau `'yt'` = 1920×1080. |
 | `fps` | Default 30. |
 | `look` | `'halus'` (default: balok bersudut bulat, wajah kartun halus, cahaya lembut) atau `'piksel'` (kubus tajam bertekstur piksel ala game balok). |
-| `tema` | Gaya rumah (palet semua set dan benda). `mysuf` (default) = **biru** `#2f6df6` (gelap `#1b3f9c`, muda `#bcd2ff`) + aksen kuning `#ffd84a` + krem + hitam. Warna khas cuma di beberapa benda per ruangan, dinding dan lemari tetap krem: kamar (selimut, gorden, kursi, karpet muda, guling dan sandal kuning, poster dan stiker maskot), ruang tamu (sofa, karpet), dapur (tudung saji, bangku), rumah keluarga (atap dan pintu, nomor 26) di set `teras` dan rumah pertama set `jalan`, warung (`WARUNG PAKDE`, tenda biru-putih), gerobak (`BAKSO PAKDE`), angkot (biru strip kuning, trayek `M 26`), layar HP (aplikasi chat karangan sendiri `Ngobrol`, tombol kirim pesawat kertas). Pilihan lain: `tema: 'merah'` (merah `#e23b3b`), `tema: 'netral'` (warna campur seperti sebelum ada tema). `color` di scene tetap menimpa warna utama set itu. |
+| `tema` | Gaya rumah (palet semua set dan benda). `netral` (default untuk pengguna umum: warna campur alami). Pilihan lain: `mysuf` (biru `#2f6df6` + kuning `#ffd84a`), `biru`, `merah` (`#e23b3b`), `mom`, `papi`. `color` di scene tetap menimpa warna utama set itu. |
 | `time` | Waktu default semua scene: `siang` (default), `sore`, `malam`. |
 | `accent` | Warna kata `*bertanda*` di subtitle dan bayangan judul. Default `#ffd84a`. |
 | `handle` | Watermark pojok kanan atas, mis. `'@akunmu'`; kosongkan kalau user tidak mau. |

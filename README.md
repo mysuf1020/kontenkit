@@ -1,8 +1,8 @@
 # kontenkit
 
-**Plugin Claude Code untuk membuat video pendek berbahasa Indonesia, dari ide sampai MP4 siap upload.**
+**Plugin AI coding agent (Claude Code & Google Antigravity / AGY) untuk membuat video pendek berbahasa Indonesia, dari ide sampai MP4 siap upload.**
 
-kontenkit membawa Claude melewati seluruh proses produksi: menulis naskah, membuat suara narasi, menyiapkan aset gambar, lalu merakit video untuk TikTok, Instagram Reels, YouTube Shorts, maupun YouTube. Plugin ini tidak punya genre atau gaya bawaan. Di setiap tahap kamu yang memilih caranya, dan Claude mengerjakan sisanya.
+kontenkit membawa agent melewati seluruh proses produksi: menulis naskah, membuat suara narasi, menyiapkan aset gambar, lalu merakit video untuk TikTok, Instagram Reels, YouTube Shorts, maupun YouTube. Plugin ini tidak punya genre atau gaya bawaan. Di setiap tahap kamu yang memilih caranya, dan agent mengerjakan sisanya.
 
 ## Daftar isi
 
@@ -34,7 +34,7 @@ kontenkit membawa Claude melewati seluruh proses produksi: menulis naskah, membu
 
 | Kebutuhan | Keterangan |
 |---|---|
-| Claude Code | Wajib, untuk semua skill. |
+| Claude Code atau Google Antigravity (AGY) | Wajib, untuk menjalankan semua skill. |
 | Node.js 18+ | Untuk skill `voice` dan `video`. |
 | ffmpeg | Untuk skill `voice` dan `video`. Subtitle presisi butuh ffmpeg dengan filter `whisper` dan model `ggml-base.bin` (±148 MB) di `~/whisper-models/`. |
 | Chrome, Edge, atau Chromium | Untuk render video. Lokasi lain bisa ditentukan lewat `CHROME_PATH`. |
@@ -45,6 +45,7 @@ Skill `script` tidak membutuhkan apa pun selain Claude Code. Dependensi npm seti
 
 ## Instalasi
 
+### Claude Code
 Jalankan di Claude Code:
 
 ```
@@ -57,6 +58,22 @@ Untuk memperbarui ke versi terbaru:
 ```
 /plugin marketplace update kontenkit
 ```
+
+### Google Antigravity (AGY)
+Clone repo ini lalu salin folder `plugins/kontenkit` ke direktori plugin global Antigravity:
+
+- **Windows (PowerShell):**
+  ```powershell
+  git clone https://github.com/mysuf1020/kontenkit.git
+  Copy-Item -Recurse .\kontenkit\plugins\kontenkit "$env:USERPROFILE\.gemini\config\plugins\kontenkit"
+  ```
+- **macOS / Linux:**
+  ```bash
+  git clone https://github.com/mysuf1020/kontenkit.git
+  cp -r ./kontenkit/plugins/kontenkit ~/.gemini/config/plugins/kontenkit
+  ```
+
+Setelah itu aktifkan `kontenkit` di halaman **Customizations / Plugins** Antigravity.
 
 API key (kalau dipakai) disimpan sebagai environment variable, lalu buka ulang Claude Code. Contoh di Windows:
 

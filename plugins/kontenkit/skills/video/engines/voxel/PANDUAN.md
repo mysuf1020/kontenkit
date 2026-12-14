@@ -15,6 +15,7 @@ Di look `halus`, efek cahaya dibuat di lapisan Remotion di atas 3D (post-process
 Isi folder:
 - `renderer/render.mjs` — renderer Remotion + three.js (9:16 atau 16:9). Butuh `npm install` sekali di `renderer/`.
 - `references/story-voxel.md` — semua field story: tokoh (`cast`), set dan titik (`spots`), aksi, ekspresi, kamera, efek, subtitle, CLI. **Baca sebelum menulis story.**
+- `references/resep-story.md` — resep script & storyboard 2–3 menit (aturan anti-skip FYP, variasi shot `ecu`/`rendah`/`atas`, `musikJeda`, `dengar`, `lirik`, `reaksi`). **Baca sebelum membuat storyboard.**
 - `examples/contoh-voxel.js` — contoh story lengkap (8 scene, 6 set).
 
 ## Prasyarat (cek sekali per sesi)

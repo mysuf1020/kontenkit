@@ -16,7 +16,6 @@ Isi folder:
 - `renderer/render.mjs` — renderer Remotion + three.js (9:16 atau 16:9). Butuh `npm install` sekali di `renderer/`.
 - `references/story-voxel.md` — semua field story: tokoh (`cast`), set dan titik (`spots`), aksi, ekspresi, kamera, efek, subtitle, CLI. **Baca sebelum menulis story.**
 - `examples/contoh-voxel.js` — contoh story lengkap (8 scene, 6 set).
-- `starter/` — starter gaya video pendek: pembangun cerita `lib.mjs` (setelan bawaan, tokoh contoh, kartu penutup), satu contoh jadi 83 shot, dan aturan kerjanya. Salin ke proyek user kalau dia mau hasil yang konsisten antar video; baca `starter/README.md`.
 
 ## Prasyarat (cek sekali per sesi)
 
@@ -51,7 +50,7 @@ Chrome/Edge terpasang (atau set `CHROME_PATH`); kalau tidak ada, Remotion mengun
    `--draft` = setengah resolusi untuk cek alur.
 8. **Verifikasi** sesuai bagian 4 di `../../SKILL.md` (ffprobe, 2–3 frame termasuk satu di tengah subtitle, volume).
 
-**Video horor:** `grade: 'horor'`, set `hutan` / `truk` (atau set lain di `time: 'malam'`), tokoh `hantu: true` dengan aksi `diam` / `lambai`, `kabut`, dan jumpscare sekali di puncak (`shot: 'close'` ke hantu + `move: 'zoom'` + `goyang: 'kuat'` + `cahaya: ['kilat']`). Tampilkan hantu samar dan jauh dulu, makin dekat tiap shot. Mesin ini tidak punya efek suara bawaan, jadi buat backsound dengung + dentuman di detik jumpscare dengan ffmpeg lalu pasang sebagai `music` (`musicVolume` ±0,7):
+**Video horor:** `grade: 'horor'`, set `hutan` / `truk` (atau set lain di `time: 'malam'`), tokoh `hantu: true` dengan aksi `diam` / `lambai`, `kabut`, dan jumpscare sekali di puncak (`shot: 'close'` ke hantu + `move: 'zoom'` + `goyang: 'kuat'` + `cahaya: ['kilat']`). Tampilkan hantu samar dan jauh dulu, makin dekat tiap shot. Paling gampang pakai `musik: 'horor'` (dengung + angin + dentuman bikinan mesin) dan `cuaca`; efek suara gerakan dan suasana sudah otomatis (lihat `musik`, `bunyi`, `suasana` di references/story-voxel.md). Kalau butuh dentuman tepat di detik jumpscare, bisa juga bikin backsound sendiri dengan ffmpeg lalu pasang sebagai `music` (`musicVolume` ±0,7):
 ```bash
 ffmpeg -f lavfi -i "anoisesrc=color=brown:amplitude=0.5:duration=<DUR>" -f lavfi -i "aevalsrc='0.10*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.13*t))+if(between(t,<JS>,<JS>+2),0.9*sin(2*PI*48*t)*exp(-(t-<JS>)*2.5),0):s=48000:d=<DUR>'" -filter_complex "[0]lowpass=f=180,volume=0.6[n];[n][1]amix=inputs=2:normalize=0,loudnorm=I=-26:TP=-2[a]" -map "[a]" -ac 2 <slug>-bed.wav
 ```

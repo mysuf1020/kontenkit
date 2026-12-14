@@ -77,8 +77,10 @@ const findChrome = () => {
 const browserExecutable = findChrome();
 const chromiumOptions = { gl: 'angle' }; // WebGL through ANGLE; the default software GL is very slow for three.js
 
+// bundle() copies publicDir into a new temp folder on every run; it is removed in finally
+let serveUrl;
 try {
-  const serveUrl = await bundle({ entryPoint: path.join(HERE, 'src/index.jsx'), publicDir: pub });
+  serveUrl = await bundle({ entryPoint: path.join(HERE, 'src/index.jsx'), publicDir: pub });
   const composition = await selectComposition({ serveUrl, id: 'Horror3D', inputProps: props, browserExecutable, chromiumOptions });
   if (stills) {
     const dir = path.join(path.dirname(out), path.basename(out, '.mp4') + '_stills');
@@ -99,4 +101,5 @@ try {
   }
 } finally {
   fs.rmSync(pub, { recursive: true, force: true });
+  if (serveUrl) fs.rmSync(serveUrl, { recursive: true, force: true });
 }

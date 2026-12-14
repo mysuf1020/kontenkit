@@ -158,8 +158,10 @@ const findChrome = () => {
 const browserExecutable = findChrome();
 const scale = flag('--draft') ? 0.5 : 1;
 
+// bundle() copies publicDir into a new temp folder on every run; it is removed in finally
+let serveUrl;
 try {
-  const serveUrl = await bundle({ entryPoint: path.join(HERE, 'src/index.jsx'), publicDir: pub });
+  serveUrl = await bundle({ entryPoint: path.join(HERE, 'src/index.jsx'), publicDir: pub });
   const composition = await selectComposition({ serveUrl, id: 'Anime', inputProps: props, browserExecutable });
   console.log(`anime: ${composition.width}x${composition.height} ${(composition.durationInFrames / composition.fps).toFixed(1)} s, ${Object.keys(rigs).length} puppets, ${Object.keys(bgs).length} images${audio.voice ? ', voice' : ''}${audio.subs ? ` + ${audio.subs.length} subs` : ''}`);
   const stills = opt('--stills');
@@ -181,4 +183,5 @@ try {
   }
 } finally {
   fs.rmSync(pub, { recursive: true, force: true });
+  if (serveUrl) fs.rmSync(serveUrl, { recursive: true, force: true });
 }

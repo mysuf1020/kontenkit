@@ -11,6 +11,55 @@ let LOOK = 'halus';
 export const setLook = (l) => { LOOK = l === 'piksel' ? 'piksel' : 'halus'; };
 export const getLook = () => LOOK;
 
+// House style ("tema"): one palette for everything the sets and props would otherwise colour on
+// their own. `mysuf` (default) is the channel's own look: one main colour, yellow accents, cream, black.
+// `netral` is the plain multi-colour look the sets had before. Story: `tema: 'netral'`.
+// One house palette from three shades of the main colour: `u` main, `t` dark, `m` light.
+// The colour sits on a few things per room (bedding, sofa, roof and door, awning); walls,
+// cupboards and stall walls stay cream so the rooms do not drown in it.
+const buat = (nama, u, t, m) => ({
+  nama, utama: u, tua: t, muda: m, kuning: '#ffd84a', krem: '#fbf6ea', hitam: '#1d1d20',
+  kamarDinding: '#f6f1e6', selimut: u, gorden: [u, t], karpet: [m, '#f3eee2'], kursi: u, guling: '#ffd84a',
+  poster: [u, '#ffd84a'], lampuHias: ['#ffd84a', m, '#fbf6ea'], sandal: '#ffd84a',
+  tamuDinding: '#f3ecdf', tamuBawah: '#e3dccb', tamuRel: '#c9bfa8', sofa: u, bantal: ['#ffd84a', '#fbf6ea'], tamuKarpet: [t, '#efe7d6'], tamuGorden: '#ffd84a',
+  kabinet: '#e9e2d0', tudung: u, bangku: u,
+  rumahDinding: '#fbf6ea', rumahAtap: t, rumahPintu: u, kursiTeras: u,
+  warung: '#efe6d2', warungPapan: [u, '#fbf6ea'], tenda: ['#fbf6ea', u], warungNama: 'WARUNG PAKDE', gerobak: u, gerobakNama: 'BAKSO PAKDE',
+  angkot: u, strip: '#ffd84a', trayek: 'M 26',
+  chat: { kepala: u, latar: '#f6f3ee', kita: m, tombol: u, app: 'Ngobrol' },
+  layar: { telepon: [t, '#15151c'], notif: [u, t], home: [u, t] },
+});
+const TEMAS = {
+  mysuf: buat('mysuf', '#2f6df6', '#1b3f9c', '#bcd2ff'),
+  biru: buat('biru', '#2f6df6', '#1b3f9c', '#bcd2ff'),
+  merah: buat('merah', '#e23b3b', '#96242a', '#ffc4be'),
+  // other families' houses in the same komplek (family series): Mom Siska's (dusty pink, no. 52, 13 houses on) and
+  // Papi & Mami's (sage green, no. 7, up the cross street); cream walls and yellow accents stay, only the house colour changes
+  mom: { ...buat('mom', '#d9748f', '#9c4560', '#f8cfdc'), noRumah: '52' },
+  papi: { ...buat('papi', '#4f9a5a', '#2e6438', '#c6e6c4'), noRumah: '7' },
+  netral: {
+    nama: 'netral', utama: '#6c4cf5', tua: '#3b2a8f', muda: '#b9a8ff', kuning: '#ffd84a', krem: '#fbfaf5', hitam: '#1d1d20',
+    kamarDinding: '#f6dcc8', selimut: '#8cc8f0', gorden: ['#f77f95', '#ff8fa3'], karpet: ['#ffb3c7', '#ffc9d7'], kursi: '#e0574a', guling: '#f7c6d0',
+    poster: ['#ffd84a', '#3a2a1a'], lampuHias: ['#ffd84a', '#ff8fc6', '#9fd8ff'], sandal: '#3f8fd9',
+    tamuDinding: '#d7e6cf', tamuBawah: '#a9c4a0', tamuRel: '#7d9a74', sofa: '#c8694a', bantal: ['#f2d27a', '#8fc3a8'], tamuKarpet: ['#b85a4a', '#e2b07a'], tamuGorden: '#e9b04f',
+    kabinet: '#6fa3a0', tudung: '#e86f8f', bangku: '#d9463b',
+    rumahDinding: '#f2e2b0', rumahAtap: '#c4523e', rumahPintu: '#7a4a2c', kursiTeras: '#e86f6f',
+    warung: '#3f9a8a', warungPapan: ['#fbfaf5', '#d9463b'], tenda: ['#fbfaf5', '#e5484d'], warungNama: 'WARUNG', gerobak: '#3f9a8a', gerobakNama: 'BAKSO',
+    angkot: '#3f9bd9', strip: '#ffd84a', trayek: '07',
+    chat: { kepala: '#2f7d6d', latar: '#efe7dc', kita: '#d4f5c4', tombol: '#2f7d6d', app: '' },
+    layar: { telepon: ['#30476e', '#141b2c'], notif: ['#5b4b8a', '#e58b6b'], home: ['#4fb3c9', '#3d5fa8'] },
+  },
+};
+let TEMA = TEMAS.mysuf;
+export const setTema = (t) => { TEMA = TEMAS[t] || TEMAS.mysuf; };
+export const tema = () => TEMA;
+
+// Weather the sets can read while they build (set by the stage each frame): wind strength 0..1
+// sways trees, `awan` greys the clouds.
+let CU = { angin: 0, t: 0, awan: null };
+export const setCuacaNow = (c) => { CU = c; };
+export const cuacaNow = () => CU;
+
 export const rng = (seed) => () => {
   seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -149,8 +198,8 @@ export const geo = (w, h, d, tile = 1, round = true) => {
 };
 
 // <B p={[x,y,z]} s={[w,h,d]} c="#hex" k="papan" />: p is the box centre
-export const B = ({ p, s, c, k = 'blok', glow = 0, r, tile = 1, shadow = true }) => (
-  <mesh position={p} rotation={r} geometry={geo(s[0], s[1], s[2], tile)} material={mat(c, k, glow)} castShadow={shadow} receiveShadow />
+export const B = ({ p, s, c, k = 'blok', glow = 0, r, scale, tile = 1, shadow = true }) => (
+  <mesh position={p} rotation={r} scale={scale} geometry={geo(s[0], s[1], s[2], tile)} material={mat(c, k, glow)} castShadow={shadow} receiveShadow />
 );
 
 // Text painted on a plane (signs, posters, a board). Not pixel-filtered so letters stay smooth.
